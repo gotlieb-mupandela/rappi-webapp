@@ -11,6 +11,7 @@ export function securityHeaderEnv(env: Record<string, string | undefined> = proc
   return {
     supabaseUrl: env.NEXT_PUBLIC_SUPABASE_URL,
     dpoPayUrl: env.DPO_PAY_URL,
+    report: env.CSP_REPORT === "true",
   };
 }
 

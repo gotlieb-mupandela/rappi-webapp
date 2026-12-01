@@ -80,8 +80,9 @@ test("connect-src, form-action, and frame-src follow the env hosts", () => {
   assert.equal(policy.split("; ").some((entry) => entry.startsWith("navigate-to")), false);
 });
 
-test("the policy reports violations to the collector path", () => {
-  const policy = contentSecurityPolicyReportOnly();
+test("violation reports are opt-in (CSP_REPORT=true) to save function calls", () => {
+  assert.equal(contentSecurityPolicyReportOnly().includes("report-uri"), false);
+  const policy = contentSecurityPolicyReportOnly({ report: true });
   assert.equal(CSP_REPORT_PATH, "/api/csp-report");
   assert.match(directive(policy, "report-uri"), /report-uri \/api\/csp-report/);
 });
