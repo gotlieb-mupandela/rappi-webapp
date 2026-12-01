@@ -8,7 +8,7 @@
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
 import nextConfig from "../next.config";
-import { middleware } from "../middleware";
+import { config as middlewareConfig, middleware } from "../middleware";
 import { buildListing, filterListing, listingHref, parseListingQuery } from "../lib/listing-core";
 import { jomaFolderByKey } from "../lib/joma-tree";
 import type { ListingItem } from "../lib/listing-types";
@@ -160,6 +160,13 @@ async function assertMiddlewareTarget(from: string, target: string, hostHeader: 
 }
 
 async function main() {
+  // Middleware only runs on matcher paths, so every redirect source must be listed there.
+  const matched = new Set(middlewareConfig.matcher);
+  for (const [from] of slugRedirectEntries()) {
+    const path = from.split("?")[0];
+    assert.ok(matched.has(path), `middleware.ts matcher is missing ${path}`);
+  }
+
   for (const [from, target] of slugRedirectEntries()) {
     await assertMiddlewareTarget(from, target, "evil.example");
     await assertMiddlewareTarget(from, target, "shop.example");

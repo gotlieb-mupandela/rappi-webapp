@@ -1,9 +1,13 @@
-import type { ContentSecurityPolicyEnv } from "./content-security-policy";
+import {
+  contentSecurityPolicy,
+  cspHeaderName,
+  type ContentSecurityPolicyEnv,
+} from "./content-security-policy";
 
 export type SecurityHeader = { key: string; value: string };
 
-/** Env names next.config.ts and middleware.ts pass through. Values are not logged. */
-export function securityHeaderEnv(env: NodeJS.ProcessEnv = process.env): ContentSecurityPolicyEnv {
+/** Env names next.config.ts passes through. Values are not logged. */
+export function securityHeaderEnv(env: Record<string, string | undefined> = process.env): ContentSecurityPolicyEnv {
   return {
     supabaseUrl: env.NEXT_PUBLIC_SUPABASE_URL,
     dpoPayUrl: env.DPO_PAY_URL,
@@ -13,12 +17,14 @@ export function securityHeaderEnv(env: NodeJS.ProcessEnv = process.env): Content
 /**
  * Static headers for every page, set by next.config.ts headers().
  *
- * The Content-Security-Policy is NOT here: it needs a fresh per-request nonce,
- * so it is built in middleware.ts (contentSecurityPolicy) and sent — still as
- * Content-Security-Policy-Report-Only — on every response there.
+ * The Content-Security-Policy is static too (no per-request nonce): a nonce
+ * forces every page to render on each visit and disables ISR and CDN caching,
+ * which is what kept blowing the Vercel quota. Report-only unless
+ * CSP_ENFORCE=true at build time (a redeploy picks up a change).
  */
-export function securityHeaders(): SecurityHeader[] {
+export function securityHeaders(env: Record<string, string | undefined> = process.env): SecurityHeader[] {
   return [
+    { key: cspHeaderName(env), value: contentSecurityPolicy(securityHeaderEnv(env)) },
     { key: "X-Frame-Options", value: "DENY" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
