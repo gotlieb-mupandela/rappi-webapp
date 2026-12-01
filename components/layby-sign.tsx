@@ -152,7 +152,8 @@ function SignaturePad({ onChange }: { onChange: (png: string | null) => void }) 
 /** The Layby Agreement dialog: plan, full terms, typed name, drawn signature, consent. */
 function SignDialog(props: { plan: Plan; email: string; defaultName: string; onClose: () => void; onSigned: (s: LaybySigned) => void }) {
   const { plan, email } = props;
-  const [name, setName] = useState(props.defaultName);
+  // Empty on purpose: typing the name is part of signing (Layby Agreement 8.1).
+  const [name, setName] = useState("");
   const [image, setImage] = useState<string | null>(null);
   const [agree, setAgree] = useState(false);
   const [tried, setTried] = useState(false);
@@ -249,12 +250,12 @@ function SignDialog(props: { plan: Plan; email: string; defaultName: string; onC
 
           <section className="mt-5 space-y-4">
             <label className="block">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Full name</span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Type your full name to sign</span>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                autoComplete="name"
-                placeholder="First and last name"
+                autoComplete="off"
+                placeholder={props.defaultName.trim() || "First and last name"}
                 className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-strong)] bg-white px-3.5 text-base outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
               />
               {tried && !nameOk ? <span className="mt-1 block text-xs text-red-600">Type your first and last name.</span> : null}
