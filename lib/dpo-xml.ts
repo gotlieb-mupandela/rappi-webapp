@@ -49,7 +49,9 @@ export type CreateTokenXmlInput = {
 export function buildCreateTokenXml(input: CreateTokenXmlInput) {
   const site = input.siteUrl.replace(/\/$/, "");
   const country = isoCustomerCountry(input.customer.country);
-  const phone = (input.customer.phone || "").trim();
+  // DPO accepts 6–20 digits only: "081 234 5678" or "+264 81-234" would be refused.
+  const digits = (input.customer.phone || "").replace(/\D/g, "");
+  const phone = digits.length >= 6 && digits.length <= 20 ? digits : "";
   return `<?xml version="1.0" encoding="utf-8"?>
 <API3G>
   <CompanyToken>${escapeXml(input.companyToken)}</CompanyToken>
