@@ -39,17 +39,19 @@ export function BlackFridayStrip() {
  */
 function LaybyStrip() {
   return (
-    <div className="flex h-8 items-center justify-center gap-2 overflow-hidden whitespace-nowrap border-b border-[#d9eed2] bg-[#f3fbf0] px-3 text-[11.5px] text-[#1f3d17] sm:h-[34px] sm:gap-2.5 sm:text-[12.5px] [[data-market=eu]_&]:hidden">
-      <svg viewBox="0 0 24 24" className="h-4 w-4 flex-none text-[#3fae2a]" aria-hidden>
+    <div className="flex h-8 items-center justify-center gap-2 overflow-hidden whitespace-nowrap border-b border-[#d9eed2] bg-[#f3fbf0] px-3 text-[11px] text-[#1f3d17] sm:h-[34px] sm:gap-2.5 sm:text-[12.5px] [[data-market=eu]_&]:hidden">
+      <svg viewBox="0 0 24 24" className="hidden h-4 w-4 flex-none text-[#3fae2a] sm:block" aria-hidden>
         <rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="2" />
         <path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </svg>
-      <span className="font-bold uppercase tracking-[0.08em]">New: layby online</span>
+      <span className="font-bold uppercase tracking-[0.04em] sm:tracking-[0.08em]">
+        <span className="hidden sm:inline">New: </span>Layby online
+      </span>
       <span className="hidden opacity-50 sm:inline" aria-hidden>
         ·
       </span>
       <span className="hidden sm:inline">Pay 20% today, the rest over 3 months · non-sale items from N$500</span>
-      <span className="sm:hidden">20% today, 3 months to pay</span>
+      <span className="sm:hidden">20% now, 3 months to pay</span>
       <Link href={LAYBY_TERMS_PATH} className="font-semibold underline underline-offset-2">
         How it works
       </Link>
