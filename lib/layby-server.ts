@@ -310,10 +310,29 @@ export async function recordLaybyCashPayment(laybyId: string, amount: number, me
   return layby;
 }
 
-export async function cancelLayby(laybyId: string, reason: string, by: string) {
+export async function cancelLayby(laybyId: string, reason: string, by: string, opts: { waiveFee?: boolean } = {}) {
   const admin = createAdminClient();
-  const { data: layby, error } = await admin.rpc("cancel_layby", { p_layby_id: laybyId, p_reason: reason, p_by: by });
-  if (error || !layby) throw new Error(error?.message ?? "Could not cancel layby.");
+  const { data: cancelled, error } = await admin.rpc("cancel_layby", { p_layby_id: laybyId, p_reason: reason, p_by: by });
+  if (error || !cancelled) throw new Error(error?.message ?? "Could not cancel layby.");
+  // cancel_layby always charges the 30% fee. Layby Agreement clause 7: no fee within the first
+  // 7 days (Electronic Transactions Act s35) or when the store cancels for its own reasons.
+  let layby = cancelled;
+  const due = laybyCancellation(cancelled, { waive: opts.waiveFee });
+  if (due.fee !== Number(cancelled.cancel_fee)) {
+    const { data: fixed, error: fixError } = await admin
+      .from("laybys")
+      .update({
+        cancel_fee: due.fee,
+        refund_amount: due.refund,
+        refund_done_at: due.refund <= 0 ? new Date().toISOString() : null,
+      })
+      .eq("id", laybyId)
+      .eq("status", "cancelled")
+      .select("*")
+      .maybeSingle();
+    if (fixError || !fixed) throw new Error(`Layby cancelled, but the fee could not be set to ${due.fee}. Fix it by hand.`);
+    layby = fixed;
+  }
   try {
     revalidateCatalog();
   } catch {
@@ -331,7 +350,10 @@ export async function cancelLayby(laybyId: string, reason: string, by: string) {
             `Hi ${escapeHtml(firstName(d.layby.name))}, layby <strong>${escapeHtml(laybyId)}</strong> has been cancelled${reason ? ` (${escapeHtml(reason)})` : ""}. The items have gone back into stock.`,
           ),
           facts(d, [
-            ["Admin fee (30%, capped at amount paid)", emailMoney(layby.cancel_fee)],
+            [
+              Number(layby.cancel_fee) > 0 ? "Admin fee (30%, capped at amount paid)" : "Admin fee",
+              Number(layby.cancel_fee) > 0 ? emailMoney(layby.cancel_fee) : "None",
+            ],
             ["Refund due to you", emailMoney(layby.refund_amount)],
           ]),
           para(

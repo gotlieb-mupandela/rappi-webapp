@@ -59,8 +59,8 @@ export default function LaybyTermsPage() {
             </ol>
             <p className={`${textClass} mt-5`}>
               Example: on a {nad(example.total)} order you pay {nad(example.deposit)} today, then {LAYBY.TERM_MONTHS} payments of
-              about {nad(example.monthly)}. No interest. If you cancel, a {Math.round(LAYBY.FEE_RATE * 100)}% admin fee applies
-              (never more than you&apos;ve paid).
+              about {nad(example.monthly)}. No interest. Changed your mind? Cancel within {LAYBY.FREE_CANCEL_DAYS} days and you get
+              everything back. After that a {Math.round(LAYBY.FEE_RATE * 100)}% admin fee applies (never more than you&apos;ve paid).
             </p>
           </section>
 

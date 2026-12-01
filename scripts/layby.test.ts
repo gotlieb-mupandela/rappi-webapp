@@ -49,6 +49,11 @@ test("payment limits: min N$100 unless the balance is smaller, never above the b
 test("cancellation fee is 30% of the total, capped at what was paid", () => {
   assert.deepEqual(laybyCancellation({ total: 1282, paid: 600 }), { fee: 384.6, refund: 215.4 });
   assert.deepEqual(laybyCancellation({ total: 1282, paid: 256.4 }), { fee: 256.4, refund: 0 });
+  // Free within 7 days of opening (Electronic Transactions Act s35), or when the store waives it.
+  const opened = { total: 1282, paid: 600, opened_at: "2026-12-01T10:00:00Z" };
+  assert.deepEqual(laybyCancellation(opened, { now: new Date("2026-12-07T10:00:00Z") }), { fee: 0, refund: 600 });
+  assert.deepEqual(laybyCancellation(opened, { now: new Date("2026-12-09T10:00:00Z") }), { fee: 384.6, refund: 215.4 });
+  assert.deepEqual(laybyCancellation(opened, { waive: true, now: new Date("2027-02-01T10:00:00Z") }), { fee: 0, refund: 600 });
 });
 
 test("state: active, overdue after a missed month, expired after the final date, paid", () => {

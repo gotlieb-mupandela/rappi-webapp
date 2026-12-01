@@ -28,7 +28,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const user = await requireAdmin();
   if (!user) return NextResponse.json({ error: "Not authorized." }, { status: 403 });
   const id = (await params).id.toUpperCase();
-  let body: { action?: string; amount?: unknown; method?: string; reason?: string; staff?: string } = {};
+  let body: { action?: string; amount?: unknown; method?: string; reason?: string; staff?: string; waiveFee?: unknown } = {};
   try {
     body = await req.json();
   } catch {
@@ -61,7 +61,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       case "cancel": {
         const reason = String(body.reason ?? "").trim();
         if (!reason) return NextResponse.json({ error: "Give a reason for cancelling." }, { status: 400 });
-        const updated = await cancelLayby(id, reason, by);
+        const updated = await cancelLayby(id, reason, by, { waiveFee: body.waiveFee === true });
         return NextResponse.json({ ok: true, layby: updated });
       }
       case "refund_done": {
