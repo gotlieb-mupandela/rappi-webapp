@@ -69,7 +69,7 @@ export const LAYBY_TERMS: LaybyTermsSection[] = [
     title: "When the layby is paid",
     items: [
       "Once the full price has been paid and the last payment has cleared, the order becomes a normal paid order. We then pack it and send it, or make it available for collection at the Hub, as chosen at checkout. Any delivery or collection period runs from that date.",
-      "Ownership and risk pass to you on delivery or collection. The Returns Policy applies from that date as it does to any other order.",
+      "Ownership and risk pass to you on delivery or collection. The Returns Policy applies from that date as it does to any other order, together with your right under section 35 of the Electronic Transactions Act, 2019 to cancel within 7 days of receiving the Goods.",
     ],
   },
   {
@@ -77,17 +77,18 @@ export const LAYBY_TERMS: LaybyTermsSection[] = [
     title: "Cancelling the layby",
     items: [
       "You may cancel the layby at any time before it is paid in full by contacting us by email or WhatsApp, or in store.",
+      `If you cancel within ${LAYBY.FREE_CANCEL_DAYS} days of the day the layby is opened, you do not need to give a reason and the Company refunds everything you have paid, with no fee.`,
       `The Company may cancel the layby if you do not make any payment for ${LAYBY.TERM_MONTHS} consecutive months, or if the balance is not paid by the final date. Before doing so, the Company sends you a written notice by email and gives you 7 days to pay the balance or contact us.`,
-      `If the layby is cancelled by you, or by the Company under this clause, the Goods are returned to stock and the Company refunds what you have paid less an administration fee of ${pct(LAYBY.FEE_RATE)} of the total price. The fee never exceeds the amount you have paid, so you never owe the Company money on a cancelled layby.`,
-      "No fee is charged if the Company cancels for any reason other than your non-payment, or under clause 2 or 5.",
-      "Refunds are paid by the method you used to pay (card refunds go back to the same card) within 10 business days of cancellation.",
+      `If you cancel more than ${LAYBY.FREE_CANCEL_DAYS} days after the layby is opened, or the Company cancels it under clause 7.3, the Goods are returned to stock and the Company refunds what you have paid less an administration fee of ${pct(LAYBY.FEE_RATE)} of the total price. The fee never exceeds the amount you have paid, so you never owe the Company money on a cancelled layby.`,
+      "No fee is charged if the Company cancels for any reason other than your non-payment under clause 7.3, including under clause 2 or 5.",
+      "Refunds are paid by the method you used to pay (card refunds go back to the same card) as soon as possible and no later than 30 days after cancellation. We aim to pay them within 10 business days.",
     ],
   },
   {
     number: 8,
     title: "Electronic signature and records",
     items: [
-      "You sign this agreement electronically at checkout by typing your full name, drawing your signature and confirming that you agree. You agree that your electronic signature has the same legal effect as a handwritten signature, as recognised by the Electronic Transactions Act, 2019 (Act No. 4 of 2019) of Namibia.",
+      "You sign this agreement electronically at checkout by typing your full name, drawing your signature and confirming that you agree. You agree that your electronic signature has the same legal effect as a handwritten signature, as recognised by section 17 of the Electronic Transactions Act, 2019 (Act No. 4 of 2019) of Namibia.",
       "To prove the agreement, the Company keeps a record of your typed name, your drawn signature, your account email, the date and time, your IP address, your browser and the version of these terms you signed. This record is kept with your order and handled under our Privacy Policy.",
       "A copy of the signed agreement is emailed to you as a PDF when your deposit is approved. You can download an up-to-date statement at any time from My account.",
     ],
@@ -96,7 +97,7 @@ export const LAYBY_TERMS: LaybyTermsSection[] = [
     number: 9,
     title: "General",
     items: [
-      "If anything in this agreement conflicts with the Standard Terms and Conditions of Trade, this agreement prevails for laybys. Nothing in it limits any right you have under Namibian law that cannot be excluded.",
+      "If anything in this agreement conflicts with the Standard Terms and Conditions of Trade, this agreement prevails for laybys. Nothing in it limits any right you have under Namibian law that cannot be excluded, including your rights under the Electronic Transactions Act, 2019.",
       "This agreement is governed by the laws of the Republic of Namibia.",
       "Questions or complaints: email the Company at the address on our website, WhatsApp us, or visit the Hub at Erf 1203, Unit 2, De Waterkant, Mandume Ndemafayo Circle, Meersig, Walvis Bay.",
     ],

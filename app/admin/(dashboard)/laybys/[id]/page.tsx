@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { LaybyStatePill } from "@/components/admin/layby-state";
 import type { Database } from "@/lib/database.types";
 import { formatPrice } from "@/lib/format";
-import { laybyBalance, laybyCancellableForNonPayment, laybyCancellation, laybyPlan, laybyState } from "@/lib/layby";
+import { LAYBY, laybyBalance, laybyCancellableForNonPayment, laybyCancellation, laybyInFreeCancelPeriod, laybyPlan, laybyState } from "@/lib/layby";
 import { createClient } from "@/lib/supabase/client";
 
 type Layby = Database["public"]["Tables"]["laybys"]["Row"];
@@ -34,6 +34,7 @@ export default function AdminLaybyPage() {
   const [method, setMethod] = useState<"cash" | "eft">("cash");
   const [reason, setReason] = useState("");
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [waiveFee, setWaiveFee] = useState(false);
 
   const load = useCallback(async () => {
     const sb = createClient();
@@ -85,7 +86,8 @@ export default function AdminLaybyPage() {
 
   const balance = laybyBalance(layby);
   const plan = laybyPlan(Number(layby.total), new Date(layby.opened_at));
-  const cancel = laybyCancellation(layby);
+  const cancel = laybyCancellation(layby, { waive: waiveFee });
+  const freePeriod = laybyInFreeCancelPeriod(layby);
   const state = laybyState(layby);
   const nonPayment = laybyCancellableForNonPayment(layby);
   const box = "rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5";
@@ -253,9 +255,21 @@ export default function AdminLaybyPage() {
               <section className={box}>
                 <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--danger)]">Cancel layby</h2>
                 <p className="mt-2 text-xs text-[var(--muted)]">
-                  Fee 30% of total, capped at amount paid: <strong>{formatPrice(cancel.fee)}</strong>. Refund due: <strong>{formatPrice(cancel.refund)}</strong>. Stock goes back on the shelf.
+                  Fee: <strong>{formatPrice(cancel.fee)}</strong>
+                  {freePeriod
+                    ? ` (no fee: opened less than ${LAYBY.FREE_CANCEL_DAYS} days ago)`
+                    : waiveFee
+                      ? " (store's reason)"
+                      : " (30% of total, capped at amount paid)"}
+                  . Refund due: <strong>{formatPrice(cancel.refund)}</strong>. Stock goes back on the shelf.
                   {nonPayment ? " This layby qualifies for cancellation for non-payment." : " Only cancel early if the customer asked (in writing) or after the warning email."}
                 </p>
+                {!freePeriod ? (
+                  <label className="mt-3 flex items-start gap-2 text-xs">
+                    <input type="checkbox" checked={waiveFee} onChange={(e) => setWaiveFee(e.target.checked)} className="mt-0.5" />
+                    <span>Store&apos;s reason, no fee (items lost or no longer available, layby declined, our mistake). Layby Agreement 7.5.</span>
+                  </label>
+                ) : null}
                 <input
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
@@ -267,7 +281,7 @@ export default function AdminLaybyPage() {
                     <button
                       type="button"
                       disabled={busy || !reason.trim()}
-                      onClick={() => void act({ action: "cancel", reason }, "Layby cancelled; customer emailed.")}
+                      onClick={() => void act({ action: "cancel", reason, waiveFee }, "Layby cancelled; customer emailed.")}
                       className="h-10 flex-1 rounded-full bg-[var(--danger)] text-sm font-semibold text-white disabled:opacity-40"
                     >
                       Yes, cancel

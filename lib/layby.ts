@@ -14,6 +14,12 @@ export const LAYBY = {
   TERM_MONTHS: 3,
   /** Admin fee on cancellation, as a share of the order total (capped at the amount paid). */
   FEE_RATE: 0.3,
+  /**
+   * No fee if the layby is cancelled within this many days of opening. Online laybys are
+   * electronic transactions: Electronic Transactions Act 2019, s35 gives a 7-day right to
+   * cancel without penalty.
+   */
+  FREE_CANCEL_DAYS: 7,
   /** Reminder this many days before each monthly date and the final date. */
   REMIND_DAYS: 7,
 } as const;
@@ -76,8 +82,22 @@ export function laybySuggested(l: { total: number; paid: number; opened_at: stri
 }
 
 /** Fee and refund if the layby were cancelled now. */
-export function laybyCancellation(l: { total: number; paid: number }) {
-  const fee = money(Math.min(Number(l.total) * LAYBY.FEE_RATE, Number(l.paid)));
+/** True while the customer can still cancel without a fee (first FREE_CANCEL_DAYS days). */
+export function laybyInFreeCancelPeriod(l: { opened_at?: string | null }, now = new Date()) {
+  if (!l.opened_at) return false;
+  return now.getTime() - new Date(l.opened_at).getTime() <= LAYBY.FREE_CANCEL_DAYS * 86_400_000;
+}
+
+/**
+ * Cancellation fee and refund. Fee: FEE_RATE of the total, capped at the amount paid.
+ * No fee within the free-cancel period, or when the store cancels for its own reasons (waive).
+ */
+export function laybyCancellation(
+  l: { total: number; paid: number; opened_at?: string | null },
+  opts: { waive?: boolean; now?: Date } = {},
+) {
+  const free = opts.waive || laybyInFreeCancelPeriod(l, opts.now);
+  const fee = free ? 0 : money(Math.min(Number(l.total) * LAYBY.FEE_RATE, Number(l.paid)));
   return { fee, refund: money(Number(l.paid) - fee) };
 }
 

@@ -221,7 +221,7 @@ function SignDialog(props: { plan: Plan; email: string; defaultName: string; onC
               {row("Balance", formatPrice(plan.balance))}
               {row("Suggested monthly", `${formatPrice(plan.monthly)} × ${LAYBY.TERM_MONTHS}`)}
               {row("Pay in full by", longDate(plan.finalDue))}
-              {row("Cancellation fee", `${Math.round(LAYBY.FEE_RATE * 100)}% (max. what you've paid)`)}
+              {row("Cancellation fee", `None in the first ${LAYBY.FREE_CANCEL_DAYS} days, then ${Math.round(LAYBY.FEE_RATE * 100)}% (max. what you've paid)`)}
             </div>
           </section>
 
