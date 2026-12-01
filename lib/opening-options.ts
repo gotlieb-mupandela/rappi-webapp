@@ -7,14 +7,16 @@ export const STORE_LINE = "RAPPI Sports Hub, Walvis Bay";
 export const STORE_WHATSAPP = "081 814 1646";
 
 export const TOWNS = ["Walvis Bay", "Swakopmund", "Elsewhere in Namibia"] as const;
+/** Picking this clears the other sports (and the other way round). */
+export const NO_SPORT = "I don't play sports";
 export const SPORTS = [
   "Football", "Rugby", "Netball", "Basketball", "Padel / tennis", "Running", "Gym / fitness",
-  "Swimming", "Volleyball", "Hockey", "Other",
+  "Swimming", "Volleyball", "Hockey", "Other", NO_SPORT,
 ] as const;
-export const BUYS_FOR = ["Myself", "My partner", "My kids", "A school", "A club or team"] as const;
+export const BUYS_FOR = ["Myself", "My partner", "My kids", "Gifts for others", "A school", "A club or team"] as const;
 export const WANTS = [
   "Football boots", "Running shoes", "Kids & school shoes", "Team kits", "Gym wear", "Swimwear",
-  "Padel / tennis gear", "Balls & equipment", "Casual wear",
+  "Padel / tennis gear", "Balls & equipment", "Casual wear", "Everyday shoes",
 ] as const;
 export const SPEND = ["Under N$500", "N$500–1,000", "N$1,000–2,000", "Over N$2,000"] as const;
 export const DRAWS = [

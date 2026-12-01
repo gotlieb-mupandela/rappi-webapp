@@ -7,6 +7,7 @@ import {
   DRAWS,
   MAX_DRAWS,
   MAX_WANTS,
+  NO_SPORT,
   ORG_SIZES,
   SPEND,
   SPORTS,
@@ -44,6 +45,24 @@ export function couponStatus(c: Pick<OpeningCoupon, "redeemed_at" | "valid_from"
   if (now < Date.parse(c.valid_from)) return "not_active";
   if (now >= Date.parse(c.valid_until)) return "expired";
   return "valid";
+}
+
+/**
+ * One address per mailbox, so "anna+2@gmail.com" or "a.nna@gmail.com" can't claim a second coupon.
+ * Drops "+tags" everywhere (they're aliases of the same mailbox) and dots for Gmail, which ignores them.
+ * Mail sent to the result still reaches the same inbox.
+ */
+export function canonicalEmail(raw: string) {
+  const email = raw.trim().toLowerCase();
+  const at = email.lastIndexOf("@");
+  if (at < 1) return email;
+  let local = email.slice(0, at);
+  let domain = email.slice(at + 1);
+  if (domain === "googlemail.com") domain = "gmail.com";
+  const plus = local.indexOf("+");
+  if (plus > 0) local = local.slice(0, plus);
+  if (domain === "gmail.com") local = local.replace(/\./g, "");
+  return local ? `${local}@${domain}` : email;
 }
 
 /** Namibian numbers: "081 234 5678" and "+264 81 234 5678" both become 264812345678. */
@@ -129,6 +148,17 @@ const pick = (allowed: readonly string[], value: unknown, max = Infinity) =>
   (Array.isArray(value) ? value : []).map(String).filter((v) => allowed.includes(v)).slice(0, max);
 const one = (allowed: readonly string[], value: unknown) => (allowed.includes(String(value)) ? String(value) : "");
 const text = (value: unknown, max: number) => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+/** Listed options or the shopper's own words (2–60 chars), no duplicates, at most MAX_WANTS. */
+const wantsList = (value: unknown) => {
+  const out: string[] = [];
+  for (const raw of Array.isArray(value) ? value : []) {
+    const v = text(raw, 60).replace(/[<>]/g, "");
+    const known = WANTS.find((w) => w.toLowerCase() === v.toLowerCase());
+    const item = known ?? v;
+    if (item.length >= 2 && !out.some((o) => o.toLowerCase() === item.toLowerCase())) out.push(item);
+  }
+  return out.slice(0, MAX_WANTS);
+};
 
 export type ParsedAnswers = { ok: true; value: OpeningAnswers } | { ok: false; error: string };
 
@@ -136,7 +166,7 @@ export function parseAnswers(body: unknown): ParsedAnswers {
   if (!body || typeof body !== "object") return { ok: false, error: "Invalid request." };
   const b = body as Record<string, unknown>;
   const name = text(b.name, 80);
-  const email = text(b.email, 160).toLowerCase();
+  const email = canonicalEmail(text(b.email, 160));
   const whatsapp = normalizeWhatsapp(b.whatsapp);
   const town = one(TOWNS, b.town);
   if (name.length < 2) return { ok: false, error: "Enter your full name." };
@@ -154,9 +184,9 @@ export function parseAnswers(body: unknown): ParsedAnswers {
       email,
       whatsapp,
       town,
-      sports: pick(SPORTS, b.sports),
+      sports: ((s) => (s.includes(NO_SPORT) ? [NO_SPORT] : s))(pick(SPORTS, b.sports)),
       buysFor,
-      wants: pick(WANTS, b.wants, MAX_WANTS),
+      wants: wantsList(b.wants),
       spend: one(SPEND, b.spend),
       wishCode: text(b.wishCode, 40),
       draws: pick(DRAWS, b.draws, MAX_DRAWS),
@@ -197,16 +227,21 @@ export async function loadCouponForLead(leadId: string) {
  * Saves a new lead and its coupon, or returns the existing coupon when the
  * email or WhatsApp number already signed up (one coupon per person).
  */
-export async function saveLead(a: OpeningAnswers): Promise<{ code: string; created: boolean }> {
+export async function saveLead(a: OpeningAnswers, typedEmail?: string): Promise<{ code: string; created: boolean }> {
   const admin = createAdminClient();
-  // Two plain lookups (not a PostgREST `or` string) so user text never becomes filter syntax.
-  const byEmail = await admin.from("opening_leads").select("id").eq("email", a.email).maybeSingle();
-  if (byEmail.error) throw new Error(byEmail.error.message);
-  const byPhone = byEmail.data
-    ? byEmail
-    : await admin.from("opening_leads").select("id").eq("whatsapp", a.whatsapp).maybeSingle();
-  if (byPhone.error) throw new Error(byPhone.error.message);
-  const existing = byEmail.data ?? byPhone.data;
+  // Plain lookups (not a PostgREST `or` string) so user text never becomes filter syntax.
+  // The address exactly as typed is checked too, for people saved before emails were tidied up.
+  const typed = (typedEmail ?? "").trim().toLowerCase().slice(0, 160);
+  const checks: [string, string][] = [["email", a.email], ...(typed && typed !== a.email ? ([["email", typed]] as [string, string][]) : []), ["whatsapp", a.whatsapp]];
+  let existing: { id: string } | null = null;
+  for (const [column, value] of checks) {
+    const found = await admin.from("opening_leads").select("id").eq(column, value).limit(1).maybeSingle();
+    if (found.error) throw new Error(found.error.message);
+    if (found.data) {
+      existing = found.data;
+      break;
+    }
+  }
   if (existing) {
     const found = await loadCouponForLead(existing.id);
     if (found) return { code: found.coupon.code, created: false };
@@ -236,7 +271,7 @@ export async function saveLead(a: OpeningAnswers): Promise<{ code: string; creat
     .single();
   if (error) {
     // Two submits at once: the unique index wins; hand back the first coupon.
-    if (error.code === "23505") return saveLead(a);
+    if (error.code === "23505") return saveLead(a, typedEmail);
     throw new Error(error.message);
   }
   for (let attempt = 0; attempt < 5; attempt++) {

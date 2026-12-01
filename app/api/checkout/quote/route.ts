@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { enforceCheckoutRateLimit, pricedCartError } from "@/lib/checkout-http";
 import { parseShippingMethod } from "@/lib/checkout-lines";
-import { checkoutPaymentQuote, laybyPaymentQuote, resolveCheckoutCountry } from "@/lib/checkout-quote";
+import { checkoutPaymentQuote, laybyDealItems, laybyPaymentQuote, resolveCheckoutCountry } from "@/lib/checkout-quote";
 import { laybyEligible, laybyPlan } from "@/lib/layby";
 import { discountRouteError } from "@/lib/discount";
 import { resolveActiveDiscount } from "@/lib/discount-lookup";
@@ -48,8 +48,11 @@ export async function POST(req: Request) {
     // Layby option: normal prices (no promotions), 20% today, the rest within 3 months.
     const lq = laybyPaymentQuote(lines, shippingMethod, vatCountry.name);
     const plan = laybyPlan(lq.total);
+    // No layby on Black Friday sale items while the sale is on.
+    const blockedBy = laybyDealItems(lines);
     const layby = {
-      eligible: laybyEligible({ merchandise: lq.subtotal, currency: lq.currency }),
+      eligible: laybyEligible({ merchandise: lq.subtotal, currency: lq.currency }) && blockedBy.length === 0,
+      blockedBy,
       subtotal: lq.subtotal,
       shipping: lq.shipping,
       vat: lq.vat,

@@ -280,6 +280,26 @@ export function CatalogFilters({
       ) : null}
 
       <div className={cn("min-w-0 transition-opacity duration-300", pending && "opacity-50")}>
+        {!hideFilters && listing.facets.subs.length > 1 && listing.facets.subs.length <= 12 ? (
+          // Quick type pills (Jerseys, Shorts, Balls…) so shoppers can narrow any search without opening Filters.
+          <div className="-mx-1 mb-4 flex gap-1.5 overflow-x-auto px-1 pb-1" role="group" aria-label={t("filters.type")}>
+            {[{ slug: "all", count: 0 }, ...listing.facets.subs].map((s) => (
+              <button
+                key={s.slug}
+                type="button"
+                aria-pressed={sub === s.slug}
+                onClick={() => setParam("sub", s.slug)}
+                className={cn(
+                  "inline-flex h-9 flex-none items-center gap-1 rounded-full px-3.5 text-[13px] font-medium transition-colors",
+                  sub === s.slug ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200",
+                )}
+              >
+                {s.slug === "all" ? t("common.all") : subName(s.slug, t)}
+                {s.count ? <span className="opacity-60">{s.count}</span> : null}
+              </button>
+            ))}
+          </div>
+        ) : null}
         {layoutToggle ? (
           <div className={cn("mb-4 flex items-center gap-3", hideFilters ? "justify-end" : "justify-between")}>
             {!hideFilters ? (

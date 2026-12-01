@@ -79,3 +79,14 @@ test("staff may cancel for non-payment after 3 months without payment or past th
   assert.equal(laybyCancellableForNonPayment(base, new Date("2027-02-28T10:00:01Z")), true);
   assert.equal(laybyCancellableForNonPayment({ ...base, status: "paid" }, new Date("2027-04-01T00:00:00Z")), false);
 });
+
+test("no layby on Black Friday sale items while the sale is on", async () => {
+  const { laybyDealItems } = await import("../lib/checkout-quote");
+  const ball = { code: "401735.208", name: "BALL J-PRO RUGBY", size: "T5", qty: 1, price: 587, deal: { name: "BALL J-PRO RUGBY WHITE ORANGE", category: "balls-bags", subcategory: "balls" } };
+  const plain = { code: "999999.999", name: "Plain item", size: "M", qty: 1, price: 600, deal: { name: "Plain item", category: "accessories", subcategory: "other" } };
+  const during = Date.parse("2026-12-01T12:00:00+02:00");
+  const after = Date.parse("2026-12-20T12:00:00+02:00");
+  assert.deepEqual(laybyDealItems([ball, plain], during), ["BALL J-PRO RUGBY WHITE ORANGE"]);
+  assert.deepEqual(laybyDealItems([plain], during), []);
+  assert.deepEqual(laybyDealItems([ball], after), []);
+});

@@ -22,6 +22,8 @@ export async function sendEmail(input: {
   text?: string;
   attachments?: EmailAttachment[];
   headers?: Record<string, string>;
+  /** Display name for the sender; the address stays the shop address. Defaults to the legal name. */
+  fromName?: string;
 }) {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) {
@@ -29,7 +31,8 @@ export async function sendEmail(input: {
   }
 
   const seller = invoiceSeller();
-  const from = `${seller.legalName} <${seller.email}>`;
+  const name = (input.fromName ?? seller.legalName).replace(/[<>"\r\n]/g, "").trim() || seller.legalName;
+  const from = `${name} <${seller.email}>`;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
