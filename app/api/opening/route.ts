@@ -33,7 +33,8 @@ export async function POST(req: Request) {
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
   try {
-    const { code, created } = await saveLead(parsed.value);
+    const typedEmail = String((body as Record<string, unknown>).email ?? "");
+    const { code, created } = await saveLead(parsed.value, typedEmail);
     if (created) {
       const admin = createAdminClient();
       const { data: coupon } = await admin.from("opening_coupons").select("lead_id").eq("code", code).single();

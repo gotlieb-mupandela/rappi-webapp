@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { blackFridayOrderNote } from "@/lib/black-friday";
-import { checkoutPaymentQuote, laybyPaymentQuote, resolveCheckoutCountry, type CheckoutQuote } from "@/lib/checkout-quote";
+import { checkoutPaymentQuote, laybyDealItems, laybyPaymentQuote, resolveCheckoutCountry, type CheckoutQuote } from "@/lib/checkout-quote";
 import { laybyEligible, laybyPlan, LAYBY } from "@/lib/layby";
 import { discountRouteError } from "@/lib/discount";
 import { resolveActiveDiscount } from "@/lib/discount-lookup";
@@ -112,6 +112,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Could not price the cart." }, { status: 400 });
   }
 
+  if (layby) {
+    const onSale = laybyDealItems(lines);
+    if (onSale.length) {
+      return NextResponse.json(
+        { error: `Layby isn't available for Black Friday sale items (${onSale.slice(0, 3).join(", ")}${onSale.length > 3 ? "…" : ""}). Remove them or pay in full.` },
+        { status: 400 },
+      );
+    }
+  }
   if (layby && !laybyEligible({ merchandise: quote.subtotal, currency: quote.currency })) {
     return NextResponse.json(
       { error: `Layby is available on orders of N$${LAYBY.MIN_ORDER} or more, paid in Namibian dollars.` },

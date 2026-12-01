@@ -1,4 +1,4 @@
-import { blackFridayOffer, type BlackFridayOffer } from "@/lib/black-friday";
+import { blackFridayOffer, laybyBlockedByDeals, type BlackFridayOffer } from "@/lib/black-friday";
 import { mergePricedLines } from "@/lib/checkout-lines";
 import type { DiscountRate } from "@/lib/discount";
 import { dealLines, type DpoCartLine } from "@/lib/dpo-payload";
@@ -127,6 +127,11 @@ export function checkoutPaymentQuote(
     total: vat.total,
     currency,
   };
+}
+
+/** Names of bag items on a Black Friday deal right now; layby isn't allowed while any are in the bag. */
+export function laybyDealItems(lines: DpoCartLine[], now = Date.now()): string[] {
+  return [...new Set(laybyBlockedByDeals(dealLines(mergePricedLines(lines)), now).map((l) => l.name))];
 }
 
 /** Layby quote: normal prices, no discount code, no Black Friday deals. */

@@ -10,6 +10,8 @@ import { AssortmentBadge } from "@/components/assortment-label";
 import { ProductImage } from "@/components/product-image";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/components/locale-provider";
+import { laybyBlockedByDeals } from "@/lib/black-friday";
+import { LAYBY } from "@/lib/layby";
 import { cartCount, cartLineAsProduct, useCart } from "@/lib/stores/cart";
 import { QtyStepper } from "@/components/qty-stepper";
 import { surtidoSizeLabel } from "@/lib/assortment";
@@ -35,6 +37,10 @@ export default function CartPage() {
   );
 
   const subtotal = rows.reduce((s, r) => s + r.lineTotal, 0);
+  // Layby uses normal prices, so the plain subtotal decides it (same minimum as checkout).
+  // No layby on Black Friday sale items (checked again on the server).
+  const saleItems = laybyBlockedByDeals(lines);
+  const canLayby = rows.length > 0 && subtotal >= LAYBY.MIN_ORDER && saleItems.length === 0;
   const offer = useMemo(() => cartOffer(lines), [lines]);
   const [quoteOpen, setQuoteOpen] = useState(false);
 
@@ -71,6 +77,11 @@ export default function CartPage() {
           >
             {t("cart.quotation")}
           </Button>
+          {canLayby ? (
+            <Button asChild variant="outline" className="h-11">
+              <Link href="/checkout?pay=layby" title={t("cart.laybyHint")}>{t("cart.layby")}</Link>
+            </Button>
+          ) : null}
           <Button asChild className="h-11" disabled={!rows.length}>
             <Link href="/checkout">{t("common.checkout")}</Link>
           </Button>
@@ -173,6 +184,9 @@ export default function CartPage() {
               <p className="text-xl font-semibold">
                 {t("cart.subtotal", { amount: format(subtotal - offer.discountTotal) })}
               </p>
+              {saleItems.length > 0 && subtotal >= LAYBY.MIN_ORDER ? (
+                <p className="mt-1 text-xs text-[var(--muted)]">{t("cart.laybyNoDeals")}</p>
+              ) : null}
             </div>
             <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
               <Button
@@ -184,6 +198,11 @@ export default function CartPage() {
               >
                 {t("cart.quotation")}
               </Button>
+              {canLayby ? (
+                <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
+                  <Link href="/checkout?pay=layby">{t("cart.layby")}</Link>
+                </Button>
+              ) : null}
               <Button asChild size="lg" className="w-full sm:w-auto">
                 <Link href="/checkout">{t("common.checkout")}</Link>
               </Button>

@@ -342,6 +342,16 @@ export function buildListing(
     : filterListing(catalog, query, withMeta);
   const result = paginateListing(filtered, query, opts?.pageSize ?? LISTING_PAGE_SIZE);
   if (beforeAudience) result.facets.audiences = facetAudiences(beforeAudience);
+  // Keep every type listed while one is picked, so shoppers can switch between them.
+  if (query.sub && query.sub !== "all") {
+    const noSub = { ...query, sub: undefined };
+    const base = audience
+      ? filterListing(catalog, { ...noSub, audience: undefined }, opts).filter((p) =>
+          matchesAudienceInFolder(p, audience, groupKey),
+        )
+      : filterListing(catalog, noSub, opts);
+    result.facets.subs = facetSubs(base);
+  }
   if (meta.searchNote) result.searchNote = meta.searchNote;
   return result;
 }

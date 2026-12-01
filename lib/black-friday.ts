@@ -134,6 +134,14 @@ export function productDeal(p: Classifiable): { title: string; detail: string; g
 
 export type OfferLine = Classifiable & { qty: number };
 
+/**
+ * Items that are part of the Black Friday sale right now. Layby is blocked for a bag
+ * containing any of them, so sale stock can't be reserved for months (Terms clause 7).
+ */
+export function laybyBlockedByDeals<T extends Classifiable>(lines: T[], now = Date.now()): T[] {
+  return isBlackFridayLive(now) ? lines.filter((l) => productDeal(l) !== null) : [];
+}
+
 export type BlackFridayGift = {
   /** Catalogue code of the gift item, used for photos on PDFs. */
   code: string;

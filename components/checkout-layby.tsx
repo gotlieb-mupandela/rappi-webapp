@@ -17,6 +17,8 @@ export type LaybyPlanView = {
   balance: number;
   monthly: number;
   finalDue: string;
+  /** Bag items on a Black Friday deal; layby is blocked while any are in the bag. */
+  blockedBy?: string[];
 };
 
 type Line = { code: string; size: string; qty: number };
@@ -78,6 +80,13 @@ export function CheckoutLaybyChoice(props: {
   }, [key, maybe]);
 
   if (!plan?.eligible) {
+    if (plan?.blockedBy?.length) {
+      return (
+        <section className="rounded-xl border border-dashed border-[var(--border)] p-4 text-xs leading-relaxed text-[var(--muted)]" role="status">
+          {t("layby.blockedDeals", { items: plan.blockedBy.slice(0, 4).join(", ") + (plan.blockedBy.length > 4 ? "…" : "") })}
+        </section>
+      );
+    }
     if (props.merchandise > 0 && props.merchandise < LAYBY.MIN_ORDER) {
       return (
         <section className="rounded-xl border border-dashed border-[var(--border)] p-4 text-xs text-[var(--muted)]">

@@ -69,9 +69,17 @@ export default function CheckoutPage() {
   const [laybyAccepted, setLaybyAccepted] = useState(false);
   const [laybyPlan, setLaybyPlan] = useState<LaybyPlanView | null>(null);
   const checkoutTracked = useRef(false);
+  // After sign-in, come back with layby still picked.
+  const loginHref = `/login?next=${encodeURIComponent(payMode === "layby" ? "/checkout?pay=layby" : "/checkout")}`;
 
   useEffect(() => {
     setAuthReady(true);
+  }, []);
+
+  // "Layby" button in the bag: open checkout with layby picked (it falls back to "pay in full" if not eligible).
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("pay") !== "layby") return;
+    void Promise.resolve().then(() => setPayMode("layby"));
   }, []);
 
   useEffect(() => {
@@ -260,7 +268,7 @@ export default function CheckoutPage() {
     }
     if (!user) {
       toast.error(t("checkout.signInRequired"));
-      router.push("/login?next=/checkout");
+      router.push(loginHref);
       return;
     }
     if (!name || !email) {
@@ -327,7 +335,7 @@ export default function CheckoutPage() {
         }
         if (res.status === 401) {
           toast.error(t("checkout.signInRequired"));
-          router.push("/login?next=/checkout");
+          router.push(loginHref);
           return;
         }
         const missing = missingProductCodes(data.error);
@@ -424,10 +432,10 @@ export default function CheckoutPage() {
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
-                <Link href="/login?next=/checkout">{t("checkout.signInCta")}</Link>
+                <Link href={loginHref}>{t("checkout.signInCta")}</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link href="/login?next=/checkout">{t("checkout.createAccountCta")}</Link>
+                <Link href={loginHref}>{t("checkout.createAccountCta")}</Link>
               </Button>
             </div>
             <p className="mt-4 text-xs text-[var(--muted-2)]">{t("checkout.browseOk")}</p>
