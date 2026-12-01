@@ -22,6 +22,10 @@ import type { Product } from "../lib/types";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
+// Quotes default to Date.now(). Pin the clock outside any Black Friday window so
+// the expected totals here don't change while a sale is live.
+Date.now = () => Date.parse("2027-03-01T12:00:00+02:00");
+
 function fail(msg: string) {
   console.error(`FAIL ${msg}`);
   process.exitCode = 1;
@@ -369,8 +373,9 @@ const qtyFn = source("lib/checkout-lines.ts");
 const qtyBody = qtyFn.slice(qtyFn.indexOf("export function parseQty"), qtyFn.indexOf("function lineKey"));
 if (!qtyBody.includes("Number.isInteger(value)")) fail("qty must use Number.isInteger on the raw value");
 if (qtyBody.includes("Number(value)")) fail("qty must not coerce strings with Number()");
-if (!createRoute.includes("const amount = quote.total;")) {
-  fail("create route does not charge quote.total");
+// Layby charges the deposit; everything else charges the server quote total.
+if (!createRoute.includes("const amount = plan ? plan.deposit : quote.total;")) {
+  fail("create route does not charge quote.total (or the layby deposit)");
 }
 if (!createRoute.includes("!Number.isFinite(amount) || amount <= 0")) {
   fail("create route accepts a non-finite or non-positive amount");
