@@ -1,5 +1,5 @@
 import type { ImageLoaderProps } from "next/image";
-import { CANONICAL_SITE_ORIGIN } from "@/lib/meta/site";
+import { CANONICAL_SITE_ORIGIN } from "./meta/site"; // relative: next.config.ts loads this (via security-headers) and cannot resolve "@/"
 
 const REMOTE = /^https?:\/\//i;
 const SITE_TILE = /^\/joma-tiles\//;

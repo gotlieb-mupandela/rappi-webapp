@@ -74,10 +74,10 @@ const SCRIPT_FALLBACK_HOSTS =
 /**
  * Content-Security-Policy string.
  *
- * Pass a per-request `nonce` (from middleware) to get the hardened
- * `script-src` with `'nonce-…' 'strict-dynamic'`. Call without a nonce only
- * where one cannot be generated per request (e.g. a static header); that
- * variant keeps the looser `'unsafe-inline'` script-src.
+ * The live header is static (next.config.ts via securityHeaders), so it has
+ * no nonce and script-src keeps `'unsafe-inline'`. A per-request `nonce` gives
+ * `'nonce-…' 'strict-dynamic'`, but needs every page dynamically rendered (no
+ * ISR / CDN cache), so it is not used.
  *
  * img-src is only 'self', data:, the product image hosts (wsrv.nl, the
  * Supabase product-images host, and the two supplier hosts), and
@@ -117,7 +117,7 @@ export function contentSecurityPolicy(env: ContentSecurityPolicyEnv = {}, nonce?
 
 /**
  * Backwards-compatible alias. No nonce, so it emits the looser script-src.
- * The live header is built per request in middleware via contentSecurityPolicy.
+ * The live header is sent statically from next.config.ts via securityHeaders().
  */
 export function contentSecurityPolicyReportOnly(env: ContentSecurityPolicyEnv = {}) {
   return contentSecurityPolicy(env);

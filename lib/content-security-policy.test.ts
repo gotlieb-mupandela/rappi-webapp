@@ -122,25 +122,16 @@ test("img-src allowlist has no wildcards and only the known hosts", () => {
   }
 });
 
-test("CSP is built per-request in middleware, not emitted statically", async () => {
-  // The static header list (next.config.ts) must not carry any CSP header —
-  // the nonce-based policy is sent from middleware instead.
-  const built = securityHeaders();
-  assert.equal(
-    built.some((header) => header.key.toLowerCase().startsWith("content-security-policy")),
-    false,
-    "securityHeaders() must not include a CSP header",
-  );
+test("CSP is a static header (no nonce) so pages stay cacheable", async () => {
+  const csp = securityHeaders({}).filter((h) => h.key.toLowerCase().startsWith("content-security-policy"));
+  assert.equal(csp.length, 1);
+  assert.equal(csp[0].key, CSP_REPORT_ONLY_HEADER);
+  assert.doesNotMatch(csp[0].value, /'nonce-/);
+  assert.equal(securityHeaders({ CSP_ENFORCE: "true" })[0].key, CSP_ENFORCED_HEADER);
 
   const routes = await nextConfig.headers?.();
-  assert.ok(routes, "next.config headers() missing");
-  assert.equal(
-    routes.some((route) =>
-      route.headers?.some((header) => header.key.toLowerCase().startsWith("content-security-policy")),
-    ),
-    false,
-    "next.config headers() must not include a CSP header",
-  );
+  const site = routes?.find((route) => route.source === "/:path*");
+  assert.ok(site?.headers?.some((h) => h.key.toLowerCase().startsWith("content-security-policy")));
 });
 
 test("HSTS is one year and does not include subdomains or preload", async () => {

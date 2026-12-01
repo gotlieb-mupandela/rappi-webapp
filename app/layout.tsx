@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Inter, Oswald } from "next/font/google";
-import { headers } from "next/headers";
 import Script from "next/script";
 import { MetaPixel } from "@/components/meta-pixel";
 import { Providers } from "@/components/providers";
@@ -57,10 +56,9 @@ const nav = storefrontNav as {
   categoryCounts: Record<string, number>;
 };
 
-export default async function RootLayout({ children }: { children: ReactNode }) {
-  // middleware.ts sets a per-request CSP nonce. Next adds it to this script's
-  // server HTML, so the client props must carry it too or hydration mismatches.
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+// No per-request CSP nonce here: reading it needs headers(), which makes every
+// page render on each visit and turns off ISR / CDN caching (see next.config.ts).
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang={htmlLang(DEFAULT_MARKET)}
@@ -72,7 +70,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         className={`${inter.className} flex min-h-full flex-col bg-bg text-ink`}
         suppressHydrationWarning
       >
-        <Script id="rappi-market" strategy="beforeInteractive" nonce={nonce}>
+        <Script id="rappi-market" strategy="beforeInteractive">
           {MARKET_BOOTSTRAP}
         </Script>
         <MetaPixel />
