@@ -6,6 +6,8 @@ import { FormEvent, useCallback, useEffect, useMemo, useRef, useState, type Reac
 import { toast } from "sonner";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CheckoutLaybyChoice, type LaybyPlanView } from "@/components/checkout-layby";
+import type { LaybySigned } from "@/components/layby-sign";
+import { LAYBY_TERMS_PATH } from "@/lib/layby-terms";
 import { AssortmentBadge } from "@/components/assortment-label";
 import { BlackFridayDiscountRows, BlackFridayGiftRows, cartOffer } from "@/components/black-friday-cart";
 import { Button } from "@/components/ui/button";
@@ -66,7 +68,7 @@ export default function CheckoutPage() {
   const [quoted, setQuoted] = useState<CheckoutQuoteView | null>(null);
   const [checkingCode, setCheckingCode] = useState(false);
   const [payMode, setPayMode] = useState<"full" | "layby">("full");
-  const [laybyAccepted, setLaybyAccepted] = useState(false);
+  const [laybySigned, setLaybySigned] = useState<LaybySigned | null>(null);
   const [laybyPlan, setLaybyPlan] = useState<LaybyPlanView | null>(null);
   const checkoutTracked = useRef(false);
   // After sign-in, come back with layby still picked.
@@ -284,7 +286,7 @@ export default function CheckoutPage() {
       return;
     }
     const layby = payMode === "layby" && laybyPlan !== null;
-    if (layby && !laybyAccepted) {
+    if (layby && !laybySigned) {
       toast.error(t("layby.mustAccept"));
       return;
     }
@@ -317,7 +319,10 @@ export default function CheckoutPage() {
             shippingMethod: shipping.id,
             discountCode: layby ? undefined : discountForPayment || undefined,
             layby: layby || undefined,
-            acceptLayby: layby ? laybyAccepted : undefined,
+            acceptLayby: layby ? Boolean(laybySigned) : undefined,
+            laybySignature: layby && laybySigned
+              ? { name: laybySigned.name, image: laybySigned.image, termsVersion: laybySigned.termsVersion }
+              : undefined,
             lines: paying.map((line) => ({
               code: line.code,
               size: line.size,
@@ -430,6 +435,21 @@ export default function CheckoutPage() {
             <p className="mt-3 max-w-xl text-sm text-[var(--muted)]">
               {t("checkout.signInBody")}
             </p>
+            {payMode === "layby" ? (
+              <div className="mt-5 flex gap-3 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 p-4">
+                <svg viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 flex-none text-[var(--accent)]" aria-hidden>
+                  <rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                  <path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+                <p className="text-sm leading-relaxed text-[var(--muted)]">
+                  <span className="block font-semibold text-ink">{t("layby.signInNoteTitle")}</span>
+                  {t("layby.signInNote")}{" "}
+                  <Link href={LAYBY_TERMS_PATH} className="underline underline-offset-2" target="_blank">
+                    {t("layby.howItWorks")}
+                  </Link>
+                </p>
+              </div>
+            ) : null}
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
                 <Link href={loginHref}>{t("checkout.signInCta")}</Link>
@@ -597,8 +617,10 @@ export default function CheckoutPage() {
             merchandise={subtotal}
             mode={payMode}
             onMode={setPayMode}
-            accepted={laybyAccepted}
-            onAccepted={setLaybyAccepted}
+            signed={laybySigned}
+            onSigned={setLaybySigned}
+            email={email}
+            name={name}
             onPlan={setLaybyPlan}
           />
           <section

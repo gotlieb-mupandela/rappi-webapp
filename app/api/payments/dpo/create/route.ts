@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { blackFridayOrderNote } from "@/lib/black-friday";
 import { checkoutPaymentQuote, laybyDealItems, laybyPaymentQuote, resolveCheckoutCountry, type CheckoutQuote } from "@/lib/checkout-quote";
 import { laybyEligible, laybyPlan, LAYBY } from "@/lib/layby";
+import { parseLaybySignature } from "@/lib/layby-signature";
 import { discountRouteError } from "@/lib/discount";
 import { resolveActiveDiscount } from "@/lib/discount-lookup";
 import {
@@ -41,6 +42,8 @@ export async function POST(req: Request) {
     /** Open a layby: pay the 20% deposit today. */
     layby?: unknown;
     acceptLayby?: unknown;
+    /** Electronic signature of the Layby Agreement: typed name, drawn signature, terms version. */
+    laybySignature?: unknown;
   };
   try {
     body = await req.json();
@@ -88,6 +91,10 @@ export async function POST(req: Request) {
   const layby = body.layby === true;
   if (layby && body.acceptLayby !== true) {
     return NextResponse.json({ error: "Please accept the layby agreement to continue." }, { status: 400 });
+  }
+  const signature = layby ? parseLaybySignature(body.laybySignature) : null;
+  if (signature && !signature.ok) {
+    return NextResponse.json({ error: signature.error }, { status: 400 });
   }
 
   let lines;
@@ -160,6 +167,14 @@ export async function POST(req: Request) {
             deposit: plan.deposit,
             acceptedAt: new Date().toISOString(),
             ip: (req.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || undefined,
+            ...(signature?.ok
+              ? {
+                  signedName: signature.value.name,
+                  signature: signature.value.image,
+                  termsVersion: signature.value.termsVersion,
+                  userAgent: (req.headers.get("user-agent") ?? "").slice(0, 300) || undefined,
+                }
+              : {}),
           },
         }
       : {}),

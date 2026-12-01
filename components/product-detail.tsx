@@ -21,6 +21,7 @@ import {
   surtidoSizeLabel,
 } from "@/lib/assortment";
 import { productDescription, productHeading } from "@/lib/copy";
+import { LaybyProductNote } from "@/components/layby-product-note";
 import { useLocale } from "@/components/locale-provider";
 import { currencySymbol } from "@/lib/i18n/currency";
 import { hubName, subName } from "@/lib/i18n/labels";
@@ -253,6 +254,7 @@ export function ProductDetail({ product }: { product: Product }) {
         </div>
 
         <div className="mt-8 hidden gap-3 md:flex md:flex-row md:items-center">{actions}</div>
+        <LaybyProductNote product={product} soldOut={soldOut || stock === 0} />
         <p className="mt-8 hidden max-w-md text-sm leading-7 text-[var(--muted)] md:block">
           {market === "eu" ? t("product.pricedEur") : t("product.pricedNad")}
         </p>

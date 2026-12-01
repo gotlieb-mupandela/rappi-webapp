@@ -134,7 +134,7 @@ export default function AdminLaybyPage() {
               ["Pay in full by", day(layby.final_due_at)],
               ["Deposit (20%)", formatPrice(plan.deposit)],
               ["Monthly plan", `${formatPrice(plan.monthly)} × 3`],
-              ["Agreement accepted", when(layby.accepted_at)],
+              ["Agreement signed (see PDF)", when(layby.accepted_at)],
             ].map(([k, v]) => (
               <div key={k}>
                 <div className="text-xs uppercase tracking-wider text-[var(--muted)]">{k}</div>

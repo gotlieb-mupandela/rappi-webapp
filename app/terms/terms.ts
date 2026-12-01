@@ -4,7 +4,7 @@ export type TermsClause = {
   items: string[];
 };
 
-export const TERMS_VERSION = "29 November 2026";
+export const TERMS_VERSION = "1 December 2026";
 
 export const TERMS_COMPANY =
   "RAPPI Investments CC (Reg. No. CC/2025/02866), trading as RAPPI Sports Hub";
@@ -99,7 +99,7 @@ export const TERMS_CLAUSES: TermsClause[] = [
     number: 7,
     title: "Layby",
     items: [
-      "A layby is opened in store or on www.rappisportshub.com on payment of a deposit of 20% of the order total (including any delivery charge) and is subject to a layby agreement. Online, the layby agreement is accepted by ticking the acceptance box at checkout, which has the same effect as signing it, and a copy is emailed to the Customer.",
+      "A layby is opened in store or on www.rappisportshub.com on payment of a deposit of 20% of the order total (including any delivery charge) and is subject to a layby agreement. Online, the Customer signs the Layby Agreement electronically at checkout (typed full name and drawn signature), which has the same effect as a handwritten signature, and a signed copy is emailed to the Customer. The full Layby Agreement is published at www.rappisportshub.com/layby-terms.",
       "Online layby is available on orders of N$500 or more of Goods, paid in Namibian dollars. Promotions, free gifts, discount codes and coupons do not apply to Goods bought on layby.",
       "The balance may be paid in any amounts of at least N$100 (or the balance, if less), online by card or in store, and must be paid in full within 3 months of the date the layby is opened. The Company sends reminders, but the Customer remains responsible for paying on time.",
       "Goods held on layby are reserved for the Customer, remain the property of the Company and are released, dispatched or made available for collection only once the layby is paid in full and the final payment has cleared in the Company's bank account. The delivery or collection period runs from that date.",

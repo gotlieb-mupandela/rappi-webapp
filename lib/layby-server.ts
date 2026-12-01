@@ -43,11 +43,29 @@ export async function loadLaybyDoc(laybyId: string): Promise<LaybyDocData | null
   const [{ data: order }, { data: items }, { data: payments }] = await Promise.all([
     admin.from("orders").select("*").eq("id", layby.order_id).maybeSingle(),
     admin.from("order_items").select("code, name, size, qty, unit_price").eq("order_id", layby.order_id).order("code"),
-    admin.from("layby_payments").select("created_at, amount, method, kind").eq("layby_id", laybyId).order("created_at"),
+    admin.from("layby_payments").select("created_at, amount, method, kind, payment_id").eq("layby_id", laybyId).order("created_at"),
   ]);
   if (!order) return null;
+  // The e-signature is stored with the deposit payment (lib/layby-signature.ts).
+  const depositPaymentId = (payments ?? []).find((p) => p.kind === "deposit")?.payment_id;
+  const { data: depositPayment } = depositPaymentId
+    ? await admin.from("payments").select("payload").eq("id", depositPaymentId).maybeSingle()
+    : { data: null };
+  const info = laybyInfo(depositPayment?.payload ?? null);
+  const signature =
+    info?.kind === "deposit" && info.signature && info.signedName
+      ? {
+          name: info.signedName,
+          image: info.signature,
+          termsVersion: info.termsVersion ?? "",
+          ip: info.ip ?? null,
+          userAgent: info.userAgent ?? null,
+          signedAt: info.acceptedAt,
+        }
+      : null;
   return {
     layby,
+    signature,
     order: {
       shipping_method: order.shipping_method,
       shipping_cost: Number(order.shipping_cost),
@@ -57,7 +75,7 @@ export async function loadLaybyDoc(laybyId: string): Promise<LaybyDocData | null
       city: order.city,
     },
     items: (items ?? []).map((i) => ({ ...i, unit_price: Number(i.unit_price) })),
-    payments: (payments ?? []).map((p) => ({ ...p, amount: Number(p.amount) })),
+    payments: (payments ?? []).map((p) => ({ created_at: p.created_at, amount: Number(p.amount), method: p.method, kind: p.kind })),
   };
 }
 

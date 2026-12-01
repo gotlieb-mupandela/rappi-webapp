@@ -37,7 +37,19 @@ export type DpoPaymentPayload = {
 };
 
 export type LaybyPaymentInfo =
-  | { kind: "deposit"; total: number; deposit: number; acceptedAt: string; ip?: string }
+  | {
+      kind: "deposit";
+      total: number;
+      deposit: number;
+      acceptedAt: string;
+      ip?: string;
+      /** Electronic signature of the Layby Agreement (lib/layby-terms.ts). */
+      signedName?: string;
+      /** Drawn signature, PNG data URL. */
+      signature?: string;
+      termsVersion?: string;
+      userAgent?: string;
+    }
   | { kind: "instalment"; laybyId: string };
 
 export function laybyInfo(payload: unknown): LaybyPaymentInfo | null {

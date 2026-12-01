@@ -90,3 +90,87 @@ test("no layby on Black Friday sale items while the sale is on", async () => {
   assert.deepEqual(laybyDealItems([plain], during), []);
   assert.deepEqual(laybyDealItems([ball], after), []);
 });
+
+/** A real PNG (w x h, a diagonal black line) so the signature checks and PDF embed see genuine image bytes. */
+async function testPng(w = 300, h = 100) {
+  const { deflateSync } = await import("node:zlib");
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (buf: Buffer) => {
+    let c = 0xffffffff;
+    for (const b of buf) c = crcTable[(c ^ b) & 0xff]! ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type), data]);
+    const c = Buffer.alloc(4);
+    c.writeUInt32BE(crc(td));
+    return Buffer.concat([len, td, c]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 6; // RGBA
+  const raw = Buffer.alloc((w * 4 + 1) * h);
+  for (let y = 0; y < h; y++) {
+    const x = Math.floor((y / h) * w);
+    const at = y * (w * 4 + 1) + 1 + x * 4;
+    raw[at + 3] = 255;
+  }
+  const png = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", ihdr),
+    chunk("IDAT", deflateSync(raw)),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+  return `data:image/png;base64,${png.toString("base64")}`;
+}
+
+test("layby e-signature: full name, real PNG and the current terms version are required", async () => {
+  const { parseLaybySignature, validSignatureName } = await import("../lib/layby-signature");
+  const { LAYBY_TERMS_VERSION } = await import("../lib/layby-terms");
+  const image = await testPng();
+  const good = { name: "  Anna   Shikongo ", image, termsVersion: LAYBY_TERMS_VERSION };
+  const ok = parseLaybySignature(good);
+  assert.equal(ok.ok, true);
+  if (ok.ok) assert.equal(ok.value.name, "Anna Shikongo");
+
+  assert.equal(validSignatureName("Anna"), false);
+  assert.equal(validSignatureName("Zoë O'Neil-Ndjoze"), true);
+  assert.equal(validSignatureName("<b>Anna</b> X"), false);
+  assert.equal(parseLaybySignature(null).ok, false);
+  assert.equal(parseLaybySignature({ ...good, name: "Anna" }).ok, false);
+  assert.equal(parseLaybySignature({ ...good, image: "data:image/jpeg;base64,AAAA" }).ok, false);
+  assert.equal(parseLaybySignature({ ...good, image: "data:image/png;base64," + "A".repeat(400) }).ok, false, "not a PNG");
+  assert.equal(parseLaybySignature({ ...good, image: "data:image/png;base64," + "A".repeat(130_000) }).ok, false, "too big");
+  assert.equal(parseLaybySignature({ ...good, termsVersion: "old" }).ok, false, "stale terms version");
+});
+
+test("layby agreement PDF embeds the e-signature", async () => {
+  const { buildLaybyPdf } = await import("../lib/layby-pdf");
+  const { PDFDocument } = await import("pdf-lib");
+  const base = {
+    layby: {
+      id: "LB-TEST1", order_id: "RSH-1", name: "Anna Shikongo", email: "anna@example.com", phone: null,
+      total: 1470.85, paid: 294.17, opened_at: "2026-12-01T10:00:00Z", final_due_at: "2027-03-01T10:00:00Z",
+      accepted_at: "2026-12-01T10:00:00Z", status: "active",
+    },
+    order: { shipping_method: "Hub pickup", shipping_cost: 0, vat_rate: 15, vat_amount: 191.85, address: "Hub pickup", city: "-" },
+    items: [{ code: "101689.050", name: "Reversible training bib", size: "S02", qty: 1, unit_price: 1279 }],
+    payments: [{ created_at: "2026-12-01T10:00:00Z", amount: 294.17, method: "card", kind: "deposit" }],
+  };
+  const unsigned = await buildLaybyPdf({ ...base, signature: null });
+  const signed = await buildLaybyPdf({
+    ...base,
+    signature: { name: "Anna Shikongo", image: await testPng(), termsVersion: "1 December 2026", ip: "196.1.2.3", userAgent: "test", signedAt: "2026-12-01T10:00:00Z" },
+  });
+  assert.ok(signed.length > unsigned.length + 200, "signature image adds to the PDF");
+  const doc = await PDFDocument.load(signed);
+  assert.ok(doc.getPageCount() >= 1);
+});

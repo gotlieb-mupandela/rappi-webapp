@@ -11,6 +11,7 @@ import {
   isBlackFridayLive,
   productDeal,
 } from "@/lib/black-friday";
+import { LAYBY_TERMS_PATH } from "@/lib/layby-terms";
 import type { Product } from "@/lib/types";
 
 /** Pages are cached for days, so the end date is checked in the browser too. */
@@ -23,9 +24,42 @@ const LIME = "bg-[#5eff38] text-[#0c110b]";
 
 export function BlackFridayStrip() {
   const pathname = usePathname();
-  const live = useLive();
   if (pathname?.startsWith("/checkout")) return null;
-  if (!live) return <OpeningStrip hidden={pathname === "/opening" || pathname?.startsWith("/c/")} />;
+  return (
+    <>
+      <PromoStrip pathname={pathname} />
+      {pathname === LAYBY_TERMS_PATH ? null : <LaybyStrip />}
+    </>
+  );
+}
+
+/**
+ * "New: layby online" under the promo strip. Layby is Namibian dollars only, so EU shoppers
+ * don't see it; that's done in CSS on <html data-market> so cached pages stay correct.
+ */
+function LaybyStrip() {
+  return (
+    <div className="flex h-8 items-center justify-center gap-2 overflow-hidden whitespace-nowrap border-b border-[#d9eed2] bg-[#f3fbf0] px-3 text-[11.5px] text-[#1f3d17] sm:h-[34px] sm:gap-2.5 sm:text-[12.5px] [[data-market=eu]_&]:hidden">
+      <svg viewBox="0 0 24 24" className="h-4 w-4 flex-none text-[#3fae2a]" aria-hidden>
+        <rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="2" />
+        <path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+      <span className="font-bold uppercase tracking-[0.08em]">New: layby online</span>
+      <span className="hidden opacity-50 sm:inline" aria-hidden>
+        ·
+      </span>
+      <span className="hidden sm:inline">Pay 20% today, the rest over 3 months · non-sale items from N$500</span>
+      <span className="sm:hidden">20% today, 3 months to pay</span>
+      <Link href={LAYBY_TERMS_PATH} className="font-semibold underline underline-offset-2">
+        How it works
+      </Link>
+    </div>
+  );
+}
+
+function PromoStrip({ pathname }: { pathname: string | null }) {
+  const live = useLive();
+  if (!live) return <OpeningStrip hidden={pathname === "/opening" || Boolean(pathname?.startsWith("/c/"))} />;
   if (pathname === BLACK_FRIDAY_PATH) return null;
   return (
     <div className="flex h-9 items-center justify-center gap-2 overflow-hidden whitespace-nowrap bg-[#0c110b] px-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-white sm:gap-3.5 sm:text-[13px]">
