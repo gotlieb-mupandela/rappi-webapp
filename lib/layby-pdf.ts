@@ -4,6 +4,8 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf
 import { invoiceSeller } from "@/lib/invoice-pdf";
 import { LAYBY, laybyBalance, laybyCancellation, laybyPlan } from "@/lib/layby";
 import { TERMS_ADDRESS, TERMS_COMPANY } from "@/app/terms/terms";
+import { LAYBY_TERMS_PATH, LAYBY_TERMS_VERSION } from "@/lib/layby-terms";
+import { SIGNATURE_IMAGE_PREFIX } from "@/lib/layby-signature";
 
 const W = 595.28;
 const H = 841.89;
@@ -31,6 +33,15 @@ export type LaybyDocData = {
   order: { shipping_method: string; shipping_cost: number; vat_rate: number; vat_amount: number; address: string; city: string };
   items: { code: string; name: string; size: string; qty: number; unit_price: number }[];
   payments: { created_at: string; amount: number; method: string; kind: string }[];
+  /** Electronic signature from checkout; null for laybys signed in store or before e-signing. */
+  signature?: {
+    name: string;
+    image: string;
+    termsVersion: string;
+    ip: string | null;
+    userAgent: string | null;
+    signedAt: string;
+  } | null;
 };
 
 function safe(v: string) {
@@ -192,21 +203,56 @@ export async function buildLaybyPdf(d: LaybyDocData): Promise<Uint8Array> {
     `The price is fixed for ${LAYBY.TERM_MONTHS} months. The balance may be paid in any amounts of at least N$${LAYBY.MIN_PAYMENT} (or the balance, if less), online or in store, and must be paid in full by ${day(d.layby.final_due_at)}.`,
     "The goods remain the property of the Company and are reserved for the Customer. They are packed and sent, or released at the Hub, only once the layby is paid in full and the last payment has cleared.",
     `If the Customer cancels, or does not pay for ${LAYBY.TERM_MONTHS} consecutive months, or the balance is not paid by the final date, the Company may cancel the layby after written notice by email, return the goods to stock and refund the amount paid less an administration fee of 30% of the total price (on this layby ${nad(cancel.fee)}), provided the fee never exceeds the amount paid.`,
-    "Refunds are made by the method used to pay. The Terms and Conditions and the Returns Policy at www.rappisportshub.com apply.",
+    `Refunds are made by the method used to pay. The full Layby Agreement (version ${d.signature?.termsVersion || LAYBY_TERMS_VERSION}) is at www.rappisportshub.com${LAYBY_TERMS_PATH}, together with the Terms and Conditions and the Returns Policy.`,
   ];
   for (const [i, t] of terms.entries()) {
     text(`${i + 1}. ${t}`, 9, regular, INK);
     y -= 2;
   }
   y -= 6;
-  text(
-    d.layby.accepted_at
-      ? `Accepted online by ${d.layby.name} (${d.layby.email}) on ${new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Windhoek" }).format(new Date(d.layby.accepted_at))}. Accepting online has the same effect as signing.`
-      : "Signed in store.",
-    8.5,
-    bold,
-    INK,
-  );
+  const when = (iso: string) =>
+    new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Windhoek" }).format(new Date(iso));
+  const sig = d.signature;
+  const sigImage =
+    sig?.image.startsWith(SIGNATURE_IMAGE_PREFIX)
+      ? await doc.embedPng(Buffer.from(sig.image.slice(SIGNATURE_IMAGE_PREFIX.length), "base64")).catch(() => null)
+      : null;
+  if (sig && sigImage) {
+    const boxH = 70;
+    need(boxH + 110); // keep the heading with the signature block
+    title("Signed by the Customer");
+    const scale = Math.min(220 / sigImage.width, boxH / sigImage.height);
+    page.drawRectangle({ x: M, y: y - boxH - 6, width: 240, height: boxH + 12, borderColor: RULE, borderWidth: 0.7 });
+    page.drawImage(sigImage, { x: M + 10, y: y - boxH, width: sigImage.width * scale, height: sigImage.height * scale });
+    const lines = [
+      `Name: ${sig.name}`,
+      `Account: ${d.layby.email}`,
+      `Signed: ${when(sig.signedAt)} (Windhoek time)`,
+      `Terms version: ${sig.termsVersion}`,
+      `IP address: ${sig.ip || "-"}`,
+    ];
+    let ly = y - 4;
+    for (const l of lines) {
+      page.drawText(safe(l), { x: M + 260, y: ly, size: 8.5, font: regular, color: INK });
+      ly -= 13;
+    }
+    y -= boxH + 22;
+    text(
+      "Signed electronically at checkout on www.rappisportshub.com. The Customer agreed that this electronic signature has the same legal effect as a handwritten signature (Layby Agreement clause 8).",
+      8,
+      regular,
+      MUTED,
+    );
+  } else {
+    text(
+      d.layby.accepted_at
+        ? `Accepted online by ${d.layby.name} (${d.layby.email}) on ${when(d.layby.accepted_at)}. Accepting online has the same effect as signing.`
+        : "Signed in store.",
+      8.5,
+      bold,
+      INK,
+    );
+  }
 
   const pages = doc.getPages();
   pages.forEach((p, i) => p.drawText(`Page ${i + 1} of ${pages.length}`, { x: M, y: 28, size: 8, font: regular, color: MUTED }));

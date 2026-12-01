@@ -37,6 +37,7 @@ export function SiteFooter({
     { href: "/about", label: t("footer.about") },
     { href: "/privacy", label: t("footer.privacy") },
     { href: "/terms", label: t("footer.terms") },
+    { href: "/layby-terms", label: t("footer.laybyTerms") },
     { href: "/returns", label: t("footer.returns") },
   ];
 

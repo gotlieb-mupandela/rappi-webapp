@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { LaybySign, type LaybySigned } from "@/components/layby-sign";
 import { useLocale } from "@/components/locale-provider";
 import { formatPrice } from "@/lib/format";
 import { LAYBY } from "@/lib/layby";
+import { LAYBY_TERMS_PATH } from "@/lib/layby-terms";
 import { cn } from "@/lib/utils";
 
 export type LaybyPlanView = {
@@ -34,8 +36,12 @@ export function CheckoutLaybyChoice(props: {
   merchandise: number;
   mode: "full" | "layby";
   onMode: (mode: "full" | "layby") => void;
-  accepted: boolean;
-  onAccepted: (v: boolean) => void;
+  /** The signed Layby Agreement, or null until the customer signs. */
+  signed: LaybySigned | null;
+  onSigned: (s: LaybySigned | null) => void;
+  /** Signer details from the checkout form. */
+  email: string;
+  name: string;
   onPlan: (plan: LaybyPlanView | null) => void;
 }) {
   const { t } = useLocale();
@@ -64,6 +70,8 @@ export function CheckoutLaybyChoice(props: {
         setPlan(next);
         onPlan(next?.eligible ? next : null);
         if (!next?.eligible && mode === "layby") onMode("full");
+        // The signed agreement states the total: sign again if the bag changed.
+        if (props.signed && next?.total !== props.signed.total) props.onSigned(null);
       } catch {
         if (!cancelled) {
           setPlan(null);
@@ -142,20 +150,12 @@ export function CheckoutLaybyChoice(props: {
             <li>{t("layby.point3")}</li>
             <li>{t("layby.point4")}</li>
           </ul>
-          <label className="mt-3 flex cursor-pointer items-start gap-2 text-xs leading-relaxed">
-            <input
-              type="checkbox"
-              checked={props.accepted}
-              onChange={(e) => props.onAccepted(e.target.checked)}
-              className="mt-0.5 accent-[var(--accent)]"
-            />
-            <span>
-              {t("layby.accept")}{" "}
-              <Link href="/terms#clause-7" className="underline" target="_blank">
-                {t("layby.agreementLink")}
-              </Link>
-            </span>
-          </label>
+          <p className="mt-3 text-xs text-[var(--muted)]">
+            <Link href={LAYBY_TERMS_PATH} className="underline underline-offset-2" target="_blank">
+              {t("layby.agreementLink")}
+            </Link>
+          </p>
+          <LaybySign plan={plan} email={props.email} defaultName={props.name} signed={props.signed} onSigned={props.onSigned} />
         </div>
       ) : null}
     </section>

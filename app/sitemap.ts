@@ -19,6 +19,7 @@ const STATIC_PAGES: { path: string; priority: number }[] = [
   { path: "/returns", priority: 0.3 },
   { path: "/privacy", priority: 0.2 },
   { path: "/terms", priority: 0.2 },
+  { path: "/layby-terms", priority: 0.3 },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
