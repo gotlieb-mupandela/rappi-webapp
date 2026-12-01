@@ -40,6 +40,12 @@ export type ContentSecurityPolicyEnv = {
   supabaseUrl?: string;
   /** DPO_PAY_URL. Browser checkout redirect. DPO_API_URL stays server-side. */
   dpoPayUrl?: string;
+  /**
+   * CSP_REPORT=true adds report-uri. Off by default: every report is a billed
+   * function call (plus a rate-limit DB call), and the Hobby plan is tight.
+   * Turn on for a few days before flipping CSP_ENFORCE, then off again.
+   */
+  report?: boolean;
 };
 
 function httpsHost(value: string | undefined, fallback: string) {
@@ -82,7 +88,7 @@ const SCRIPT_FALLBACK_HOSTS =
  * img-src is only 'self', data:, the product image hosts (wsrv.nl, the
  * Supabase product-images host, and the two supplier hosts), and
  * www.facebook.com for the Meta Pixel. Checkout assigns
- * window.location to DPO_PAY_URL. `report-uri` points at CSP_REPORT_PATH so
+ * window.location to DPO_PAY_URL. With CSP_REPORT=true, `report-uri` points at CSP_REPORT_PATH so
  * violations are collected while the header stays Report-Only.
  */
 export function contentSecurityPolicy(env: ContentSecurityPolicyEnv = {}, nonce?: string) {
@@ -109,7 +115,7 @@ export function contentSecurityPolicy(env: ContentSecurityPolicyEnv = {}, nonce?
     `form-action 'self' ${httpsOrigin(dpoPayHost)}`,
     "worker-src 'self'",
     "manifest-src 'self'",
-    `report-uri ${CSP_REPORT_PATH}`,
+    ...(env.report ? [`report-uri ${CSP_REPORT_PATH}`] : []),
   ];
 
   return directives.join("; ");
