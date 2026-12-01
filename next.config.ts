@@ -9,6 +9,9 @@ import { securityHeaders } from "./lib/security-headers";
 // pointing at /api/csp-report. See lib/content-security-policy.ts for the
 // third-party hosts (Google Identity, Meta Pixel, Supabase, DPO checkout).
 
+/** CDN-only cache for query-driven listing pages: fresh 10 min, then served stale while refreshing (up to 1 h). */
+const PAGE_CDN_CACHE = "max-age=600, stale-while-revalidate=3600";
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -63,6 +66,16 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders(),
       },
+      // These pages read ?group= / ?audience= / ?page= on the server, so Next renders
+      // them on every visit (no ISR). Their HTML doesn't depend on the visitor
+      // (no cookies), so let Vercel's CDN keep each URL for 10 minutes. The CDN
+      // keys on the full URL, and Next's own Vary + _rsc param keep page HTML and
+      // client-navigation (RSC) responses apart. Catalogue edits can take up to
+      // ~10 minutes to show here; prices are always re-checked at checkout.
+      ...["/shop/:path*", "/teamwear", "/promotions"].map((source) => ({
+        source,
+        headers: [{ key: "Vercel-CDN-Cache-Control", value: PAGE_CDN_CACHE }],
+      })),
       {
         source: "/.well-known/apple-app-site-association",
         headers: [
