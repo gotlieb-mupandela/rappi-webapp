@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { dealImage, isBlackFridayLive, productDeal } from "@/lib/black-friday";
 import { toClientProduct } from "@/lib/listing-core";
 import { getProduct } from "@/lib/products";
 import { getCatalog } from "@/lib/supabase/catalog";
@@ -16,7 +17,14 @@ export async function GET(_request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Product not found." }, { status: 404 });
   }
 
-  return NextResponse.json(toClientProduct(product), {
+  // The app shows the same Black Friday deal box as the product page.
+  const deal = isBlackFridayLive() && !product.sellAs ? productDeal(product) : null;
+  const origin = new URL(_request.url).origin;
+  const blackFridayDeal = deal
+    ? { title: deal.title, detail: deal.detail, giftImage: deal.gift ? `${origin}${dealImage(deal.gift)}` : null }
+    : null;
+
+  return NextResponse.json({ ...toClientProduct(product), blackFridayDeal }, {
     headers: {
       "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
     },

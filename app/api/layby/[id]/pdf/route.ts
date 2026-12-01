@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 import { buildLaybyPdf, laybyPdfFilename } from "@/lib/layby-pdf";
 import { loadLaybyDoc } from "@/lib/layby-server";
-import { createClient } from "@/lib/supabase/server";
+import { createRequestClient } from "@/lib/supabase/request";
 
 export const runtime = "nodejs";
 
 /** Layby agreement and statement PDF, for the customer who owns it or staff. */
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const id = (await params).id.toUpperCase();
-  const supabase = await createClient();
+  // Website cookie session or the app's Bearer token.
+  const supabase = await createRequestClient(req);
   const {
     data: { user },
   } = await supabase.auth.getUser();
