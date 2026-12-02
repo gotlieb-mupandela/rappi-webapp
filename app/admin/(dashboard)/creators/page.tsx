@@ -108,7 +108,9 @@ export default function AdminCreatorsPage() {
         the products in any order they pay for, after discounts, without delivery or VAT. Commissions
         stay pending for {CREATOR_HOLD_DAYS} days (the returns window), and laybys until they are fully
         paid. Cancelled orders don&rsquo;t count, and creators don&rsquo;t earn on their own purchases.
-        The creator sees their link and earnings in My account when they sign in with the email below.
+        Customers can create their own link in My account → Creator (at {CREATOR_DEFAULT_RATE}%), or you
+        can add someone below. Either way they see their link and earnings there when signed in with
+        that email. Switch anyone off or change their rate on their page.
       </p>
 
       <div className="mt-6 flex flex-wrap gap-3 text-sm">

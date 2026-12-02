@@ -1372,6 +1372,8 @@ export type Database = {
           unit_price: number | null
         }[]
       }
+      claim_creator_link: { Args: { p_slug: string }; Returns: string }
+      creator_slug_available: { Args: { p_slug: string }; Returns: boolean }
       creator_record_payout: {
         Args: { p_creator_id: string; p_reference: string }
         Returns: {

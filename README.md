@@ -179,13 +179,13 @@ For orders to arrive within seconds instead of daily, add a Supabase Database We
 
 ## Creator links (affiliates)
 
-Admin → **Creators** adds a creator (name, link name, sign-in email, commission %, default 5%). Their link is `/r/<name>`; add `?to=/product/...` to land on one product.
+Any signed-in customer can make their own link in My account → **Creator**: they type a link name, see whether it's taken, and get `/r/<name>` at 5%. Staff can also add creators (and change rates, switch them off, void, pay) in Admin → **Creators**. Add `?to=/product/...` to a link to land on one product.
 
 - The link sets a 30-day cookie (`rsh_ref`). The last creator link tapped wins. Link previews (WhatsApp, Instagram…) and repeat taps don't count as clicks.
 - At checkout the creator goes on the DPO payment. When the payment becomes an order, the database records the commission: rate × products after discounts, without delivery or VAT. No commission on the creator's own purchases.
 - A commission is pending for 14 days (returns window; laybys until fully paid), then owed. Cancelled orders are void; staff can void one by hand (e.g. a return). **Record payout** marks everything owed as paid, after you send the money.
 - The creator sees their link, clicks and earnings at My account → Creator when signed in with the email you entered.
-- Schema: `supabase/migrations/20261202120000_creator_affiliates.sql`. Tests: `npm run test:creator-links`.
+- Schema: `supabase/migrations/20261202120000_creator_affiliates.sql` and `20261202150000_creator_self_signup.sql`. Tests: `npm run test:creator-links`.
 
 ## Locale & currency
 

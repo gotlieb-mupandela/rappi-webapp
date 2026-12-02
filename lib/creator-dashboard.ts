@@ -43,22 +43,23 @@ function fetchDashboard(userId: string, fresh = false) {
 }
 
 /** undefined while loading, null when the signed-in user is not a creator. */
-export function useCreatorDashboard(opts: { fresh?: boolean } = {}) {
+export function useCreatorDashboard(opts: { fresh?: boolean; version?: number } = {}) {
   const userId = useAuth((s) => s.user?.email ?? null);
   const [result, setResult] = useState<{ userId: string; data: CreatorDashboard | null } | null>(null);
   const fresh = opts.fresh === true;
+  const version = opts.version ?? 0;
   const enabled = Boolean(userId) && isSupabaseConfigured();
 
   useEffect(() => {
     if (!enabled || !userId) return;
     let live = true;
-    void fetchDashboard(userId, fresh).then((data) => {
+    void fetchDashboard(userId, fresh || version > 0).then((data) => {
       if (live) setResult({ userId, data });
     });
     return () => {
       live = false;
     };
-  }, [enabled, userId, fresh]);
+  }, [enabled, userId, fresh, version]);
 
   if (!enabled) return null;
   return result?.userId === userId ? result.data : undefined;

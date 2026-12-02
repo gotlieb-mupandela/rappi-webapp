@@ -1,15 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { Copy, Share2 } from "lucide-react";
+import { FormEvent, useEffect, useState } from "react";
+import { Check, Copy, Share2, X } from "lucide-react";
 import { toast } from "sonner";
 import { AccountFrame } from "@/components/account-frame";
 import { useT } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useCreatorDashboard } from "@/lib/creator-dashboard";
-import { CREATOR_COOKIE_DAYS, CREATOR_HOLD_DAYS, browserOrigin, creatorLink } from "@/lib/creators";
+import {
+  CREATOR_COOKIE_DAYS,
+  CREATOR_DEFAULT_RATE,
+  CREATOR_HOLD_DAYS,
+  browserOrigin,
+  creatorLink,
+  isCreatorSlug,
+} from "@/lib/creators";
 import { formatChargeNad } from "@/lib/format";
 import { useAuth } from "@/lib/stores/auth";
+import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 const day = (iso: string | null) =>
@@ -32,7 +42,8 @@ const STATUS_KEY = {
 export default function CreatorDashboardPage() {
   const user = useAuth((s) => s.user);
   const t = useT();
-  const data = useCreatorDashboard({ fresh: true });
+  const [version, setVersion] = useState(0);
+  const data = useCreatorDashboard({ fresh: true, version });
 
   if (!user) {
     return (
@@ -80,7 +91,7 @@ export default function CreatorDashboardPage() {
       {data === undefined ? (
         <p className="mt-6 text-sm text-neutral-500">…</p>
       ) : data === null ? (
-        <p className="mt-6 max-w-lg text-sm leading-6 text-neutral-600">{t("creator.notCreator")}</p>
+        <GetLink onCreated={() => setVersion((v) => v + 1)} />
       ) : (
         <div className="mt-6 flex min-w-0 flex-col gap-6">
           {!data.active ? (
@@ -192,5 +203,112 @@ function Stat({ label, value, hint, strong }: { label: string; value: string; hi
       <div className="mt-1 font-[family-name:var(--font-oswald)] text-2xl tabular-nums text-black">{value}</div>
       {hint ? <div className="mt-1 text-xs leading-4 text-neutral-500">{hint}</div> : null}
     </div>
+  );
+}
+
+type Availability = { slug: string; available: boolean };
+
+/** Not a creator yet: pick a link name and create it. */
+function GetLink({ onCreated }: { onCreated: () => void }) {
+  const t = useT();
+  const [slug, setSlug] = useState("");
+  const [checked, setChecked] = useState<Availability | null>(null);
+  const [busy, setBusy] = useState(false);
+  const valid = isCreatorSlug(slug);
+
+  // Ask the database whether the name is free, shortly after typing stops.
+  useEffect(() => {
+    if (!valid) return;
+    let live = true;
+    const timer = window.setTimeout(() => {
+      void createClient()
+        .rpc("creator_slug_available", { p_slug: slug })
+        .then(({ data, error }) => {
+          if (live && !error) setChecked({ slug, available: data === true });
+        });
+    }, 350);
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
+  }, [slug, valid]);
+
+  const state = !slug
+    ? "empty"
+    : !valid
+      ? "invalid"
+      : checked?.slug !== slug
+        ? "checking"
+        : checked.available
+          ? "available"
+          : "taken";
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (state !== "available" || busy) return;
+    setBusy(true);
+    const { error } = await createClient().rpc("claim_creator_link", { p_slug: slug });
+    setBusy(false);
+    if (!error) {
+      toast.success(t("creator.created"));
+      onCreated();
+      return;
+    }
+    if (error.code === "23505") {
+      setChecked({ slug, available: false });
+      toast.error(t("creator.taken"));
+    } else if (error.code === "42501") {
+      toast.error(t("creator.confirmEmail"));
+    } else if (error.code === "P0002") {
+      onCreated();
+    } else {
+      toast.error(t("creator.createFailed"));
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="mt-6 max-w-lg border border-black/10 bg-white px-4 py-5 sm:px-5">
+      <h2 className="text-base font-semibold text-black">{t("creator.getTitle")}</h2>
+      <p className="mt-2 text-sm leading-6 text-neutral-600">{t("creator.getBody", { rate: CREATOR_DEFAULT_RATE })}</p>
+      <label className="mt-5 block">
+        <span className="text-xs text-neutral-500">{t("creator.linkName")}</span>
+        <span className="mt-1 flex min-w-0 items-center gap-2">
+          <span className="shrink-0 text-sm text-neutral-500">/r/</span>
+          <Input
+            value={slug}
+            onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 30))}
+            placeholder="floyd"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-describedby="creator-slug-state"
+            className="min-w-0"
+          />
+        </span>
+      </label>
+      <p
+        id="creator-slug-state"
+        aria-live="polite"
+        className={cn(
+          "mt-2 flex min-h-5 min-w-0 items-center gap-1 break-all text-sm",
+          state === "available" ? "text-[var(--ok)]" : state === "taken" || state === "invalid" ? "text-[var(--danger)]" : "text-neutral-500",
+        )}
+      >
+        {state === "available" ? <Check className="h-4 w-4" aria-hidden /> : null}
+        {state === "taken" ? <X className="h-4 w-4" aria-hidden /> : null}
+        {state === "available"
+          ? `${t("creator.available")}: ${creatorLink(browserOrigin(), slug).replace(/^https?:\/\//, "")}`
+          : state === "taken"
+            ? t("creator.taken")
+            : state === "invalid"
+              ? t("creator.invalid")
+              : state === "checking"
+                ? t("creator.checking")
+                : t("creator.linkNameHint")}
+      </p>
+      <Button type="submit" className="mt-4" disabled={state !== "available" || busy}>
+        {busy ? t("creator.creating") : t("creator.create")}
+      </Button>
+    </form>
   );
 }
