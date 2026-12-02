@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import { Check, Copy, Share2, X } from "lucide-react";
+import { Check, Copy, Pencil, Share2, X } from "lucide-react";
 import { toast } from "sonner";
 import { AccountFrame } from "@/components/account-frame";
 import { useT } from "@/components/locale-provider";
@@ -43,6 +43,7 @@ export default function CreatorDashboardPage() {
   const user = useAuth((s) => s.user);
   const t = useT();
   const [version, setVersion] = useState(0);
+  const [renaming, setRenaming] = useState(false);
   const data = useCreatorDashboard({ fresh: true, version });
 
   if (!user) {
@@ -91,7 +92,7 @@ export default function CreatorDashboardPage() {
       {data === undefined ? (
         <p className="mt-6 text-sm text-neutral-500">…</p>
       ) : data === null ? (
-        <GetLink onCreated={() => setVersion((v) => v + 1)} />
+        <LinkNameForm mode="create" onDone={() => setVersion((v) => v + 1)} />
       ) : (
         <div className="mt-6 flex min-w-0 flex-col gap-6">
           {!data.active ? (
@@ -114,7 +115,24 @@ export default function CreatorDashboardPage() {
                   {t("creator.share")}
                 </Button>
               ) : null}
+              {!renaming ? (
+                <Button type="button" variant="outline" onClick={() => setRenaming(true)}>
+                  <Pencil className="h-4 w-4" aria-hidden />
+                  {t("creator.change")}
+                </Button>
+              ) : null}
             </div>
+            {renaming ? (
+              <LinkNameForm
+                mode="rename"
+                current={data.slug}
+                onDone={() => {
+                  setRenaming(false);
+                  setVersion((v) => v + 1);
+                }}
+                onCancel={() => setRenaming(false)}
+              />
+            ) : null}
             <p className="mt-4 text-sm leading-6 text-neutral-600">
               {t("creator.linkHint", { days: CREATOR_COOKIE_DAYS, rate: Number(data.rate) })}
             </p>
@@ -208,17 +226,28 @@ function Stat({ label, value, hint, strong }: { label: string; value: string; hi
 
 type Availability = { slug: string; available: boolean };
 
-/** Not a creator yet: pick a link name and create it. */
-function GetLink({ onCreated }: { onCreated: () => void }) {
+/** Pick a link name: create the creator's first link, or change it (old links keep working). */
+function LinkNameForm({
+  mode,
+  current = "",
+  onDone,
+  onCancel,
+}: {
+  mode: "create" | "rename";
+  current?: string;
+  onDone: () => void;
+  onCancel?: () => void;
+}) {
   const t = useT();
-  const [slug, setSlug] = useState("");
+  const [slug, setSlug] = useState(current);
   const [checked, setChecked] = useState<Availability | null>(null);
   const [busy, setBusy] = useState(false);
   const valid = isCreatorSlug(slug);
+  const same = mode === "rename" && slug === current;
 
   // Ask the database whether the name is free, shortly after typing stops.
   useEffect(() => {
-    if (!valid) return;
+    if (!valid || same) return;
     let live = true;
     const timer = window.setTimeout(() => {
       void createClient()
@@ -231,27 +260,31 @@ function GetLink({ onCreated }: { onCreated: () => void }) {
       live = false;
       window.clearTimeout(timer);
     };
-  }, [slug, valid]);
+  }, [slug, valid, same]);
 
   const state = !slug
     ? "empty"
     : !valid
       ? "invalid"
-      : checked?.slug !== slug
-        ? "checking"
-        : checked.available
-          ? "available"
-          : "taken";
+      : same
+        ? "same"
+        : checked?.slug !== slug
+          ? "checking"
+          : checked.available
+            ? "available"
+            : "taken";
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (state !== "available" || busy) return;
     setBusy(true);
-    const { error } = await createClient().rpc("claim_creator_link", { p_slug: slug });
+    const { error } = await createClient().rpc(mode === "create" ? "claim_creator_link" : "rename_my_creator_link", {
+      p_slug: slug,
+    });
     setBusy(false);
     if (!error) {
-      toast.success(t("creator.created"));
-      onCreated();
+      toast.success(t(mode === "create" ? "creator.created" : "creator.renamed"));
+      onDone();
       return;
     }
     if (error.code === "23505") {
@@ -260,18 +293,25 @@ function GetLink({ onCreated }: { onCreated: () => void }) {
     } else if (error.code === "42501") {
       toast.error(t("creator.confirmEmail"));
     } else if (error.code === "P0002") {
-      onCreated();
+      onDone();
     } else {
       toast.error(t("creator.createFailed"));
     }
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-6 max-w-lg border border-black/10 bg-white px-4 py-5 sm:px-5">
-      <h2 className="text-base font-semibold text-black">{t("creator.getTitle")}</h2>
-      <p className="mt-2 text-sm leading-6 text-neutral-600">{t("creator.getBody", { rate: CREATOR_DEFAULT_RATE })}</p>
-      <label className="mt-5 block">
-        <span className="text-xs text-neutral-500">{t("creator.linkName")}</span>
+    <form
+      onSubmit={onSubmit}
+      className={cn(mode === "create" ? "mt-6 max-w-lg border border-black/10 bg-white px-4 py-5 sm:px-5" : "mt-4 max-w-lg")}
+    >
+      {mode === "create" ? (
+        <>
+          <h2 className="text-base font-semibold text-black">{t("creator.getTitle")}</h2>
+          <p className="mt-2 text-sm leading-6 text-neutral-600">{t("creator.getBody", { rate: CREATOR_DEFAULT_RATE })}</p>
+        </>
+      ) : null}
+      <label className={cn("block", mode === "create" ? "mt-5" : "")}>
+        <span className="text-xs text-neutral-500">{t(mode === "create" ? "creator.linkName" : "creator.newLinkName")}</span>
         <span className="mt-1 flex min-w-0 items-center gap-2">
           <span className="shrink-0 text-sm text-neutral-500">/r/</span>
           <Input
@@ -281,6 +321,7 @@ function GetLink({ onCreated }: { onCreated: () => void }) {
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
+            autoFocus={mode === "rename"}
             aria-describedby="creator-slug-state"
             className="min-w-0"
           />
@@ -304,11 +345,20 @@ function GetLink({ onCreated }: { onCreated: () => void }) {
               ? t("creator.invalid")
               : state === "checking"
                 ? t("creator.checking")
-                : t("creator.linkNameHint")}
+                : state === "same"
+                  ? t("creator.renameHint")
+                  : t(mode === "create" ? "creator.linkNameHint" : "creator.renameHint")}
       </p>
-      <Button type="submit" className="mt-4" disabled={state !== "available" || busy}>
-        {busy ? t("creator.creating") : t("creator.create")}
-      </Button>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button type="submit" disabled={state !== "available" || busy}>
+          {busy ? t("creator.creating") : t(mode === "create" ? "creator.create" : "creator.saveLink")}
+        </Button>
+        {onCancel ? (
+          <Button type="button" variant="outline" onClick={onCancel}>
+            {t("creator.cancel")}
+          </Button>
+        ) : null}
+      </div>
     </form>
   );
 }

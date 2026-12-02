@@ -226,6 +226,24 @@ export type Database = {
         }
         Relationships: []
       }
+      creator_old_slugs: {
+        Row: {
+          created_at: string
+          creator_id: string
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          creator_id: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          creator_id?: string
+          slug?: string
+        }
+        Relationships: []
+      }
       creator_payouts: {
         Row: {
           amount: number
@@ -1374,6 +1392,7 @@ export type Database = {
       }
       claim_creator_link: { Args: { p_slug: string }; Returns: string }
       creator_slug_available: { Args: { p_slug: string }; Returns: boolean }
+      rename_my_creator_link: { Args: { p_slug: string }; Returns: string }
       creator_record_payout: {
         Args: { p_creator_id: string; p_reference: string }
         Returns: {

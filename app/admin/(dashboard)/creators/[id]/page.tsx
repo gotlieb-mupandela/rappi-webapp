@@ -90,7 +90,7 @@ export default function AdminCreatorPage() {
     }
     if (
       slug !== creator.slug &&
-      !confirm(`Change the link to /r/${slug}? The old link /r/${creator.slug} will stop crediting this creator.`)
+      !confirm(`Change the link to /r/${slug}? The old link /r/${creator.slug} keeps working for this creator.`)
     ) {
       return;
     }
