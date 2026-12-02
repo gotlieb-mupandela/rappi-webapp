@@ -1,6 +1,6 @@
--- HELD until the Odoo sync is switched on (ODOO_ORDERS_SYNC=on on Vercel).
--- Calls the live sync every 10 minutes from Supabase, because Vercel Hobby
--- cron runs only once a day. Before running, store the same random value as
+-- Applied 2026-12-02. Calls the live Odoo sync every 10 minutes from Supabase,
+-- because Vercel Hobby cron runs only once a day. The bearer secret lives in
+-- Vault (odoo_sync_secret) and matches Vercel's ODOO_SYNC_SECRET. To set it:
 -- Vercel's ODOO_SYNC_SECRET in Vault:
 --
 --   select vault.create_secret('<ODOO_SYNC_SECRET>', 'odoo_sync_secret');
