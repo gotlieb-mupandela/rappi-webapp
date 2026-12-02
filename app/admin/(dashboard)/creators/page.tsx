@@ -47,7 +47,7 @@ export default function AdminCreatorsPage() {
   }, []);
 
   useEffect(() => {
-    void load();
+    void Promise.resolve().then(load);
   }, [load]);
 
   async function onCreate(e: FormEvent) {
@@ -128,13 +128,13 @@ export default function AdminCreatorsPage() {
             <thead className="text-left text-xs uppercase tracking-wider text-[var(--muted)]">
               <tr className="border-b border-[var(--border)]">
                 <th className="px-4 py-3 font-medium">Creator</th>
-                <th className="px-4 py-3 font-medium">Link</th>
-                <th className="px-4 py-3 text-right font-medium">Rate</th>
-                <th className="px-4 py-3 text-right font-medium">Clicks (30d)</th>
-                <th className="px-4 py-3 text-right font-medium">Orders</th>
-                <th className="px-4 py-3 text-right font-medium">Pending</th>
                 <th className="px-4 py-3 text-right font-medium">Owed</th>
+                <th className="px-4 py-3 text-right font-medium">Pending</th>
                 <th className="px-4 py-3 text-right font-medium">Paid</th>
+                <th className="px-4 py-3 text-right font-medium">Orders</th>
+                <th className="px-4 py-3 text-right font-medium">Clicks (30d)</th>
+                <th className="px-4 py-3 text-right font-medium">Rate</th>
+                <th className="px-4 py-3 font-medium">Link</th>
               </tr>
             </thead>
             <tbody>
@@ -152,6 +152,14 @@ export default function AdminCreatorsPage() {
                       ) : null}
                       <div className="text-xs text-[var(--muted)]">{c.email}</div>
                     </td>
+                    <td className="px-4 py-3 text-right font-semibold tabular-nums">{formatChargeNad(Number(s?.approved ?? 0))}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{formatChargeNad(Number(s?.pending ?? 0))}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{formatChargeNad(Number(s?.paid ?? 0))}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{Number(s?.orders ?? 0)}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">
+                      {Number(s?.clicks ?? 0)} <span className="text-[var(--muted)]">({Number(s?.clicks_30d ?? 0)})</span>
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums">{Number(c.rate)}%</td>
                     <td className="px-4 py-3">
                       <button
                         type="button"
@@ -162,14 +170,6 @@ export default function AdminCreatorsPage() {
                         /r/{c.slug}
                       </button>
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums">{Number(c.rate)}%</td>
-                    <td className="px-4 py-3 text-right tabular-nums">
-                      {Number(s?.clicks ?? 0)} <span className="text-[var(--muted)]">({Number(s?.clicks_30d ?? 0)})</span>
-                    </td>
-                    <td className="px-4 py-3 text-right tabular-nums">{Number(s?.orders ?? 0)}</td>
-                    <td className="px-4 py-3 text-right tabular-nums">{formatChargeNad(Number(s?.pending ?? 0))}</td>
-                    <td className="px-4 py-3 text-right font-semibold tabular-nums">{formatChargeNad(Number(s?.approved ?? 0))}</td>
-                    <td className="px-4 py-3 text-right tabular-nums">{formatChargeNad(Number(s?.paid ?? 0))}</td>
                   </tr>
                 );
               })}

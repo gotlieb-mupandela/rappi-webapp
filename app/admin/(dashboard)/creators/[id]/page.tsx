@@ -58,7 +58,7 @@ export default function AdminCreatorPage() {
   }, [id]);
 
   useEffect(() => {
-    void load();
+    void Promise.resolve().then(load);
   }, [load]);
 
   if (creator === undefined) return <p className="text-[var(--muted)]">Loading…</p>;
@@ -188,7 +188,7 @@ export default function AdminCreatorPage() {
         {!creator.active ? <span className="rounded bg-[var(--hover)] px-1.5 py-0.5 text-xs text-[var(--muted)]">Switched off</span> : null}
       </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {[
           ["Clicks", String(Number(stats?.clicks ?? 0))],
           ["Clicks, 30 days", String(Number(stats?.clicks_30d ?? 0))],
@@ -199,7 +199,7 @@ export default function AdminCreatorPage() {
         ].map(([label, value]) => (
           <div key={label} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
             <div className="text-xs uppercase tracking-wider text-[var(--muted)]">{label}</div>
-            <div className="mt-1 text-lg font-semibold tabular-nums">{value}</div>
+            <div className="mt-1 break-words text-lg font-semibold tabular-nums">{value}</div>
           </div>
         ))}
       </div>
@@ -225,7 +225,7 @@ export default function AdminCreatorPage() {
       <section className="mt-6 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
         <h2 className="px-4 pt-4 text-sm font-bold uppercase tracking-wider">Sales</h2>
         {rows.length ? (
-          <table className="mt-2 w-full min-w-[760px] text-sm">
+          <table className="mt-2 w-full min-w-[540px] text-sm">
             <thead className="text-left text-xs uppercase tracking-wider text-[var(--muted)]">
               <tr className="border-b border-[var(--border)]">
                 <th className="px-4 py-2 font-medium">Date</th>
@@ -233,7 +233,6 @@ export default function AdminCreatorPage() {
                 <th className="px-4 py-2 text-right font-medium">Products</th>
                 <th className="px-4 py-2 text-right font-medium">Commission</th>
                 <th className="px-4 py-2 font-medium">Status</th>
-                <th className="px-4 py-2 font-medium" />
               </tr>
             </thead>
             <tbody>
@@ -265,16 +264,14 @@ export default function AdminCreatorPage() {
                             ? r.void_reason || (r.order_status === "cancelled" ? "Order cancelled" : "")
                             : ""}
                       </div>
-                    </td>
-                    <td className="px-4 py-2 text-right">
                       {r.status === "paid" ? null : r.voided_at ? (
-                        <Button type="button" variant="ghost" onClick={() => void setVoid(r, false)}>
+                        <button type="button" onClick={() => void setVoid(r, false)} className="mt-1 text-xs underline">
                           Restore
-                        </Button>
+                        </button>
                       ) : r.order_status !== "cancelled" ? (
-                        <Button type="button" variant="ghost" onClick={() => void setVoid(r, true)}>
+                        <button type="button" onClick={() => void setVoid(r, true)} className="mt-1 text-xs text-[var(--danger)] underline">
                           Void
-                        </Button>
+                        </button>
                       ) : null}
                     </td>
                   </tr>
