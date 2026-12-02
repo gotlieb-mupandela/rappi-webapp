@@ -622,11 +622,11 @@ type Recorder = (
   fields: { message?: string | null; odoo_model?: string; odoo_id?: number | null; synced?: string | null; data?: unknown },
 ) => Promise<void>;
 
-/** Only recent quotes; older ones are history, not leads. */
-const QUOTE_WINDOW_DAYS = 60;
+/** Every quote since the shop opened online (the list is small). */
+const QUOTES_SINCE = "2026-09-01T00:00:00+02:00";
 
 async function syncQuotes(supabase: Supabase, odoo: OdooClient, apply: boolean, saved: Map<string, SyncRow>, record: Recorder) {
-  const since = new Date(Date.now() - QUOTE_WINDOW_DAYS * 86_400_000).toISOString();
+  const since = new Date(QUOTES_SINCE).toISOString();
   let made = 0;
 
   const [{ data: teamwear, error: e1 }, { data: bags, error: e2 }] = await Promise.all([
