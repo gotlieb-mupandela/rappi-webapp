@@ -11,6 +11,7 @@ import { fulfillLaybyPayment, paymentLaybyInfo } from "@/lib/layby-server";
 import { sendOrderInvoice } from "@/lib/invoice-email";
 import { COUPON_CODE, redeemCoupon } from "@/lib/opening";
 import { notifyOrder } from "@/lib/order-notify";
+import { syncOrderSoon } from "@/lib/odoo-sync-soon";
 import { revalidateCatalog } from "@/lib/admin/revalidate-catalog";
 import { sendMetaPurchaseCapi } from "@/lib/meta/capi";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -67,6 +68,7 @@ async function withOrder(payment: Payment | null, message: string, extra: Omit<D
     if (extra.ok && extra.status === "paid") {
       try {
         const r = await fulfillLaybyPayment(payment, layby);
+        syncOrderSoon(r.orderId);
         return { ...extra, message, payment, orderId: r.orderId, laybyId: r.laybyId };
       } catch (err) {
         console.error("layby fulfil", payment.id, err);
@@ -99,6 +101,7 @@ async function withOrder(payment: Payment | null, message: string, extra: Omit<D
         }
       }
     }
+    if (newOrder && orderId) syncOrderSoon(orderId);
     if (orderId) {
       try {
         await sendOrderInvoice(orderId);

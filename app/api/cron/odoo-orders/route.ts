@@ -1,30 +1,33 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createOdooClient, odooConfigFromEnv, OdooConfigError } from "@/lib/odoo";
-import { syncOrdersToOdoo } from "@/lib/odoo-orders";
+import { OdooSyncBusyError, runOdooSync, sendOdooAlerts } from "@/lib/odoo-sync";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * Copies new paid website orders and customers into Odoo.
+ * Keeps Odoo in step with the website: new paid orders and customers, payments,
+ * invoices, deliveries, cancellations, quotes (CRM) and monthly creator bills.
  *
- * Called by Vercel Cron (see vercel.json) and, optionally, by a Supabase
- * Database Webhook on new rows in `orders` for near-instant sync. Both send
- * `Authorization: Bearer <CRON_SECRET>`.
+ * Called every 10 minutes by Supabase pg_cron (ODOO_SYNC_SECRET), daily by
+ * Vercel Cron (CRON_SECRET), and right after each payment (lib/odoo-sync-soon.ts).
  *
- * Off unless ODOO_ORDERS_SYNC=on. Safe to call repeatedly: orders already in
- * Odoo are skipped. Never deletes and never sends email from Odoo.
+ * Off unless ODOO_ORDERS_SYNC=on. Safe to call repeatedly. Never deletes and
+ * never sends email from Odoo.
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-function authorized(req: Request) {
-  const secret = process.env.CRON_SECRET;
+function matches(given: string, secret: string | undefined) {
   if (!secret) return false;
-  const given = req.headers.get("authorization") ?? "";
   const a = createHash("sha256").update(given).digest();
   const b = createHash("sha256").update(`Bearer ${secret}`).digest();
   return timingSafeEqual(a, b);
+}
+
+function authorized(req: Request) {
+  const given = req.headers.get("authorization") ?? "";
+  return matches(given, process.env.CRON_SECRET) || matches(given, process.env.ODOO_SYNC_SECRET);
 }
 
 async function run(req: Request) {
@@ -43,31 +46,44 @@ async function run(req: Request) {
     return NextResponse.json({ error: message }, { status: 500 });
   }
 
+  const supabase = createAdminClient();
+  // A minute early covers clock skew with the database; worst case is one extra run.
+  const started = new Date(Date.now() - 60_000).toISOString();
   try {
-    const result = await syncOrdersToOdoo(createAdminClient(), odoo, {
+    const result = await runOdooSync(supabase, odoo, {
       apply: true,
-      confirm: process.env.ODOO_ORDERS_CONFIRM !== "off",
-      limit: 25,
       // Recent orders only: older ones are copied with `npm run odoo:orders`.
-      since: new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString(),
+      since: new Date(Date.now() - 60 * 24 * 3600 * 1000).toISOString(),
       timeBudgetMs: 45_000,
     });
+    // Tell the Supabase schedule everything up to `started` is handled, so it
+    // stops calling until the website changes again (see 20261202200000_odoo_sync_wake.sql).
+    if (!result.stoppedEarly) {
+      const { error } = await supabase.from("odoo_sync_wake").update({ synced_at: started }).eq("id", true);
+      if (error) console.error("odoo sync wake", error.message);
+    }
+    let alerted = 0;
+    try {
+      alerted = await sendOdooAlerts(supabase);
+    } catch (error) {
+      console.error("odoo alerts", error instanceof Error ? error.message : "unknown error");
+    }
     // Order ids and counts only: no customer details in the response or logs.
     const summary = {
-      ok: result.errors.length === 0,
-      created: result.created.map((c) => c.order),
-      alreadyInOdoo: result.alreadyInOdoo,
-      contactsCreated: result.contactsCreated,
-      needsReview: result.needsReview.map((r) => r.order),
-      errors: result.errors.length,
+      ok: result.attention.every((a) => a.state !== "error"),
+      created: result.orders.created.map((c) => c.order),
+      changed: result.changed.length,
+      leads: result.leads,
+      bills: result.bills,
+      attention: result.attention.map((a) => `${a.kind}:${a.id}`),
+      alerted,
       stoppedEarly: result.stoppedEarly,
     };
-    if (result.errors.length || result.needsReview.length) {
-      console.warn("odoo-orders sync", JSON.stringify(summary));
-    }
-    return NextResponse.json(summary, { status: result.errors.length ? 502 : 200 });
+    if (result.attention.length) console.warn("odoo sync", JSON.stringify(summary));
+    return NextResponse.json(summary);
   } catch (error) {
-    console.error("odoo-orders sync failed", error instanceof Error ? error.message : "unknown error");
+    if (error instanceof OdooSyncBusyError) return NextResponse.json({ ok: true, skipped: "another sync is running" });
+    console.error("odoo sync failed", error instanceof Error ? error.message : "unknown error");
     return NextResponse.json({ error: "Sync failed." }, { status: 500 });
   }
 }

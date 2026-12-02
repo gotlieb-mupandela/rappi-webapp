@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useT } from "@/components/locale-provider";
-import { Button } from "@/components/ui/button";
+import { Bell } from "lucide-react";
+import { SettingCell } from "@/components/setting-cell";
 import { isNativeApp, nativePlatform } from "@/lib/native";
+import { cn } from "@/lib/utils";
 
 export function PushToggle() {
   const t = useT();
@@ -87,24 +89,36 @@ export function PushToggle() {
     }
   }
 
-  const status = enabled ? t("notify.enabled") : t("notify.disabled");
   const detail = supported ? t("notify.body") : t("notify.unsupported");
 
   return (
-    <div className="px-4 py-3.5 sm:px-5">
-      <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-ink">{t("notify.title")}</p>
-          <p className="mt-0.5 text-sm leading-5 text-[var(--muted)]">{detail}</p>
-        </div>
-        <p className="shrink-0 text-sm text-[var(--muted)]">{status}</p>
-      </div>
-      {supported ? (
-        <Button size="sm" className="mt-3" disabled={busy} onClick={() => void toggle()}>
-          {enabled ? t("notify.disable") : t("notify.enable")}
-        </Button>
-      ) : null}
-      {message ? <p className="mt-2 text-sm text-[var(--muted)]">{message}</p> : null}
-    </div>
+    <SettingCell
+      icon={<Bell />}
+      title={t("notify.title")}
+      hint={message ?? detail}
+      control={
+        <button
+          type="button"
+          role="switch"
+          aria-checked={enabled}
+          aria-label={t("notify.title")}
+          disabled={!supported || busy}
+          onClick={() => void toggle()}
+          className={cn(
+            "relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/70 focus-visible:ring-offset-2 disabled:cursor-not-allowed",
+            enabled ? "bg-[var(--accent)]" : "bg-[#d9dcd8]",
+            !supported && "opacity-60",
+          )}
+        >
+          <span
+            aria-hidden
+            className={cn(
+              "absolute left-0.5 top-0.5 h-[27px] w-[27px] rounded-full bg-white shadow-[0_2px_5px_rgba(0,0,0,0.25)] transition-transform",
+              enabled && "translate-x-5",
+            )}
+          />
+        </button>
+      }
+    />
   );
 }

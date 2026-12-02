@@ -1,5 +1,7 @@
 /**
- * Copy paid website orders and customers into Odoo.
+ * Copy paid website orders and customers into Odoo, then follow them up:
+ * payments, invoice, delivery, cancellations, CRM quotes and creator bills
+ * (lib/odoo-sync.ts, the same code the live site runs every 10 minutes).
  *
  *   npm run odoo:orders                      dry run: shows what would be created
  *   npm run odoo:orders -- --apply --limit 5 create the first 5 orders
@@ -10,9 +12,12 @@
  *   --since 2026-11-01   only orders from this date
  *   --no-confirm         leave orders as quotations in Odoo
  *   --no-customers       skip registered customers who have not ordered
+ *   --orders-only        only create sales orders (the old behaviour)
+ *   --no-extras          skip CRM quotes and creator bills
  *
  * Needs in .env.local: ODOO_URL, ODOO_API_KEY, NEXT_PUBLIC_SUPABASE_URL,
- * SUPABASE_SERVICE_ROLE_KEY. Reads Supabase only; never deletes; never emails.
+ * SUPABASE_SERVICE_ROLE_KEY. Never deletes; never emails. With --apply it records
+ * progress in Supabase public.odoo_sync.
  */
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -21,6 +26,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../lib/database.types";
 import { createOdooClient, odooConfigFromEnv } from "../lib/odoo";
 import { syncOrdersToOdoo } from "../lib/odoo-orders";
+import { runOdooSync } from "../lib/odoo-sync";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -46,6 +52,29 @@ async function main() {
   const apply = has("--apply");
   const limitRaw = arg("--limit");
   console.log(apply ? "APPLY: writing to Odoo." : "DRY RUN: nothing will be written. Add --apply to write.");
+
+  if (!has("--orders-only")) {
+    const full = await runOdooSync(supabase, odoo, {
+      apply,
+      orderIds: arg("--orders")?.split(",").map((s) => s.trim()).filter(Boolean),
+      since: arg("--since"),
+      extras: !has("--no-extras"),
+      log: (l) => console.log(l),
+    });
+    const o = full.orders;
+    console.log("\n=== Website -> Odoo ===");
+    console.log(`New sales orders:   ${apply ? o.created.length : o.wouldCreate.length}${apply ? "" : " (would create)"}`);
+    for (const w of o.wouldCreate) console.log(`  ${w.order}: ${w.lines} item(s), NAD ${w.total}`);
+    console.log(`Contacts:           ${apply ? o.contactsCreated : o.contactsWouldCreate}${apply ? " created" : " would be created"}`);
+    console.log(`Orders followed up: ${full.followed}`);
+    for (const c of full.changed) console.log(`  ${c}`);
+    console.log(`CRM leads:          ${full.leads}${apply ? "" : " (would create)"}`);
+    console.log(`Creator bills:      ${full.bills}${apply ? "" : " (would create)"}`);
+    console.log(`Needs attention:    ${full.attention.length}`);
+    for (const a of full.attention) console.log(`  [${a.state}] ${a.kind} ${a.id}: ${a.message}`);
+    if (full.attention.some((a) => a.state === "error")) process.exitCode = 1;
+    return;
+  }
 
   const result = await syncOrdersToOdoo(supabase, odoo, {
     apply,

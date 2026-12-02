@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   LogOut,
   Megaphone,
+  RefreshCw,
   Menu,
   Package,
   Percent,
@@ -35,12 +36,13 @@ const NAV = [
   { href: "/admin/discounts", label: "Discounts", icon: Percent },
   { href: "/admin/creators", label: "Creators", icon: Megaphone },
   { href: "/admin/opening", label: "Opening leads", icon: Store },
+  { href: "/admin/odoo", label: "Odoo sync", icon: RefreshCw },
 ];
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
-    <nav className="flex flex-col gap-1 px-2 py-3">
+    <nav aria-label="Admin" className="flex flex-col gap-1 px-3 py-2">
       {NAV.map((item) => {
         const active = item.exact
           ? pathname === item.href
@@ -51,14 +53,19 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
             key={item.href}
             href={item.href}
             onClick={onNavigate}
+            aria-current={active ? "page" : undefined}
             className={cn(
-              "inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm transition-colors",
+              "flex h-[44px] items-center gap-3 rounded-[15px] px-3.5 text-[15px] tracking-[-0.012em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/70",
               active
-                ? "bg-[var(--accent-muted)] text-[var(--accent)]"
-                : "text-[var(--muted)] hover:bg-[var(--hover)] hover:text-ink",
+                ? "bg-white font-semibold text-black shadow-[0_1px_2px_rgba(14,20,14,0.06),0_8px_20px_-6px_rgba(14,20,14,0.14)]"
+                : "font-medium text-[#3a3e3a] hover:bg-black/[0.04]",
             )}
           >
-            <Icon className="h-4 w-4" />
+            <Icon
+              className={cn("h-5 w-5", active ? "text-[#3a8c18]" : "text-[#727772]")}
+              strokeWidth={1.7}
+              aria-hidden
+            />
             {item.label}
           </Link>
         );
@@ -69,21 +76,34 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 
 function SidebarFooter({ onLogout }: { onLogout: () => void }) {
   return (
-    <div className="mt-auto border-t border-[var(--border)] p-3">
+    <div className="mt-auto flex flex-col gap-1 border-t border-black/[0.07] p-3">
       <Link
         href="/"
-        className="mb-2 block rounded-lg px-3 py-2 text-xs uppercase tracking-wider text-[var(--muted)] hover:text-ink"
+        className="flex h-[44px] items-center gap-3 rounded-[15px] px-3.5 text-[15px] font-medium text-[#3a3e3a] transition-colors hover:bg-black/[0.04]"
       >
+        <Store className="h-5 w-5 text-[#727772]" strokeWidth={1.7} aria-hidden />
         View storefront
       </Link>
       <button
         type="button"
         onClick={onLogout}
-        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-[var(--muted)] hover:bg-[var(--hover)] hover:text-ink"
+        className="flex h-[44px] w-full items-center gap-3 rounded-[15px] px-3.5 text-[15px] font-medium text-[#727772] transition-colors hover:bg-black/[0.04] hover:text-black"
       >
-        <LogOut className="h-4 w-4" />
+        <LogOut className="h-5 w-5" strokeWidth={1.7} aria-hidden />
         Sign out
       </button>
+    </div>
+  );
+}
+
+function Brand({ className }: { className?: string }) {
+  return (
+    <div className={cn("flex items-center gap-3", className)}>
+      <BrandLogo variant="mark" className="h-10 w-10" />
+      <div className="min-w-0">
+        <p className="text-[17px] font-semibold leading-tight tracking-[-0.02em] text-black">RAPPI Admin</p>
+        <p className="text-[13px] leading-tight text-[#727772]">Back office</p>
+      </div>
     </div>
   );
 }
@@ -115,48 +135,35 @@ export function AdminSidebar() {
 
   return (
     <>
-      <header className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--footer-bg)] px-3 py-2 lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center gap-3 bg-[#f3f4f1]/85 px-4 py-2.5 backdrop-blur-xl lg:hidden">
         <button
           type="button"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-[var(--hover)]"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_0_0_1px_rgba(14,20,14,0.05),0_6px_16px_-8px_rgba(14,20,14,0.2)]"
           aria-label={open ? "Close admin menu" : "Open admin menu"}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
-        <BrandLogo variant="mark" className="h-9 w-9" />
-        <p className="font-[family-name:var(--font-oswald)] text-sm uppercase tracking-wide">
-          RAPPI Admin
-        </p>
+        <Brand />
       </header>
 
       {open ? (
         <button
           type="button"
           aria-label="Close admin menu"
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] lg:hidden"
           onClick={() => setOpen(false)}
         />
       ) : null}
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 max-w-[85vw] flex-col border-r border-[var(--border)] bg-[var(--footer-bg)] transition-transform duration-200 lg:static lg:z-auto lg:h-dvh lg:w-60 lg:max-w-none lg:translate-x-0 lg:sticky lg:top-0 lg:overflow-y-auto",
+          "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-[#f3f4f1] shadow-2xl transition-transform duration-200 lg:static lg:z-auto lg:h-dvh lg:w-[264px] lg:max-w-none lg:translate-x-0 lg:shadow-none lg:sticky lg:top-0 lg:shrink-0",
           open ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         )}
       >
-        <div className="hidden items-center gap-2 border-b border-[var(--border)] px-4 py-3 lg:flex">
-          <BrandLogo variant="mark" className="h-10 w-10" />
-          <div>
-            <p className="font-[family-name:var(--font-oswald)] text-sm uppercase tracking-wide text-ink">
-              RAPPI Admin
-            </p>
-            <p className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted-2)]">
-              Back office
-            </p>
-          </div>
-        </div>
+        <Brand className="px-6 pb-4 pt-7" />
         <NavLinks onNavigate={() => setOpen(false)} />
         <SidebarFooter onLogout={logout} />
       </aside>

@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useState } from "react";
-import { Check, Copy, Pencil, Share2, X } from "lucide-react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import { ArrowUpRight, Check, Copy, Pencil, Share2, X } from "lucide-react";
 import { toast } from "sonner";
 import { AccountFrame } from "@/components/account-frame";
-import { useT } from "@/components/locale-provider";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { CARD, PageHeader, SkeletonCard, SoftPill } from "@/components/account-ui";
+import { Sparkline, creatorEarnings } from "@/components/creator-bits";
+import { useLocale } from "@/components/locale-provider";
 import { useCreatorDashboard } from "@/lib/creator-dashboard";
 import {
   CREATOR_COOKIE_DAYS,
@@ -22,14 +22,11 @@ import { useAuth } from "@/lib/stores/auth";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
-const day = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—";
-
 const STATUS_CLASS = {
-  pending: "bg-[rgba(232,163,23,0.16)] text-[var(--warn)]",
-  approved: "bg-[var(--ok-muted)] text-[var(--ok)]",
-  paid: "bg-[var(--ok)] text-white",
-  void: "bg-neutral-100 text-neutral-500",
+  pending: "bg-[#fff1d6] text-[#8a5a00]",
+  approved: "bg-[#e8f6df] text-[#1f5a0b]",
+  paid: "bg-[#eceeea] text-[#3a3e3a]",
+  void: "bg-[#eceeea] text-[#a4a9a3]",
 } as const;
 
 const STATUS_KEY = {
@@ -39,20 +36,38 @@ const STATUS_KEY = {
   void: "creator.statusVoid",
 } as const;
 
+const BTN_DARK =
+  "inline-flex h-10 items-center gap-2 rounded-full bg-black px-5 text-[13.5px] font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/70 focus-visible:ring-offset-2";
+const BTN_SOFT =
+  "inline-flex h-10 items-center gap-2 rounded-full bg-[#eceeea] px-5 text-[13.5px] font-semibold text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/70 focus-visible:ring-offset-2";
+
 export default function CreatorDashboardPage() {
   const user = useAuth((s) => s.user);
-  const t = useT();
+  const { t, market } = useLocale();
   const [version, setVersion] = useState(0);
   const [renaming, setRenaming] = useState(false);
+  const [now] = useState(() => Date.now());
   const data = useCreatorDashboard({ fresh: true, version });
+  const earnings = useMemo(() => (data ? creatorEarnings(data, now) : null), [data, now]);
+  const day = (iso: string | null) =>
+    iso
+      ? new Intl.DateTimeFormat(market === "eu" ? "fr-FR" : "en-GB", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        }).format(new Date(iso))
+      : "—";
 
   if (!user) {
     return (
       <div className="page-shell py-10">
         <p className="text-sm text-neutral-600">{t("account.signInHint")}</p>
-        <Button asChild className="mt-6">
-          <Link href="/login?next=/account/creator">{t("nav.signIn")}</Link>
-        </Button>
+        <Link
+          href="/login?next=/account/creator"
+          className="mt-6 inline-flex h-11 items-center rounded-full bg-black px-6 text-sm font-semibold text-white"
+        >
+          {t("nav.signIn")}
+        </Link>
       </div>
     );
   }
@@ -60,6 +75,10 @@ export default function CreatorDashboardPage() {
   // Only rendered once the dashboard has loaded in the browser, so window is available.
   const link = data ? creatorLink(browserOrigin(), data.slug) : "";
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  const trend =
+    earnings && earnings.previous > 0
+      ? Math.round(((earnings.current - earnings.previous) / earnings.previous) * 100)
+      : null;
 
   async function copy() {
     try {
@@ -81,146 +100,197 @@ export default function CreatorDashboardPage() {
   return (
     <AccountFrame
       section="creator"
-      crumbs={[
-        { href: "/", label: t("common.home") },
-        { href: "/account", label: t("account.myAccount") },
-        { label: t("creator.pageTitle") },
-      ]}
     >
-      <h1 className="font-[family-name:var(--font-oswald)] text-3xl uppercase">{t("creator.pageTitle")}</h1>
+      <div className="flex min-w-0 flex-col gap-6 sm:gap-7">
+        <PageHeader
+          title={t("creator.pageTitle")}
+          subtitle={t("dash.creatorSubtitle")}
+          actions={
+            data ? (
+              <SoftPill tone={data.active ? "green" : "gray"}>
+                {data.active ? t("account.creatorActive") : t("account.creatorPaused")}
+              </SoftPill>
+            ) : null
+          }
+        />
 
-      {data === undefined ? (
-        <p className="mt-6 text-sm text-neutral-500">…</p>
-      ) : data === null ? (
-        <LinkNameForm mode="create" onDone={() => setVersion((v) => v + 1)} />
-      ) : (
-        <div className="mt-6 flex min-w-0 flex-col gap-6">
-          {!data.active ? (
-            <p className="border border-[var(--warn)]/40 bg-[rgba(232,163,23,0.08)] px-4 py-3 text-sm text-neutral-700">
-              {t("creator.paused")}
-            </p>
-          ) : null}
-
-          <section className="border border-black/10 bg-white px-4 py-4 sm:px-5">
-            <h2 className="text-xs uppercase tracking-wider text-neutral-500">{t("creator.yourLink")}</h2>
-            <p className="mt-2 break-all text-lg font-semibold text-black">{link}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button type="button" onClick={() => void copy()}>
-                <Copy className="h-4 w-4" aria-hidden />
-                {t("creator.copy")}
-              </Button>
-              {canShare ? (
-                <Button type="button" variant="outline" onClick={() => void share()}>
-                  <Share2 className="h-4 w-4" aria-hidden />
-                  {t("creator.share")}
-                </Button>
-              ) : null}
-              {!renaming ? (
-                <Button type="button" variant="outline" onClick={() => setRenaming(true)}>
-                  <Pencil className="h-4 w-4" aria-hidden />
-                  {t("creator.change")}
-                </Button>
-              ) : null}
-            </div>
-            {renaming ? (
-              <LinkNameForm
-                mode="rename"
-                current={data.slug}
-                onDone={() => {
-                  setRenaming(false);
-                  setVersion((v) => v + 1);
-                }}
-                onCancel={() => setRenaming(false)}
-              />
+        {data === undefined ? (
+          <SkeletonCard lines={3} />
+        ) : data === null || !earnings ? (
+          <LinkNameForm mode="create" onDone={() => setVersion((v) => v + 1)} />
+        ) : (
+          <>
+            {!data.active ? (
+              <p className="rounded-[20px] bg-[#fff1d6] px-5 py-4 text-sm leading-6 text-[#8a5a00]">{t("creator.paused")}</p>
             ) : null}
-            <p className="mt-4 text-sm leading-6 text-neutral-600">
-              {t("creator.linkHint", { days: CREATOR_COOKIE_DAYS, rate: Number(data.rate) })}
-            </p>
-            <p className="mt-2 break-all text-xs leading-5 text-neutral-500">
-              {t("creator.productHint", { example: `${link}?to=/product/…` })}
-            </p>
-          </section>
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-            <Stat label={t("creator.clicks")} value={String(data.clicks)} hint={t("creator.clicks30d", { n: data.clicks30d })} />
-            <Stat label={t("creator.orders")} value={String(data.orders)} />
-            <Stat
-              label={t("creator.pending")}
-              value={formatChargeNad(data.pending)}
-              hint={t("creator.pendingHint", { days: CREATOR_HOLD_DAYS })}
-            />
-            <Stat label={t("creator.approved")} value={formatChargeNad(data.approved)} hint={t("creator.approvedHint")} strong />
-            <Stat label={t("creator.paid")} value={formatChargeNad(data.paid)} />
-          </div>
+            <section className={cn(CARD, "p-6 sm:p-8")}>
+              <h2 className="text-[13px] font-medium text-[#727772]">{t("creator.yourLink")}</h2>
+              <p className="mt-2 break-all rounded-[15px] bg-[#f4f5f2] px-4 py-3.5 text-[17px] font-semibold tracking-[-0.015em] text-black">
+                {link}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button type="button" onClick={() => void copy()} className={BTN_DARK}>
+                  <Copy className="h-4 w-4" aria-hidden />
+                  {t("creator.copy")}
+                </button>
+                {canShare ? (
+                  <button type="button" onClick={() => void share()} className={BTN_SOFT}>
+                    <Share2 className="h-4 w-4" aria-hidden />
+                    {t("creator.share")}
+                  </button>
+                ) : null}
+                {!renaming ? (
+                  <button type="button" onClick={() => setRenaming(true)} className={BTN_SOFT}>
+                    <Pencil className="h-4 w-4" aria-hidden />
+                    {t("creator.change")}
+                  </button>
+                ) : null}
+              </div>
+              {renaming ? (
+                <LinkNameForm
+                  mode="rename"
+                  current={data.slug}
+                  onDone={() => {
+                    setRenaming(false);
+                    setVersion((v) => v + 1);
+                  }}
+                  onCancel={() => setRenaming(false)}
+                />
+              ) : null}
+              <p className="mt-5 text-sm leading-6 text-[#727772]">
+                {t("creator.linkHint", { days: CREATOR_COOKIE_DAYS, rate: Number(data.rate) })}
+              </p>
+              <p className="mt-1.5 break-all text-xs leading-5 text-[#a4a9a3]">
+                {t("creator.productHint", { example: `${link}?to=/product/…` })}
+              </p>
+            </section>
 
-          <section>
-            <h2 className="text-sm font-semibold text-black">{t("creator.sales")}</h2>
-            {data.sales.length === 0 ? (
-              <p className="mt-2 text-sm text-neutral-600">{t("creator.noSales")}</p>
-            ) : (
-              <ul className="mt-3 divide-y divide-black/10 border-y border-black/10">
-                {data.sales.map((s, i) => (
-                  <li key={`${s.created_at}-${i}`} className="flex items-start gap-3 py-3 text-sm">
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-black">{day(s.created_at)}</span>
-                      <span className="block text-xs text-neutral-500">
-                        {t("creator.colSale")} {formatChargeNad(Number(s.base_amount))}
-                        {s.is_layby ? ` · ${t("creator.layby")}` : ""}
-                      </span>
-                    </span>
-                    <span className="text-right">
-                      <span className={cn("inline-block rounded px-1.5 py-0.5 text-xs font-medium", STATUS_CLASS[s.status] ?? STATUS_CLASS.pending)}>
-                        {t(STATUS_KEY[s.status] ?? STATUS_KEY.pending)}
-                      </span>
-                      {s.status === "pending" ? (
-                        <span className="mt-1 block text-xs text-neutral-500">
-                          {s.available_at ? t("creator.payableFrom", { date: day(s.available_at) }) : t("creator.whenLaybyPaid")}
-                        </span>
-                      ) : null}
-                    </span>
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+              <section className={cn(CARD, "flex flex-col overflow-hidden p-6 sm:p-8 xl:col-span-7")}>
+                <div className="flex items-end justify-between gap-3">
+                  <div>
+                    <small className="block text-[13px] text-[#727772]">{t("dash.creatorLast30")}</small>
+                    <b className="mt-1 block text-[40px] font-semibold leading-[1.05] tracking-[-0.045em] tabular-nums">
+                      {formatChargeNad(earnings.current)}
+                    </b>
+                  </div>
+                  {trend !== null && trend !== 0 ? (
                     <span
                       className={cn(
-                        "w-24 shrink-0 text-right font-semibold tabular-nums",
-                        s.status === "void" ? "text-neutral-400 line-through" : "text-black",
+                        "inline-flex h-[26px] shrink-0 items-center gap-1 rounded-full pl-2 pr-2.5 text-[12.5px] font-semibold",
+                        trend > 0 ? "bg-[#e8f6df] text-[#1f5a0b]" : "bg-[#eceeea] text-[#3a3e3a]",
                       )}
                     >
-                      {formatChargeNad(Number(s.amount))}
+                      <ArrowUpRight className={cn("h-3.5 w-3.5", trend < 0 && "rotate-90")} strokeWidth={2.2} aria-hidden />
+                      {t("dash.creatorVsLast", { pct: Math.abs(trend) })}
                     </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+                  ) : null}
+                </div>
+                <Sparkline values={earnings.series} bleed="2rem" />
+                <dl className="mt-auto grid grid-cols-3 border-t border-black/[0.07] pt-4">
+                  {[
+                    [t("creator.clicks"), String(data.clicks), t("creator.clicks30d", { n: data.clicks30d })],
+                    [t("creator.orders"), String(data.orders), ""],
+                    [t("dash.creatorCommission"), `${Number(data.rate)}%`, ""],
+                  ].map(([label, value, hint], i) => (
+                    <div key={label} className={cn("min-w-0", i > 0 && "border-l border-black/[0.07] pl-4")}>
+                      <dt className="truncate text-[12.5px] text-[#727772]">{label}</dt>
+                      <dd className="text-xl font-semibold tracking-[-0.03em] tabular-nums">{value}</dd>
+                      {hint ? <p className="truncate text-xs text-[#a4a9a3]">{hint}</p> : null}
+                    </div>
+                  ))}
+                </dl>
+              </section>
 
-          {data.payouts.length ? (
-            <section>
-              <h2 className="text-sm font-semibold text-black">{t("creator.payouts")}</h2>
-              <ul className="mt-3 divide-y divide-black/10 border-y border-black/10">
-                {data.payouts.map((p, i) => (
-                  <li key={`${p.created_at}-${i}`} className="flex justify-between gap-3 py-3 text-sm">
-                    <span className="min-w-0">
-                      {day(p.created_at)}
-                      {p.reference ? <span className="text-neutral-500"> · {p.reference}</span> : null}
-                    </span>
-                    <span className="font-semibold tabular-nums">{formatChargeNad(Number(p.amount))}</span>
-                  </li>
+              <section className={cn(CARD, "divide-y divide-black/[0.07] px-6 py-2 sm:px-8 xl:col-span-5")}>
+                {[
+                  [t("creator.approved"), data.approved, t("creator.approvedHint"), true],
+                  [t("creator.pending"), data.pending, t("creator.pendingHint", { days: CREATOR_HOLD_DAYS }), false],
+                  [t("creator.paid"), data.paid, "", false],
+                ].map(([label, amount, hint, strong]) => (
+                  <div key={String(label)} className="flex items-center justify-between gap-4 py-5">
+                    <div className="min-w-0">
+                      <p className="text-[15px] font-semibold tracking-[-0.015em]">{label}</p>
+                      {hint ? <p className="mt-0.5 text-[13px] leading-5 text-[#727772]">{hint}</p> : null}
+                    </div>
+                    <b
+                      className={cn(
+                        "shrink-0 text-[24px] font-semibold tracking-[-0.035em] tabular-nums",
+                        strong ? "text-[#2f7a12]" : "text-black",
+                      )}
+                    >
+                      {formatChargeNad(Number(amount))}
+                    </b>
+                  </div>
                 ))}
-              </ul>
-            </section>
-          ) : null}
-        </div>
-      )}
+              </section>
+
+              <section className={cn(CARD, "p-6 sm:p-8", data.payouts.length ? "xl:col-span-7" : "xl:col-span-12")}>
+                <h2 className="text-[16.5px] font-semibold tracking-[-0.02em]">{t("creator.sales")}</h2>
+                {data.sales.length === 0 ? (
+                  <p className="mt-2 text-sm leading-6 text-[#727772]">{t("creator.noSales")}</p>
+                ) : (
+                  <ul className="mt-3 divide-y divide-black/[0.07]">
+                    {data.sales.map((s, i) => (
+                      <li key={`${s.created_at}-${i}`} className="flex items-center gap-3 py-3.5 text-sm">
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-medium text-black">{day(s.created_at)}</span>
+                          <span className="block text-[13px] text-[#727772]">
+                            {t("creator.colSale")} {formatChargeNad(Number(s.base_amount))}
+                            {s.is_layby ? ` · ${t("creator.layby")}` : ""}
+                          </span>
+                        </span>
+                        <span className="text-right">
+                          <span
+                            className={cn(
+                              "inline-flex h-[24px] items-center rounded-full px-2.5 text-xs font-semibold",
+                              STATUS_CLASS[s.status] ?? STATUS_CLASS.pending,
+                            )}
+                          >
+                            {t(STATUS_KEY[s.status] ?? STATUS_KEY.pending)}
+                          </span>
+                          {s.status === "pending" ? (
+                            <span className="mt-1 block text-xs text-[#727772]">
+                              {s.available_at ? t("creator.payableFrom", { date: day(s.available_at) }) : t("creator.whenLaybyPaid")}
+                            </span>
+                          ) : null}
+                        </span>
+                        <span
+                          className={cn(
+                            "w-24 shrink-0 text-right text-[15px] font-semibold tabular-nums",
+                            s.status === "void" ? "text-[#a4a9a3] line-through" : "text-black",
+                          )}
+                        >
+                          {formatChargeNad(Number(s.amount))}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              {data.payouts.length ? (
+                <section className={cn(CARD, "p-6 sm:p-8 xl:col-span-5")}>
+                  <h2 className="text-[16.5px] font-semibold tracking-[-0.02em]">{t("creator.payouts")}</h2>
+                  <ul className="mt-3 divide-y divide-black/[0.07]">
+                    {data.payouts.map((p, i) => (
+                      <li key={`${p.created_at}-${i}`} className="flex items-center justify-between gap-3 py-3.5 text-sm">
+                        <span className="min-w-0">
+                          <span className="block font-medium">{day(p.created_at)}</span>
+                          {p.reference ? <span className="block text-[13px] text-[#727772]">{p.reference}</span> : null}
+                        </span>
+                        <span className="font-semibold tabular-nums">{formatChargeNad(Number(p.amount))}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+            </div>
+          </>
+        )}
+      </div>
     </AccountFrame>
-  );
-}
-
-function Stat({ label, value, hint, strong }: { label: string; value: string; hint?: string; strong?: boolean }) {
-  return (
-    <div className={cn("min-w-0 border bg-white px-4 py-3", strong ? "border-[var(--accent)]" : "border-black/10")}>
-      <div className="text-xs text-neutral-500">{label}</div>
-      <div className="mt-1 font-[family-name:var(--font-oswald)] text-2xl tabular-nums text-black">{value}</div>
-      {hint ? <div className="mt-1 text-xs leading-4 text-neutral-500">{hint}</div> : null}
-    </div>
   );
 }
 
@@ -238,7 +308,7 @@ function LinkNameForm({
   onDone: () => void;
   onCancel?: () => void;
 }) {
-  const t = useT();
+  const { t } = useLocale();
   const [slug, setSlug] = useState(current);
   const [checked, setChecked] = useState<Availability | null>(null);
   const [busy, setBusy] = useState(false);
@@ -302,19 +372,19 @@ function LinkNameForm({
   return (
     <form
       onSubmit={onSubmit}
-      className={cn(mode === "create" ? "mt-6 max-w-lg border border-black/10 bg-white px-4 py-5 sm:px-5" : "mt-4 max-w-lg")}
+      className={cn(mode === "create" ? `${CARD} max-w-xl p-6 sm:p-9` : "mt-5 max-w-lg")}
     >
       {mode === "create" ? (
         <>
-          <h2 className="text-base font-semibold text-black">{t("creator.getTitle")}</h2>
-          <p className="mt-2 text-sm leading-6 text-neutral-600">{t("creator.getBody", { rate: CREATOR_DEFAULT_RATE })}</p>
+          <h2 className="text-[22px] font-semibold tracking-[-0.03em] text-black">{t("creator.getTitle")}</h2>
+          <p className="mt-2 text-[14.5px] leading-6 text-[#727772]">{t("creator.getBody", { rate: CREATOR_DEFAULT_RATE })}</p>
         </>
       ) : null}
       <label className={cn("block", mode === "create" ? "mt-5" : "")}>
-        <span className="text-xs text-neutral-500">{t(mode === "create" ? "creator.linkName" : "creator.newLinkName")}</span>
-        <span className="mt-1 flex min-w-0 items-center gap-2">
-          <span className="shrink-0 text-sm text-neutral-500">/r/</span>
-          <Input
+        <span className="text-[13px] font-medium text-[#727772]">{t(mode === "create" ? "creator.linkName" : "creator.newLinkName")}</span>
+        <span className="mt-1.5 flex h-12 min-w-0 items-center gap-1 rounded-full bg-[#f4f5f2] px-5 focus-within:ring-2 focus-within:ring-[var(--accent)]/70">
+          <span className="shrink-0 text-sm text-[#727772]">/r/</span>
+          <input
             value={slug}
             onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 30))}
             placeholder="floyd"
@@ -323,7 +393,7 @@ function LinkNameForm({
             spellCheck={false}
             autoFocus={mode === "rename"}
             aria-describedby="creator-slug-state"
-            className="min-w-0"
+            className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold outline-none placeholder:font-normal placeholder:text-[#a4a9a3]"
           />
         </span>
       </label>
@@ -332,7 +402,7 @@ function LinkNameForm({
         aria-live="polite"
         className={cn(
           "mt-2 flex min-h-5 min-w-0 items-center gap-1 break-all text-sm",
-          state === "available" ? "text-[var(--ok)]" : state === "taken" || state === "invalid" ? "text-[var(--danger)]" : "text-neutral-500",
+          state === "available" ? "text-[#1f5a0b]" : state === "taken" || state === "invalid" ? "text-[var(--danger)]" : "text-neutral-500",
         )}
       >
         {state === "available" ? <Check className="h-4 w-4" aria-hidden /> : null}
@@ -350,13 +420,21 @@ function LinkNameForm({
                   : t(mode === "create" ? "creator.linkNameHint" : "creator.renameHint")}
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button type="submit" disabled={state !== "available" || busy}>
+        <button
+          type="submit"
+          disabled={state !== "available" || busy}
+          className="inline-flex h-11 items-center rounded-full bg-black px-6 text-[14.5px] font-semibold text-white transition-opacity disabled:opacity-40"
+        >
           {busy ? t("creator.creating") : t(mode === "create" ? "creator.create" : "creator.saveLink")}
-        </Button>
+        </button>
         {onCancel ? (
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="inline-flex h-11 items-center rounded-full bg-[#eceeea] px-6 text-[14.5px] font-semibold text-black"
+          >
             {t("creator.cancel")}
-          </Button>
+          </button>
         ) : null}
       </div>
     </form>

@@ -6,7 +6,7 @@ export function isDpoTestCheckoutEnabled() {
   return process.env.DPO_TEST_CHECKOUT === "1";
 }
 
-/** N$10 checkout product. One size, kept out of the baked Joma catalog. */
+/** N$1 checkout product. One size, kept out of the baked Joma catalog. */
 export const dpoTestProduct: Product = {
   id: "dpo-test",
   code: DPO_TEST_CODE,
@@ -17,8 +17,8 @@ export const dpoTestProduct: Product = {
   category: "sportswear",
   subcategory: "Test",
   gender: "unisex",
-  price: 10,
-  unitPrice: 10,
+  price: 1,
+  unitPrice: 1,
   currency: "NAD",
   sheetCategory: "DPO",
   totalQty: 999,
@@ -28,5 +28,5 @@ export const dpoTestProduct: Product = {
   sizes: [{ size: "ONE", stock: 999 }],
   imageUrl: "/dpo-test.svg",
   images: ["/dpo-test.svg"],
-  description: "N$10 payment test product.",
+  description: "N$1 payment test product.",
 };
