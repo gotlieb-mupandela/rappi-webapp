@@ -5,26 +5,32 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AccountFrame } from "@/components/account-frame";
-import { LaybyProgress, LaybyStatusPill } from "@/components/layby-bits";
-import { useT } from "@/components/locale-provider";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { CARD, LaybyRing, PageHeader, Segments, SkeletonCard } from "@/components/account-ui";
+import { LaybyStatusPill } from "@/components/layby-bits";
+import { useLocale } from "@/components/locale-provider";
+import { OrderThumb } from "@/components/order-thumb";
 import type { Database } from "@/lib/database.types";
 import { formatPrice } from "@/lib/format";
 import { laybyBalance, laybyPaymentLimits, laybySuggested } from "@/lib/layby";
+import { laybyOverview } from "@/lib/layby-view";
 import { useAuth } from "@/lib/stores/auth";
 import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
 
 type Layby = Database["public"]["Tables"]["laybys"]["Row"];
 type Pay = Database["public"]["Tables"]["layby_payments"]["Row"];
 type Item = { code: string; name: string; size: string; qty: number; unit_price: number };
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 export default function AccountLaybyPage() {
   const { id } = useParams<{ id: string }>();
   const user = useAuth((s) => s.user);
-  const t = useT();
+  const { t, market } = useLocale();
+  const loc = market === "eu" ? "fr-FR" : "en-GB";
+  const day = (iso: string | Date, year = true) =>
+    new Intl.DateTimeFormat(loc, { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}), timeZone: "Africa/Windhoek" }).format(
+      new Date(iso),
+    );
   const [layby, setLayby] = useState<Layby | null | undefined>(undefined);
   const [payments, setPayments] = useState<Pay[]>([]);
   const [items, setItems] = useState<Item[]>([]);
@@ -79,119 +85,179 @@ export default function AccountLaybyPage() {
   if (!user) {
     return (
       <div className="page-shell py-10">
-        <Button asChild>
-          <Link href={`/login?next=/account/laybys/${id}`}>{t("nav.signIn")}</Link>
-        </Button>
+        <Link
+          href={`/login?next=/account/laybys/${id}`}
+          className="inline-flex h-11 items-center rounded-full bg-black px-6 text-sm font-semibold text-white"
+        >
+          {t("nav.signIn")}
+        </Link>
       </div>
     );
   }
 
-  const crumbs = [
-    { href: "/", label: t("common.home") },
-    { href: "/account/laybys", label: t("layby.pageTitle") },
-    { label: String(id).toUpperCase() },
-  ];
-  if (layby === undefined) return <AccountFrame section="laybys" crumbs={crumbs}><p className="text-sm text-neutral-500">…</p></AccountFrame>;
-  if (layby === null) return <AccountFrame section="laybys" crumbs={crumbs}><p className="text-sm text-neutral-600">Layby not found.</p></AccountFrame>;
+  const back = { href: "/account/laybys", label: t("layby.pageTitle") };
+  if (layby === undefined) {
+    return (
+      <AccountFrame section="laybys">
+        <SkeletonCard lines={3} />
+      </AccountFrame>
+    );
+  }
+  if (layby === null) {
+    return (
+      <AccountFrame section="laybys">
+        <PageHeader back={back} title={t("dash.laybyNotFound")} />
+      </AccountFrame>
+    );
+  }
 
   const balance = laybyBalance(layby);
   const limits = laybyPaymentLimits(layby);
   const value = Number(amount);
   const valid = Number.isFinite(value) && value >= limits.min && value <= limits.max;
+  const { total, pct, steps } = laybyOverview(layby);
+  const stepLabel = { deposit: "dash.laybyDeposit", instalment: "dash.laybyInstalment", final: "dash.laybyFinal" } as const;
+  const chips = [limits.min, laybySuggested(layby), balance].filter((v, i, a) => v > 0 && a.indexOf(v) === i);
 
   return (
-    <AccountFrame section="laybys" crumbs={crumbs}>
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-[family-name:var(--font-oswald)] text-3xl uppercase">{layby.id}</h1>
-        <LaybyStatusPill layby={layby} />
-      </div>
-      <p className="mt-1 text-sm text-neutral-500">
-        {t("layby.openedOn", { date: day(layby.opened_at) })} · {t("layby.payByDate", { date: day(layby.final_due_at) })}
-      </p>
+    <AccountFrame section="laybys">
+      <div className="flex min-w-0 flex-col gap-6 sm:gap-7">
+        <PageHeader
+          back={back}
+          title={<span className="font-mono tracking-[-0.03em]">{layby.id}</span>}
+          subtitle={`${t("layby.openedOn", { date: day(layby.opened_at) })} · ${t("layby.payByDate", { date: day(layby.final_due_at) })}`}
+          actions={<LaybyStatusPill layby={layby} />}
+        />
 
-      <div className="mt-5 max-w-xl">
-        <LaybyProgress paid={Number(layby.paid)} total={Number(layby.total)} />
-        {layby.status === "active" ? (
-          <p className="mt-2 text-2xl font-semibold">{t("layby.left", { amount: formatPrice(balance) })}</p>
-        ) : null}
-      </div>
-
-      {layby.status === "active" ? (
-        <section className="mt-6 max-w-xl border border-black/10 bg-white p-5">
-          <h2 className="text-sm font-bold uppercase tracking-wider">{t("layby.payNow")}</h2>
-          <p className="mt-1 text-xs text-neutral-500">
-            {t("layby.suggested", { amount: formatPrice(laybySuggested(layby)) })} ·{" "}
-            {t("layby.minMax", { min: formatPrice(limits.min), max: formatPrice(limits.max) })}
-          </p>
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <Input
-              inputMode="decimal"
-              aria-label={t("layby.amount")}
-              value={amount}
-              onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))}
-              className="sm:max-w-[12rem]"
-            />
-            <Button type="button" onClick={() => void pay()} disabled={!valid || paying} className="h-11">
-              {paying ? t("layby.paying") : t("layby.pay", { amount: valid ? formatPrice(value) : "" })}
-            </Button>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {[limits.min, laybySuggested(layby), balance]
-              .filter((v, i, a) => v > 0 && a.indexOf(v) === i)
-              .map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  onClick={() => setAmount(v.toFixed(2))}
-                  className="rounded-full border border-black/15 px-3 py-1 text-xs hover:bg-neutral-50"
-                >
-                  {formatPrice(v)}
-                </button>
-              ))}
-          </div>
-        </section>
-      ) : layby.status === "paid" ? (
-        <p className="mt-6 max-w-xl rounded-lg bg-[rgba(94,255,56,0.15)] p-4 text-sm">{t("layby.paidDone")}</p>
-      ) : (
-        <p className="mt-6 max-w-xl rounded-lg bg-neutral-100 p-4 text-sm">
-          {t("layby.cancelledInfo", { fee: formatPrice(Number(layby.cancel_fee ?? 0)), refund: formatPrice(Number(layby.refund_amount ?? 0)) })}
-        </p>
-      )}
-
-      <section className="mt-8 max-w-xl">
-        <h2 className="text-sm font-bold uppercase tracking-wider">{t("layby.items")}</h2>
-        <ul className="mt-3 divide-y divide-black/10 border-y border-black/10">
-          {items.map((i) => (
-            <li key={`${i.code}-${i.size}`} className="flex justify-between gap-4 py-3 text-sm">
-              <span className="min-w-0">
-                <span className="block font-medium">{i.name.replace(/\s*·\s*[\w.-]+$/, "")}</span>
-                <span className="block text-xs text-neutral-500">
-                  {i.code} · {i.size} · ×{i.qty}
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+          <section className={cn(CARD, "p-6 sm:p-8 xl:col-span-7")}>
+            <div className="flex flex-wrap items-center gap-6">
+              <LaybyRing pct={pct} label={t("dash.laybyPaid")} />
+              <div className="min-w-0">
+                <small className="block text-[13px] text-[#727772]">{t("dash.laybyRemaining")}</small>
+                <b className="mt-0.5 block text-[34px] font-semibold leading-[1.1] tracking-[-0.04em] tabular-nums">
+                  {formatPrice(balance)}
+                </b>
+                <span className="text-[13px] text-[#727772]">
+                  {t("layby.paidOf", { paid: formatPrice(Number(layby.paid)), total: formatPrice(total) })}
                 </span>
-              </span>
-              <span className="shrink-0">{formatPrice(i.unit_price * i.qty)}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+              </div>
+            </div>
+            <div className="mt-7">
+              <Segments states={steps.map((s) => (s.done ? "done" : "todo"))} />
+              <ol className="mt-2.5 grid grid-cols-4 gap-1.5 text-xs leading-[1.3] text-[#727772]">
+                {steps.map((s, i) => (
+                  <li key={i} className="min-w-0">
+                    <b className="block truncate text-[12.5px] font-semibold text-black">{t(stepLabel[s.kind])}</b>
+                    {day(s.date, false)}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
 
-      <section className="mt-8 max-w-xl">
-        <h2 className="text-sm font-bold uppercase tracking-wider">{t("layby.history")}</h2>
-        <ul className="mt-3 divide-y divide-black/10 border-y border-black/10">
-          {payments.map((p) => (
-            <li key={p.id} className="flex justify-between py-2.5 text-sm">
-              <span>
-                {day(p.created_at)} · {p.kind === "deposit" ? t("layby.deposit") : t("layby.payment")} ({p.method})
-              </span>
-              <span className="font-medium">{formatPrice(Number(p.amount))}</span>
-            </li>
-          ))}
-        </ul>
-        <a href={`/api/layby/${layby.id}/pdf`} target="_blank" rel="noreferrer" className="mt-4 inline-block text-sm underline">
-          {t("layby.agreement")}
-        </a>
-        <p className="mt-4 text-xs text-neutral-500">{t("layby.help")}</p>
-      </section>
+          <div className="xl:col-span-5">
+            {layby.status === "active" ? (
+              <section className={cn(CARD, "h-full p-6 sm:p-8")}>
+                <h2 className="text-[16.5px] font-semibold tracking-[-0.02em]">{t("layby.payNow")}</h2>
+                <p className="mt-1 text-[13px] leading-5 text-[#727772]">
+                  {t("layby.suggested", { amount: formatPrice(laybySuggested(layby)) })} ·{" "}
+                  {t("layby.minMax", { min: formatPrice(limits.min), max: formatPrice(limits.max) })}
+                </p>
+                <label className="mt-5 flex h-14 items-center gap-2 rounded-full bg-[#f4f5f2] px-5 focus-within:ring-2 focus-within:ring-[var(--accent)]/70">
+                  <span className="text-lg font-semibold text-[#727772]">N$</span>
+                  <input
+                    inputMode="decimal"
+                    aria-label={t("layby.amount")}
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))}
+                    className="min-w-0 flex-1 bg-transparent text-xl font-semibold tabular-nums tracking-[-0.02em] outline-none"
+                  />
+                </label>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {chips.map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => setAmount(v.toFixed(2))}
+                      className="rounded-full bg-[#eceeea] px-3.5 py-1.5 text-[13px] font-semibold tabular-nums text-[#3a3e3a] transition-colors hover:bg-[#e3e6e1]"
+                    >
+                      {formatPrice(v)}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void pay()}
+                  disabled={!valid || paying}
+                  className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-full bg-black px-6 text-[15px] font-semibold text-white transition-opacity disabled:opacity-40"
+                >
+                  {paying ? t("layby.paying") : t("layby.pay", { amount: valid ? formatPrice(value) : "" })}
+                </button>
+              </section>
+            ) : layby.status === "paid" ? (
+              <p className={cn(CARD, "h-full bg-[#e8f6df] p-6 text-[15px] font-medium text-[#1f5a0b] shadow-none sm:p-8")}>
+                {t("layby.paidDone")}
+              </p>
+            ) : (
+              <p className={cn(CARD, "h-full p-6 text-[15px] leading-6 text-[#3a3e3a] sm:p-8")}>
+                {t("layby.cancelledInfo", {
+                  fee: formatPrice(Number(layby.cancel_fee ?? 0)),
+                  refund: formatPrice(Number(layby.refund_amount ?? 0)),
+                })}
+              </p>
+            )}
+          </div>
+
+          <section className={cn(CARD, "p-6 sm:p-8 xl:col-span-7")}>
+            <h2 className="text-[16.5px] font-semibold tracking-[-0.02em]">{t("layby.items")}</h2>
+            <ul className="mt-3 divide-y divide-black/[0.07]">
+              {items.map((i) => (
+                <li key={`${i.code}-${i.size}`} className="flex items-center gap-4 py-3">
+                  <OrderThumb code={i.code} alt={i.name} sizes="56px" className="h-14 w-14 shrink-0 rounded-2xl ring-1 ring-inset ring-black/5" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-semibold tracking-[-0.015em]">
+                      {i.name.replace(/\s*·\s*[\w.-]+$/, "")}
+                    </span>
+                    <span className="block text-[13px] text-[#727772]">
+                      {i.code} · {i.size} · ×{i.qty}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-[15px] font-semibold tabular-nums">{formatPrice(i.unit_price * i.qty)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className={cn(CARD, "p-6 sm:p-8 xl:col-span-5")}>
+            <h2 className="text-[16.5px] font-semibold tracking-[-0.02em]">{t("layby.history")}</h2>
+            <ul className="mt-3 divide-y divide-black/[0.07]">
+              {payments.map((p) => (
+                <li key={p.id} className="flex items-center justify-between gap-4 py-3 text-sm">
+                  <span className="min-w-0">
+                    <span className="block font-medium text-black">
+                      {p.kind === "deposit" ? t("layby.deposit") : t("layby.payment")}
+                    </span>
+                    <span className="block text-[13px] text-[#727772]">
+                      {day(p.created_at)} · {p.method}
+                    </span>
+                  </span>
+                  <span className="shrink-0 font-semibold tabular-nums">{formatPrice(Number(p.amount))}</span>
+                </li>
+              ))}
+            </ul>
+            <a
+              href={`/api/layby/${layby.id}/pdf`}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-5 inline-flex h-10 items-center rounded-full bg-[#eceeea] px-5 text-[13.5px] font-semibold text-black"
+            >
+              {t("layby.agreement")}
+            </a>
+            <p className="mt-4 text-xs leading-5 text-[#727772]">{t("layby.help")}</p>
+          </section>
+        </div>
+      </div>
     </AccountFrame>
   );
 }
