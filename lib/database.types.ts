@@ -539,6 +539,24 @@ export type Database = {
         }
         Relationships: []
       }
+      odoo_sync_wake: {
+        Row: {
+          dirty_at: string
+          id: boolean
+          synced_at: string
+        }
+        Insert: {
+          dirty_at?: string
+          id?: boolean
+          synced_at?: string
+        }
+        Update: {
+          dirty_at?: string
+          id?: boolean
+          synced_at?: string
+        }
+        Relationships: []
+      }
       opening_coupons: {
         Row: {
           code: string
