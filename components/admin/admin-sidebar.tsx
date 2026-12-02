@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Menu,
   Package,
   Percent,
@@ -32,6 +33,7 @@ const NAV = [
   { href: "/admin/content", label: "Content", icon: Settings2 },
   { href: "/admin/shipping", label: "Shipping", icon: Truck },
   { href: "/admin/discounts", label: "Discounts", icon: Percent },
+  { href: "/admin/creators", label: "Creators", icon: Megaphone },
   { href: "/admin/opening", label: "Opening leads", icon: Store },
 ];
 

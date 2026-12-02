@@ -19,6 +19,7 @@ import {
   requestSiteUrl,
   splitName,
 } from "@/lib/dpo";
+import { checkoutCreator } from "@/lib/creators-server";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { roundMoney } from "@/lib/vat";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -140,6 +141,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Cart total must be greater than zero." }, { status: 400 });
   }
 
+  const creator = await checkoutCreator(req, [user.email, email]);
+
   const companyRef = `RSH-${crypto.randomUUID().replace(/-/g, "").slice(0, 16).toUpperCase()}`;
   const { firstName, lastName } = splitName(name);
   const currency = quote.currency;
@@ -159,6 +162,7 @@ export async function POST(req: Request) {
     ...(plan ? {} : storedDiscount(quote)),
     notes: [String(body.notes ?? "").trim(), plan ? "" : blackFridayOrderNote(dealLines(lines))].filter(Boolean).join("\n\n"),
     lines,
+    ...(creator ? { creator } : {}),
     ...(plan
       ? {
           layby: {

@@ -177,6 +177,16 @@ Needs `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`
 
 For orders to arrive within seconds instead of daily, add a Supabase Database Webhook: Supabase → Database → Webhooks → table `orders`, event Insert, HTTP POST to `https://<your-domain>/api/cron/odoo-orders` with header `Authorization: Bearer <CRON_SECRET>`. On Vercel Pro you can instead change the schedule in `vercel.json` to `*/15 * * * *`.
 
+## Creator links (affiliates)
+
+Admin → **Creators** adds a creator (name, link name, sign-in email, commission %, default 5%). Their link is `/r/<name>`; add `?to=/product/...` to land on one product.
+
+- The link sets a 30-day cookie (`rsh_ref`). The last creator link tapped wins. Link previews (WhatsApp, Instagram…) and repeat taps don't count as clicks.
+- At checkout the creator goes on the DPO payment. When the payment becomes an order, the database records the commission: rate × products after discounts, without delivery or VAT. No commission on the creator's own purchases.
+- A commission is pending for 14 days (returns window; laybys until fully paid), then owed. Cancelled orders are void; staff can void one by hand (e.g. a return). **Record payout** marks everything owed as paid, after you send the money.
+- The creator sees their link, clicks and earnings at My account → Creator when signed in with the email you entered.
+- Schema: `supabase/migrations/20261202120000_creator_affiliates.sql`. Tests: `npm run test:creator-links`.
+
 ## Locale & currency
 
 The storefront serves two markets from the same NAD catalog:

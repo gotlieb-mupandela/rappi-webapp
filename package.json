@@ -31,6 +31,7 @@
     "check:image-loader": "npx tsx --test lib/product-image-loader.test.ts",
     "check:hidden-packs": "npx tsx scripts/check-hidden-pack-codes.ts",
     "test:safe-next-path": "npx tsx --test scripts/safe-next-path.test.ts",
+    "test:creator-links": "npx tsx --test scripts/creator-links.test.ts",
     "check:stock-codes": "npx tsx scripts/check-stock-codes.ts",
     "test:checkout-quote": "npx tsx scripts/checkout-quote.test.ts",
     "dev:checkout-quote": "npx tsx scripts/checkout-quote-local.ts",

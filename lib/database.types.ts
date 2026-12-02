@@ -124,6 +124,135 @@ export type Database = {
         }
         Relationships: []
       }
+      creators: {
+        Row: {
+          active: boolean
+          created_at: string
+          email: string
+          id: string
+          name: string
+          notes: string | null
+          payout_details: string | null
+          rate: number
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          email: string
+          id?: string
+          name: string
+          notes?: string | null
+          payout_details?: string | null
+          rate?: number
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          payout_details?: string | null
+          rate?: number
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      creator_clicks: {
+        Row: {
+          created_at: string
+          creator_id: string
+          id: number
+        }
+        Insert: {
+          created_at?: string
+          creator_id: string
+          id?: number
+        }
+        Update: {
+          created_at?: string
+          creator_id?: string
+          id?: number
+        }
+        Relationships: []
+      }
+      creator_commissions: {
+        Row: {
+          amount: number
+          base_amount: number
+          created_at: string
+          creator_id: string
+          id: string
+          order_id: string
+          payment_id: string | null
+          payout_id: string | null
+          rate: number
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        Insert: {
+          amount: number
+          base_amount: number
+          created_at?: string
+          creator_id: string
+          id?: string
+          order_id: string
+          payment_id?: string | null
+          payout_id?: string | null
+          rate: number
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount?: number
+          base_amount?: number
+          created_at?: string
+          creator_id?: string
+          id?: string
+          order_id?: string
+          payment_id?: string | null
+          payout_id?: string | null
+          rate?: number
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: []
+      }
+      creator_payouts: {
+        Row: {
+          amount: number
+          created_at: string
+          creator_id: string
+          id: string
+          paid_by: string | null
+          reference: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          creator_id: string
+          id?: string
+          paid_by?: string | null
+          reference?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          creator_id?: string
+          id?: string
+          paid_by?: string | null
+          reference?: string | null
+        }
+        Relationships: []
+      }
       discount_codes: {
         Row: {
           active: boolean
@@ -1107,6 +1236,28 @@ export type Database = {
       }
     }
     Views: {
+      creator_commission_details: {
+        Row: {
+          amount: number | null
+          available_at: string | null
+          base_amount: number | null
+          created_at: string | null
+          creator_id: string | null
+          customer_name: string | null
+          id: string | null
+          is_layby: boolean | null
+          order_id: string | null
+          order_status: string | null
+          payment_id: string | null
+          payout_id: string | null
+          rate: number | null
+          status: string | null
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        Relationships: []
+      }
       storefront_catalog: {
         Row: {
           available: boolean | null
@@ -1221,6 +1372,41 @@ export type Database = {
           unit_price: number | null
         }[]
       }
+      creator_record_payout: {
+        Args: { p_creator_id: string; p_reference: string }
+        Returns: {
+          amount: number
+          created_at: string
+          creator_id: string
+          id: string
+          paid_by: string | null
+          reference: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "creator_payouts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      creator_set_commission_void: {
+        Args: { p_commission_id: string; p_reason: string; p_void: boolean }
+        Returns: undefined
+      }
+      creator_stats: {
+        Args: Record<string, never>
+        Returns: {
+          approved: number
+          clicks: number
+          clicks_30d: number
+          creator_id: string
+          orders: number
+          paid: number
+          pending: number
+          sales: number
+        }[]
+      }
+      my_creator_dashboard: { Args: Record<string, never>; Returns: Json }
       discount_use_counts: {
         Args: Record<string, never>
         Returns: {

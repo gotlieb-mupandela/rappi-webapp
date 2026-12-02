@@ -34,6 +34,8 @@ export type DpoPaymentPayload = {
   lines: DpoCartLine[];
   /** Set on layby payments: the deposit that opens a layby, or a later instalment. */
   layby?: LaybyPaymentInfo;
+  /** Creator whose /r/<slug> link sent the shopper (lib/creators.ts). The database records the commission. */
+  creator?: { id: string; slug: string };
 };
 
 export type LaybyPaymentInfo =

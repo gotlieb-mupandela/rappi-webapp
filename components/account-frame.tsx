@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { Breadcrumbs, type Crumb } from "@/components/breadcrumbs";
 import { useT } from "@/components/locale-provider";
 import { accountRoleKey, displayName } from "@/lib/auth/session";
+import { useCreatorDashboard } from "@/lib/creator-dashboard";
 import { useAuth } from "@/lib/stores/auth";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +14,7 @@ const NAV = [
   { id: "account", href: "/account", label: "account.title" },
   { id: "orders", href: "/account/orders", label: "account.orders" },
   { id: "laybys", href: "/account/laybys", label: "layby.navLink" },
+  { id: "creator", href: "/account/creator", label: "creator.navLink" },
 ] as const;
 
 export type AccountSection = (typeof NAV)[number]["id"];
@@ -55,6 +57,8 @@ export function AccountFrame({
 }) {
   const user = useAuth((s) => s.user);
   const t = useT();
+  // The creator link only shows for creators (my_creator_dashboard() is null for everyone else).
+  const isCreator = Boolean(useCreatorDashboard());
 
   if (!user) return null;
 
@@ -84,7 +88,7 @@ export function AccountFrame({
           </dl>
           <nav aria-label={t("account.myAccount")} className="mt-6 border-t border-black/10 pt-2">
             <ul>
-              {NAV.map((item) => {
+              {NAV.filter((item) => item.id !== "creator" || isCreator || section === "creator").map((item) => {
                 const current = item.id === section;
                 return (
                   <li key={item.id}>
