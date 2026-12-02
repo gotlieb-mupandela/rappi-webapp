@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Creator link: /r/<slug>[?to=/product/...]. Remembers the creator for 30 days (last click wins)
+ * Creator link: /r/<slug>[?to=/product/...]. Remembers the creator for a year (last click wins)
  * and sends the shopper on. An unknown or switched-off creator still lands on the site, without
  * the cookie, so old links in bios never break.
  */

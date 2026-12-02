@@ -6,7 +6,7 @@
 
 /** Cookie that remembers which creator sent the shopper. Last click wins. */
 export const CREATOR_COOKIE = "rsh_ref";
-export const CREATOR_COOKIE_DAYS = 30;
+export const CREATOR_COOKIE_DAYS = 365;
 /** Days after the sale (returns window) before a commission can be paid. Mirrors the SQL view. */
 export const CREATOR_HOLD_DAYS = 14;
 export const CREATOR_DEFAULT_RATE = 5;
