@@ -47,6 +47,8 @@ async function run(req: Request) {
   }
 
   const supabase = createAdminClient();
+  // A minute early covers clock skew with the database; worst case is one extra run.
+  const started = new Date(Date.now() - 60_000).toISOString();
   try {
     const result = await runOdooSync(supabase, odoo, {
       apply: true,
@@ -54,6 +56,12 @@ async function run(req: Request) {
       since: new Date(Date.now() - 60 * 24 * 3600 * 1000).toISOString(),
       timeBudgetMs: 45_000,
     });
+    // Tell the Supabase schedule everything up to `started` is handled, so it
+    // stops calling until the website changes again (see 20261202200000_odoo_sync_wake.sql).
+    if (!result.stoppedEarly) {
+      const { error } = await supabase.from("odoo_sync_wake").update({ synced_at: started }).eq("id", true);
+      if (error) console.error("odoo sync wake", error.message);
+    }
     let alerted = 0;
     try {
       alerted = await sendOdooAlerts(supabase);
