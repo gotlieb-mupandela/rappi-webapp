@@ -52,7 +52,7 @@ export type OrderSyncResult = {
 };
 
 /** No tracking, chatter, followers or emails for anything this sync writes. */
-const QUIET = {
+export const QUIET = {
   tracking_disable: true,
   mail_create_nolog: true,
   mail_create_nosubscribe: true,
@@ -64,13 +64,13 @@ const QUIET = {
 const DISCOUNT_REF = "WEB-DISCOUNT";
 const DELIVERY_REF = "Delivery_007";
 
-function odooDate(iso: string) {
+export function odooDate(iso: string) {
   return new Date(iso).toISOString().slice(0, 19).replace("T", " ");
 }
 
 const norm = (s: string | null | undefined) => (s ?? "").trim().toLowerCase().replace(/\s+/g, " ");
 
-async function readAllSupabase<T>(
+export async function readAllSupabase<T>(
   fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
 ) {
   const out: T[] = [];
@@ -122,6 +122,12 @@ export async function syncOrdersToOdoo(
       )
     ).map((p) => p.order_id as string),
   );
+  // A layby order counts once it is open (deposit taken, possibly by EFT or cash).
+  for (const l of await readAllSupabase<{ order_id: string }>((from, to) =>
+    supabase.from("laybys").select("order_id").range(from, to),
+  )) {
+    paid.add(l.order_id);
+  }
 
   orders = orders.filter((o) => {
     if (o.status === "cancelled") {

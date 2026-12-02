@@ -497,6 +497,48 @@ export type Database = {
           },
         ]
       }
+      odoo_sync: {
+        Row: {
+          alerted_at: string | null
+          attempts: number
+          data: Json | null
+          kind: string
+          message: string | null
+          odoo_id: number | null
+          odoo_model: string | null
+          site_id: string
+          state: string
+          synced: string | null
+          updated_at: string
+        }
+        Insert: {
+          alerted_at?: string | null
+          attempts?: number
+          data?: Json | null
+          kind: string
+          message?: string | null
+          odoo_id?: number | null
+          odoo_model?: string | null
+          site_id: string
+          state?: string
+          synced?: string | null
+          updated_at?: string
+        }
+        Update: {
+          alerted_at?: string | null
+          attempts?: number
+          data?: Json | null
+          kind?: string
+          message?: string | null
+          odoo_id?: number | null
+          odoo_model?: string | null
+          site_id?: string
+          state?: string
+          synced?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       opening_coupons: {
         Row: {
           code: string

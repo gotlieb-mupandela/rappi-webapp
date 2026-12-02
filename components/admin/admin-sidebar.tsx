@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   LogOut,
   Megaphone,
+  RefreshCw,
   Menu,
   Package,
   Percent,
@@ -35,6 +36,7 @@ const NAV = [
   { href: "/admin/discounts", label: "Discounts", icon: Percent },
   { href: "/admin/creators", label: "Creators", icon: Megaphone },
   { href: "/admin/opening", label: "Opening leads", icon: Store },
+  { href: "/admin/odoo", label: "Odoo sync", icon: RefreshCw },
 ];
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
