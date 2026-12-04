@@ -110,6 +110,9 @@ for (const p of catalog) {
         continue;
       }
       p.sizes = shopSizes.map((size) => ({ size, stock: portalSizes.get(size) ?? 0 }));
+    } else if (row.sizes.length === 1 && p.sizes?.length === 1 && p.sizes[0].size !== row.sizes[0].size) {
+      // One-size item whose label was fixed by hand (e.g. ONE, portal says S07): keep the label.
+      p.sizes = [{ size: p.sizes[0].size, stock: row.sizes[0].stock }];
     } else if (row.sizes.length) {
       p.sizes = row.sizes.map((s) => ({ size: s.size, stock: s.stock }));
       p.sizeOptions = row.sizes.map((s) => s.size);
