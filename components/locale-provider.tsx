@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
+import { useHydrated } from "@/lib/use-hydrated";
 import {
   MARKET_COOKIE,
   MARKET_COOKIE_MAX_AGE,
@@ -84,34 +85,24 @@ export function LocaleProvider({
   initialMarket: Market;
 }) {
   const router = useRouter();
+  const hydrated = useHydrated();
   const [override, setOverride] = useState<Market | null>(null);
-  const market = override ?? initialMarket;
-
-  if (override && override === initialMarket) {
-    setOverride(null);
-  }
-
-  useLayoutEffect(() => {
+  const preference = useMemo(() => {
+    if (!hydrated) return null;
     const stored = readStoredMarket();
     const cookieMarket = readCookie(MARKET_COOKIE);
     const cookieSource = readCookie(MARKET_SOURCE_COOKIE);
 
     if (stored.source === "manual" && stored.market) {
-      persistMarket(stored.market, "manual");
-      if (stored.market !== initialMarket) setOverride(stored.market);
-      return;
+      return { market: stored.market, source: "manual" as const };
     }
 
     if (cookieSource === "manual" && isMarket(cookieMarket)) {
-      persistMarket(cookieMarket, "manual");
-      if (cookieMarket !== initialMarket) setOverride(cookieMarket);
-      return;
+      return { market: cookieMarket, source: "manual" as const };
     }
 
     if (isMarket(cookieMarket)) {
-      persistMarket(cookieMarket, "auto");
-      if (cookieMarket !== initialMarket) setOverride(cookieMarket);
-      return;
+      return { market: cookieMarket, source: "auto" as const };
     }
 
     let tz = "";
@@ -124,23 +115,20 @@ export function LocaleProvider({
       acceptLanguage: navigator.language,
       timeZone: tz,
     });
-    persistMarket(detected, "auto");
-    if (detected !== initialMarket) setOverride(detected);
-    // Cookie / timezone alignment after mount — no RSC refresh (layout is static).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    return { market: detected, source: "auto" as const };
+  }, [hydrated]);
+  const market = override ?? preference?.market ?? initialMarket;
+  useLayoutEffect(() => {
+    if (preference) persistMarket(preference.market, preference.source);
+  }, [preference]);
 
   const setMarket = useCallback(
     (next: Market, nextSource: MarketSource = "manual") => {
       persistMarket(next, nextSource);
-      if (next === market) {
-        setOverride(next === initialMarket ? null : next);
-        return;
-      }
       setOverride(next);
-      router.refresh();
+      if (next !== market) router.refresh();
     },
-    [router, market, initialMarket],
+    [router, market],
   );
 
   const t = useMemo(() => makeT(market), [market]);

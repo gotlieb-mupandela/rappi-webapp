@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +23,7 @@ export default function AdminDiscountsPage() {
   const [code, setCode] = useState("");
   const [rate, setRate] = useState("10");
 
-  async function loadUses() {
+  const loadUses = useCallback(async () => {
     const supabase = createClient();
     const { data, error } = await supabase.rpc("discount_use_counts");
     if (error || !data) return;
@@ -36,9 +36,9 @@ export default function AdminDiscountsPage() {
         used: counts.get(row.savedCode.toUpperCase()) ?? 0,
       })),
     );
-  }
+  }, []);
 
-  async function load() {
+  const load = useCallback(async () => {
     const supabase = createClient();
     const { data, error } = await supabase
       .from("discount_codes")
@@ -57,9 +57,11 @@ export default function AdminDiscountsPage() {
     );
     setLoading(false);
     void loadUses();
-  }
+  }, [loadUses]);
 
   useEffect(() => {
+    // load updates state only after the Supabase request resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
     const timer = window.setInterval(() => {
       void loadUses();
@@ -74,7 +76,7 @@ export default function AdminDiscountsPage() {
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onFocus);
     };
-  }, []);
+  }, [load, loadUses]);
 
   function parsedRate(value: string) {
     const next = Number(value);

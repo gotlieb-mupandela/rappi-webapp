@@ -1,4 +1,5 @@
 "use client";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -54,9 +55,10 @@ export function BagQuotationDialog({
   const userEmail = useAuth((s) => s.user?.email ?? "");
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-  const [mounted, setMounted] = useState(false);
-  const [email, setEmail] = useState("");
+  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
+  const mounted = useHydrated();
+  const [editedEmail, setEmail] = useState<string | null>(null);
+  const email = editedEmail ?? userEmail;
   const [session, setSession] = useState<QuoteSession | null>(null);
   const [pending, setPending] = useState<"download" | "email" | null>(null);
   const [notice, setNotice] = useState("");
@@ -79,22 +81,23 @@ export function BagQuotationDialog({
     [format, lines, t],
   );
 
-  useEffect(() => setMounted(true), []);
 
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
     if (!open) {
       setSession(null);
       setNotice("");
       setPending(null);
-      return;
     }
-    setEmail((prev) => prev || userEmail);
-  }, [open, userEmail]);
+  }
 
-  useEffect(() => {
+  const [previousSignature, setPreviousSignature] = useState(signature);
+  if (previousSignature !== signature) {
+    setPreviousSignature(signature);
     setSession(null);
     setNotice("");
-  }, [signature]);
+  }
 
   useEffect(() => {
     if (!open) return;

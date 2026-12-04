@@ -90,7 +90,7 @@ The check runs before `next build` and in the stock sync workflow. `npm run sync
 
 NAD = round(supplier USD x 18 x 1.45). The USD figure is the offer when one is recorded, otherwise the list price. Packs use the pack USD, not the unit USD. The function is `retailNadFromSupplierUsd` in `lib/retail-nad.mjs` (`retailNadFromEur` in `lib/pricing.ts` calls it). `npm run check:pack-prices` checks every catalog row that has an entry in `data/supplier-usd.json`. A row with no supplier USD keeps its current NAD.
 
-Integrity checks (184 unique SKUs, NAD currency, spot-check prices, 4–5 photos each):
+Integrity checks cover unique SKUs, required fields, NAD prices, stock by size and primary gallery images:
 
 ```bash
 npm run check:catalog

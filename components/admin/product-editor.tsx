@@ -59,10 +59,7 @@ export function ProductEditor({ productId }: { productId: string | null }) {
       .order("sort_order")
       .then(({ data }) => setCategories(data ?? []));
 
-    if (isNew) {
-      setLoading(false);
-      return;
-    }
+    if (isNew) return;
 
     void (async () => {
       const [{ data: product }, { data: sizeRows }] = await Promise.all([

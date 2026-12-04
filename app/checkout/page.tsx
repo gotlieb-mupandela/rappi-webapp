@@ -1,4 +1,5 @@
 "use client";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -54,14 +55,16 @@ export default function CheckoutPage() {
   const { t, market } = useLocale();
   const [shippingOptions, setShippingOptions] = useState<ShippingRow[]>(FALLBACK_SHIPPING);
   const [submitting, setSubmitting] = useState(false);
-  const [authReady, setAuthReady] = useState(false);
+  const authReady = useHydrated();
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [enteredName, setName] = useState<string | null>(null);
+  const name = enteredName ?? (user ? displayName(user) || "" : "");
+  const [enteredEmail, setEmail] = useState<string | null>(null);
+  const email = enteredEmail ?? user?.email ?? "";
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
-  const [country, setCountry] = useState("");
+  const [country, setCountry] = useState(() => defaultVatCountry(market));
   const [method, setMethod] = useState(FALLBACK_SHIPPING[0].id);
   const [notes, setNotes] = useState("");
   const [discountCode, setDiscountCode] = useState("");
@@ -74,9 +77,6 @@ export default function CheckoutPage() {
   // After sign-in, come back with layby still picked.
   const loginHref = `/login?next=${encodeURIComponent(payMode === "layby" ? "/checkout?pay=layby" : "/checkout")}`;
 
-  useEffect(() => {
-    setAuthReady(true);
-  }, []);
 
   // "Layby" button in the bag: open checkout with layby picked (it falls back to "pay in full" if not eligible).
   useEffect(() => {
@@ -102,15 +102,6 @@ export default function CheckoutPage() {
     });
   }, [lines]);
 
-  useEffect(() => {
-    if (!user) return;
-    setName((prev) => prev || displayName(user) || "");
-    setEmail((prev) => prev || user.email || "");
-  }, [user]);
-
-  useEffect(() => {
-    setCountry((prev) => prev || defaultVatCountry(market));
-  }, [market]);
 
   useEffect(() => {
     if (!isSupabaseConfigured()) return;

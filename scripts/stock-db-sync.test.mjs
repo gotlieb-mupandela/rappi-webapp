@@ -339,7 +339,6 @@ test("refuses a payload that names a merchandising column", async () => {
 function fakeSupabase(pages, calls = [], rpcResult = { error: null }, failTable = "") {
   return {
     from(table) {
-      const state = { table };
       const api = {
         select() {
           return api;

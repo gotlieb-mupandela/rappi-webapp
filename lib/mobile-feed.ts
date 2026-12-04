@@ -615,9 +615,6 @@ function homeNodeKey(tile: { id: string; href: string }): string {
   return tile.id;
 }
 
-function homeKeys(): string[] {
-  return HOME_TILES.map((tile) => homeNodeKey(tile));
-}
 
 function siteGroupTitle(tile: HubFolderTile): { title: FeedText } {
   if (tile.exactName) return { title: textPair(tile.name, tile.name, tile.name) };

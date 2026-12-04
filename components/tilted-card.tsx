@@ -83,10 +83,12 @@ export default function TiltedCard({
   const [exhausted, setExhausted] = useState(false);
   const activeSrc = !exhausted ? candidates[srcIndex] : undefined;
 
-  useEffect(() => {
+  const [previousCandidates, setPreviousCandidates] = useState(candidates);
+  if (previousCandidates !== candidates) {
+    setPreviousCandidates(candidates);
     setSrcIndex(0);
     setExhausted(false);
-  }, [candidates]);
+  }
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");

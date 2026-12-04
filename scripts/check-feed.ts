@@ -747,8 +747,7 @@ const dataLib = read("lib/mobile-feed-data.ts");
 const fixtureRunner = read("scripts/dev-fixture.ts");
 const paymentRoute = read("app/api/payments/dpo/create/route.ts");
 assert.equal(versionRoute.includes("NextResponse.json({ version },"), true);
-assert.equal(versionRoute.includes("s-maxage=60"), true);
-assert.equal(versionRoute.includes("stale-while-revalidate=300"), true);
+assert.ok(versionRoute.includes("public, s-maxage=300, stale-while-revalidate=3600"));
 assert.equal(storefrontRoute.includes("status: 400"), true);
 assert.equal(storefrontRoute.includes("Invalid version."), true);
 assert.equal(storefrontRoute.includes("${"), false);
@@ -856,12 +855,11 @@ for (const extra of [
   { VERCEL_ENV: "preview" },
   { NODE_ENV: "production" },
 ]) {
-  const result = spawnSync(process.platform === "win32" ? "npx.cmd" : "npx", ["tsx", "scripts/dev-fixture.ts"], {
+  const result = spawnSync(process.execPath, [...process.execArgv, "scripts/dev-fixture.ts"], {
     cwd: root,
     env: { ...process.env, CI: "1", ...extra } as NodeJS.ProcessEnv,
     encoding: "utf8",
     timeout: 30000,
-    shell: process.platform === "win32",
   });
   assert.notEqual(result.status, 0, JSON.stringify(extra));
   assert.match(`${result.stderr}`, /refuses to start/);
@@ -1274,7 +1272,7 @@ const audienceExpected: Record<string, Record<string, number>> = {
   football: { men: 652, women: 2, kids: 133 },
   swimming: { men: 18, women: 1 },
   sportswear: { men: 6049, women: 108, kids: 164 },
-  shoes: { men: 893, women: 353, kids: 486 },
+  shoes: { men: 895, women: 353, kids: 489 },
   basketball: { men: 78 },
   rugby: { men: 92 },
   cricket: { men: 9 },

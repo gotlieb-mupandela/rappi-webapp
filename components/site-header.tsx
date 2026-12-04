@@ -1,4 +1,5 @@
 "use client";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -53,7 +54,7 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
   const [accountOpen, setAccountOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState<NavKey | null>(null);
   const [mobileSection, setMobileSection] = useState<NavKey | null>(null);
-  const [ready, setReady] = useState(false);
+  const ready = useHydrated();
   const accountRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const hoverCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -63,17 +64,16 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
   const logout = useAuth((s) => s.logout);
   const count = cartCount(lines);
 
-  useEffect(() => {
-    setReady(true);
-  }, []);
 
-  useEffect(() => {
+  const [previousPathname, setPreviousPathname] = useState(pathname);
+  if (previousPathname !== pathname) {
+    setPreviousPathname(pathname);
     setOpen(false);
     setSearchOpen(false);
     setAccountOpen(false);
     setHoveredNav(null);
     setMobileSection(null);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     if (!open) return;

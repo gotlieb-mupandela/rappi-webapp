@@ -53,7 +53,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       currency,
       description: `Layby ${layby.id} payment ${companyRef}`,
       customer: { firstName, lastName, email: layby.email, phone: layby.phone ?? undefined, country: "Namibia" },
-      siteUrl: requestSiteUrl(req),
+      siteUrl: requestSiteUrl(),
     });
   } catch (err) {
     return NextResponse.json({ error: formatDpoNetworkError(err) }, { status: 500 });

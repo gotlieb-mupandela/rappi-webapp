@@ -1,4 +1,5 @@
 "use client";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import Link from "next/link";
 import {
@@ -44,14 +45,13 @@ export function ProductCard({
   const cardSources = listingCardCandidates(product, audience);
   const cardSrc = cardSources[0] ?? "";
 
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const [open, setOpen] = useState(false);
   const popRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef({ x: 0, y: 0 });
   const rafRef = useRef(0);
 
   useEffect(() => {
-    setMounted(true);
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };

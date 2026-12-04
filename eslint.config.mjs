@@ -5,6 +5,7 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  { rules: { "@typescript-eslint/no-unused-vars": ["warn", { ignoreRestSiblings: true }] } },
   // CommonJS Node scripts (require hooks, seed generator) must use require().
   {
     files: ["scripts/**/*.cjs", "scripts/**/*.js"],

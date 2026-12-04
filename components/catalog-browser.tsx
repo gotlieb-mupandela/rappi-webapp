@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { useHydrated } from "@/lib/use-hydrated";
 import { CatalogFilters } from "@/components/catalog-filters";
 import { useT } from "@/components/locale-provider";
 import { audienceName, hubName } from "@/lib/i18n/labels";
@@ -87,15 +88,12 @@ export function CatalogBrowser({
   initialListing?: ListingResult;
 }) {
   const t = useT();
-  const [query, setQuery] = useState<ListingQuery>({});
-  const [ready, setReady] = useState(false);
+  const ready = useHydrated();
+  const [navigatedQuery, setQuery] = useState<ListingQuery | null>(null);
+  const query = navigatedQuery ?? (ready ? queryFromLocation() : {});
   const [dirty, setDirty] = useState(false);
   const [remote, setRemote] = useState<ListingResult | null>(null);
 
-  useLayoutEffect(() => {
-    setQuery(queryFromLocation());
-    setReady(true);
-  }, []);
 
   useEffect(() => {
     const onPop = () => {
@@ -119,11 +117,7 @@ export function CatalogBrowser({
 
   useEffect(() => {
     if (!shouldFetch) return;
-    const hit = listingCache.get(url);
-    if (hit) {
-      setRemote(hit);
-      return;
-    }
+    if (listingCache.has(url)) return;
     let alive = true;
     fetchListing(url, requireQuery)
       .then((result) => {
@@ -149,7 +143,7 @@ export function CatalogBrowser({
     return <>{emptyQuery}</>;
   }
 
-  const listing = useInitial ? initialListing! : remote ?? (requireQuery ? null : initialListing ?? null);
+  const listing = useInitial ? initialListing! : listingCache.get(url) ?? remote ?? (requireQuery ? null : initialListing ?? null);
 
   if (!listing) {
     return (

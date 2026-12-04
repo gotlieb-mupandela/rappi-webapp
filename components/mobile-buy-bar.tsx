@@ -1,15 +1,13 @@
 "use client";
+import { useHydrated } from "@/lib/use-hydrated";
 
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 /** Viewport-docked buy bar. Portaled to body so page transforms cannot trap it. */
 export function MobileBuyBar({ children }: { children: ReactNode }) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   if (!mounted) return null;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ProductGrid } from "@/components/product-grid";
 import { ListingPagination } from "@/components/listing-pagination";
@@ -71,9 +71,11 @@ export function CatalogFilters({
   const [pending, startTransition] = useTransition();
   const layoutToggle = showLayoutToggle ?? !children;
 
-  useEffect(() => {
+  const [previousQ, setPreviousQ] = useState(q);
+  if (previousQ !== q) {
+    setPreviousQ(q);
     setDraftQ(q);
-  }, [q]);
+  }
 
   function currentQuery(overrides: Partial<ListingQuery> = {}): ListingQuery {
     return {

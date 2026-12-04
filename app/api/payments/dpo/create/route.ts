@@ -192,7 +192,7 @@ export async function POST(req: Request) {
       currency,
       description,
       customer: { firstName, lastName, email, phone, address, city, country },
-      siteUrl: requestSiteUrl(req),
+      siteUrl: requestSiteUrl(),
     });
   } catch (err) {
     return NextResponse.json(

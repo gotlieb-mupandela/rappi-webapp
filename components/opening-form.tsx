@@ -90,11 +90,11 @@ function useDropdown() {
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
-      if (!box.current?.contains(e.target as Node)) setOpen(false);
+      if (!box.current?.contains(e.target as Node)) setOpenRaw(false);
     };
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Escape") {
-        setOpen(false);
+        setOpenRaw(false);
         trigger.current?.focus();
       }
     };

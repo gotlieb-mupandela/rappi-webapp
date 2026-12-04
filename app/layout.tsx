@@ -6,6 +6,7 @@ import { MetaPixel } from "@/components/meta-pixel";
 import { Providers } from "@/components/providers";
 import { StorefrontChrome } from "@/components/storefront-chrome";
 import { TAGLINE } from "@/lib/catalog";
+import { CANONICAL_SITE_ORIGIN } from "@/lib/meta/site";
 import { DEFAULT_MARKET, MARKET_BOOTSTRAP, htmlLang } from "@/lib/i18n/config";
 import type { StorefrontTaxonomy } from "@/lib/listing-types";
 import storefrontNav from "@/data/storefront-nav.json";
@@ -37,6 +38,7 @@ const description =
   "RAPPI SPORTS HUB: consumer sports catalog. Gear up. Show up. Level up.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(CANONICAL_SITE_ORIGIN),
   title: {
     default: `RAPPI SPORTS HUB · ${TAGLINE}`,
     template: "%s · RAPPI SPORTS HUB",

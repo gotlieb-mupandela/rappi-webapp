@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,9 +20,8 @@ export default function AdminShippingPage() {
   const [id, setId] = useState("");
   const [name, setName] = useState("");
   const [cost, setCost] = useState("0");
-  const [sortOrder, setSortOrder] = useState("10");
 
-  async function load() {
+  const load = useCallback(async () => {
     const supabase = createClient();
     const { data } = await supabase
       .from("shipping_methods")
@@ -30,11 +29,13 @@ export default function AdminShippingPage() {
       .order("sort_order");
     setMethods(data ?? []);
     setLoading(false);
-  }
+  }, []);
 
   useEffect(() => {
+    // load updates state only after the Supabase request resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
-  }, []);
+  }, [load]);
 
   async function saveRow(row: Method) {
     const supabase = createClient();
@@ -63,7 +64,7 @@ export default function AdminShippingPage() {
       id: id.trim(),
       name: name.trim(),
       cost: Number(cost) || 0,
-      sort_order: Number(sortOrder) || 0,
+      sort_order: 10,
     });
     setId("");
     setName("");

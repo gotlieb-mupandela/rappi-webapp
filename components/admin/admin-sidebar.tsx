@@ -113,9 +113,11 @@ export function AdminSidebar() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
+  const [previousPathname, setPreviousPathname] = useState(pathname);
+  if (previousPathname !== pathname) {
+    setPreviousPathname(pathname);
     setOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     if (!open) return;

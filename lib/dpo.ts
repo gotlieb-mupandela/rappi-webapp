@@ -32,7 +32,7 @@ export function dpoSiteUrl() {
   return (process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL).replace(/\/$/, "");
 }
 
-export function requestSiteUrl(_req?: Request) {
+export function requestSiteUrl() {
   return dpoSiteUrl();
 }
 

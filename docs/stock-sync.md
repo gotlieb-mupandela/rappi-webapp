@@ -27,7 +27,9 @@ The morning routine should keep committing the JSON files even when the database
 
 ```bash
 npm run sync:stock-db || echo "STOCK DB SYNC FAILED — catalog files are still committed; re-run npm run sync:stock-db"
-git add data/products.json data/size-master.json
+npm run bake:catalog -- --listing-only
+npm run check:pack-prices
+git add data/products.json data/size-master.json public/listing-index.json data/product-folders.json data/joma-live-folders.json data/joma-folder-meta.json data/joma-portal-list-keys.json
 git commit -m "chore: daily Joma B2B stock sync $(date +%F)"
 git push
 ```
