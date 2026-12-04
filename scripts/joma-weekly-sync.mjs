@@ -9,7 +9,8 @@
  *   - On the portal: per-size stock from "Stock disponible", stockQty/totalQty,
  *     available = stock > 0. Packs whose portal sizes do not cover the shop's
  *     box sizes are left as they are.
- *   - Not on the portal any more: every size set to 0 and available false.
+ *   - Not on the portal any more: every size set to 0, available false, and
+ *     listed in data/joma-dropped-codes.json so the site hides it completely.
  *   - No usable photo: the portal photo is used.
  * Prices, names, descriptions and folders are never changed here.
  * Portal products the shop does not have yet (in stock only) go to the report's
@@ -26,6 +27,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const catalogPath = path.join(root, "data", "products.json");
 const masterPath = path.join(root, "data", "size-master.json");
 const hiddenPath = path.join(root, "data", "hidden-pack-codes.json");
+const droppedPath = path.join(root, "data", "joma-dropped-codes.json");
 
 const args = process.argv.slice(2);
 const crawlPath = args.find((a) => !a.startsWith("--"));
@@ -72,6 +74,8 @@ const report = {
 };
 
 const known = new Set();
+// Shop codes Joma no longer lists: hidden from the site (lib/visibility.ts).
+const dropped = [];
 let sellableBefore = 0;
 for (const p of catalog) {
   const row = portalRowFor(p.code);
@@ -98,6 +102,7 @@ for (const p of catalog) {
   } else {
     p.sizes = (p.sizes || []).map((s) => ({ ...s, stock: 0 }));
     if (before.stock > 0 || before.available) report.goneFromPortal.push(p.code);
+    dropped.push(p.code);
   }
 
   const qty = stockOf(p);
@@ -159,6 +164,7 @@ const summary = {
   imagesFixed: report.imagesFixed.length,
   stillNoImage: report.stillNoImage.length,
   newProducts: report.newProducts.length,
+  hiddenAsDropped: dropped.length,
   problems,
 };
 if (reportPath) fs.writeFileSync(reportPath, JSON.stringify({ summary, ...report }, null, 1));
@@ -171,4 +177,5 @@ if (problems.length && process.env.JOMA_FORCE !== "1") {
 }
 fs.writeFileSync(catalogPath, JSON.stringify(catalog));
 fs.writeFileSync(masterPath, JSON.stringify(master));
-console.error("Wrote data/products.json and data/size-master.json");
+fs.writeFileSync(droppedPath, `${JSON.stringify(dropped.sort())}\n`);
+console.error("Wrote data/products.json, data/size-master.json and data/joma-dropped-codes.json");

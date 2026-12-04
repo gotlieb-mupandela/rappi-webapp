@@ -1,7 +1,12 @@
 import hiddenPackCodes from "@/data/hidden-pack-codes.json";
+import jomaDroppedCodes from "@/data/joma-dropped-codes.json";
 
-/** Pack-policy hidden SKUs (broken / hidden packs, e.g. 700133.100): never shown. */
-const DELIBERATELY_HIDDEN = new Set(hiddenPackCodes);
+/**
+ * Never shown: pack-policy hidden SKUs (broken / hidden packs, e.g. 700133.100)
+ * and products Joma no longer sells (written by scripts/joma-weekly-sync.mjs;
+ * a code leaves the list when Joma lists it again).
+ */
+const DELIBERATELY_HIDDEN = new Set([...hiddenPackCodes, ...jomaDroppedCodes]);
 
 type VisProduct = {
   code: string;

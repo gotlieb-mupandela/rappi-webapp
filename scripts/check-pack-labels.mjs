@@ -40,9 +40,12 @@ if (suspects.length) {
 }
 
 const listing = JSON.parse(fs.readFileSync(listingPath, "utf8"));
+const jomaDropped = new Set(JSON.parse(fs.readFileSync(path.join(root, "data", "joma-dropped-codes.json"), "utf8")));
+
 const listingByCode = new Map(listing.map((product) => [product.code, product]));
 for (const row of rows) {
   const indexed = listingByCode.get(row.code);
+  if (!indexed && jomaDropped.has(row.code)) continue; // hidden on purpose: Joma dropped it
   if (!indexed) {
     fail(`${row.code} assortment is missing from the public listing index`);
     continue;

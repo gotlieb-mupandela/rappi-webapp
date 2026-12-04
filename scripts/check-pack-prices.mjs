@@ -23,6 +23,8 @@ const fixPath = path.join(root, "data", "b2c-price-fix-data.json");
 const apparelAssortmentsPath = path.join(root, "data", "apparel-assortments.json");
 const mapBPath = path.join(root, "data", "b2c-map-b.json");
 const supplierUsdPath = path.join(root, "data", "supplier-usd.json");
+// Products Joma no longer sells are hidden on purpose (lib/visibility.ts).
+const jomaDropped = new Set(JSON.parse(fs.readFileSync(path.join(root, "data", "joma-dropped-codes.json"), "utf8")));
 
 // Unit-retail NAD that must never reappear as a selling price on mapped codes.
 // (783 excluded: it is the legitimate pack NAD for 101686.* bibs.)
@@ -111,8 +113,9 @@ for (const o of fix.pack_price_overrides || []) {
     titleWording(o);
     continue;
   }
-  if (!indexed) fail(`${o.code} missing from public listing index`);
-  else {
+  if (!indexed) {
+    if (!jomaDropped.has(o.code)) fail(`${o.code} missing from public listing index`);
+  } else {
     if (indexed.price !== o.pack_nad || indexed.unitPrice !== o.pack_nad) {
       fail(`${o.code} listing price ${indexed.price}/${indexed.unitPrice}, expected ${o.pack_nad}/${o.pack_nad}`);
     }
@@ -141,8 +144,9 @@ for (const row of apparelAssortments) {
     );
   }
   const indexed = listingByCode.get(row.code);
-  if (!indexed) fail(`${row.code} apparel assortment missing from public listing index`);
-  else if (
+  if (!indexed) {
+    if (!jomaDropped.has(row.code)) fail(`${row.code} apparel assortment missing from public listing index`);
+  } else if (
     indexed.sellAs !== "assortment" ||
     indexed.packSize !== row.pack_size
   ) {
