@@ -4,6 +4,8 @@
  * built client chunks must not contain the hidden pack name "JOMA KIDS SET".
  *
  * Run after npm run build: npx tsx scripts/check-hidden-pack-codes.ts
+ * Without a build (weekly stock sync): add --data-only to check the codes
+ * file and public/listing-index.json instead of .next/static.
  */
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -26,6 +28,13 @@ function walk(dir: string, out: string[]) {
     if (statSync(path).isDirectory()) walk(path, out);
     else out.push(path);
   }
+}
+
+if (process.argv.includes("--data-only")) {
+  const index = readFileSync(join(root, "public", "listing-index.json"), "utf8");
+  assert.equal(index.includes(FORBIDDEN), false, `public/listing-index.json contains ${FORBIDDEN}`);
+  console.log(`hidden pack codes ok: ${codes.length} codes, no ${FORBIDDEN} in listing index (data only, no build)`);
+  process.exit(0);
 }
 
 const staticDir = join(root, ".next", "static");

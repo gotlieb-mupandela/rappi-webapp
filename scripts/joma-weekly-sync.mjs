@@ -16,7 +16,13 @@
  * Portal products the shop does not have yet (in stock only) go to the report's
  * `newProducts` list, to be added by hand or by the weekly agent.
  *
- * Refuses to write when the crawl looks broken: failed collections, or more
+ * Codes in crawl.unknownCodes (searches that never answered, see
+ * scripts/joma-weekly-verify.mjs) are never treated as "not on Joma": those
+ * shop products are left exactly as they are, and stay hidden only if they
+ * already were.
+ *
+ * Refuses to write when the crawl looks broken: more than
+ * JOMA_MAX_FAILED_RATIO (default 0.05) of portal collections failed, or more
  * than JOMA_MAX_DROP_RATIO (default 0.15) of in-stock shop products would
  * drop to zero.
  */
@@ -35,6 +41,7 @@ const write = args.includes("--write");
 const reportIdx = args.indexOf("--report");
 const reportPath = reportIdx >= 0 ? args[reportIdx + 1] : null;
 const maxDropRatio = Number(process.env.JOMA_MAX_DROP_RATIO || 0.15);
+const maxFailedRatio = Number(process.env.JOMA_MAX_FAILED_RATIO || 0.05);
 if (!crawlPath) {
   console.error("Usage: node scripts/joma-weekly-sync.mjs <crawl.json> [--write] [--report out.json]");
   process.exit(1);
@@ -44,8 +51,11 @@ const crawl = JSON.parse(fs.readFileSync(crawlPath, "utf8"));
 const catalog = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
 const master = fs.existsSync(masterPath) ? JSON.parse(fs.readFileSync(masterPath, "utf8")) : {};
 const hidden = new Set(fs.existsSync(hiddenPath) ? JSON.parse(fs.readFileSync(hiddenPath, "utf8")) : []);
+const droppedBefore = new Set(fs.existsSync(droppedPath) ? JSON.parse(fs.readFileSync(droppedPath, "utf8")) : []);
+const unknown = new Set(crawl.unknownCodes || []);
 
 const portal = new Map(crawl.products.map((p) => [p.code, p]));
+const baseOf = (c) => c.match(/^(.*)\.P\d+$/)?.[1] ?? (c.endsWith("V") ? c.slice(0, -1) : c);
 const isPack = (p) => Boolean(p.sellAs) || Number(p.packSize) > 1;
 const stockOf = (p) => (p.sizes || []).reduce((a, s) => a + (Number(s.stock) || 0), 0);
 const usableImage = (p) =>
@@ -68,6 +78,7 @@ const report = {
   soldOut: [],
   goneFromPortal: [],
   packsLeftAlone: [],
+  unknownLeftAlone: [],
   imagesFixed: [],
   stillNoImage: [],
   newProducts: [],
@@ -81,6 +92,12 @@ for (const p of catalog) {
   const row = portalRowFor(p.code);
   const before = { stock: stockOf(p), available: p.available !== false };
   if (row) known.add(row.code);
+  if (!row && (unknown.has(p.code) || unknown.has(baseOf(p.code)))) {
+    // The portal search never answered for this code: change nothing.
+    report.unknownLeftAlone.push(p.code);
+    if (droppedBefore.has(p.code)) dropped.push(p.code);
+    continue;
+  }
   if (before.available) sellableBefore += 1;
 
   if (row) {
@@ -151,7 +168,10 @@ for (const row of crawl.products) {
 const wasInStock = report.soldOut.length + report.goneFromPortal.length;
 const dropRatio = wasInStock / Math.max(1, sellableBefore);
 const problems = [];
-if (crawl.failedCollections?.length) problems.push(`${crawl.failedCollections.length} portal collections failed to load`);
+const failedCount = crawl.failedCollections?.length || 0;
+if (failedCount > Math.max(1, Number(crawl.collections) || 0) * maxFailedRatio) {
+  problems.push(`${failedCount} of ${crawl.collections} portal collections failed to load`);
+}
 if (dropRatio > maxDropRatio) problems.push(`${wasInStock} products would drop out of stock (${(dropRatio * 100).toFixed(1)}%)`);
 
 const summary = {
@@ -161,6 +181,7 @@ const summary = {
   soldOut: report.soldOut.length,
   goneFromPortal: report.goneFromPortal.length,
   packsLeftAlone: report.packsLeftAlone.length,
+  unknownLeftAlone: report.unknownLeftAlone.length,
   imagesFixed: report.imagesFixed.length,
   stillNoImage: report.stillNoImage.length,
   newProducts: report.newProducts.length,

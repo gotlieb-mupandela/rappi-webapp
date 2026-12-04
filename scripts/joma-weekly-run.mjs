@@ -1,0 +1,494 @@
+#!/usr/bin/env node
+/**
+ * Weekly Joma sync, unattended: crawl -> lookup -> verify -> apply -> bake ->
+ * guards -> Supabase -> push to main -> short report.
+ *
+ *   node scripts/joma-weekly-run.mjs [--dry-run] [--max-minutes 100]
+ *        [--crawl file.json] [--baseline file.json] [--state-dir dir]
+ *        [--base origin/main] [--env-file .env.local] [--fresh]
+ *        [--no-search] [--skip-db]
+ *
+ * Exit codes (also printed as the last line: WEEKLY_RESULT {...}):
+ *   0  done (or nothing to change)
+ *   10 safety stop: nothing was written; read the report and tell the owner
+ *   75 not finished (time limit or crash mid-crawl): run the same command
+ *      again, it resumes where it stopped
+ *   1  unexpected error (report says where)
+ *
+ * All edits happen in a private git worktree (<state-dir>/worktree, detached
+ * HEAD), never in the checkout the command is run from. See
+ * tmp/agents/weekly/README.md for state files and safety stops.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { spawn, spawnSync } from "node:child_process";
+
+/* ---------------- options ---------------- */
+const argv = process.argv.slice(2);
+const flag = (name) => argv.includes(name);
+const opt = (name, fallback = null) => {
+  const i = argv.indexOf(name);
+  return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[i + 1] : fallback;
+};
+const dryRun = flag("--dry-run");
+const skipDb = flag("--skip-db");
+const noSearch = flag("--no-search");
+const maxMinutes = Number(opt("--max-minutes", 0));
+const LIMITS = {
+  failedCollections: Number(process.env.JOMA_MAX_FAILED_RATIO || 0.05),
+  productDrop: Number(process.env.JOMA_MAX_PRODUCT_DROP || 0.1),
+  newlyDropped: Number(process.env.JOMA_MAX_NEWLY_DROPPED || 300),
+  newProducts: Number(process.env.JOMA_MAX_NEW_PRODUCTS || 1000),
+};
+const RESUME_MS = Number(process.env.JOMA_RESUME_HOURS || 36) * 3600e3;
+const started = Date.now();
+const deadline = maxMinutes > 0 ? started + maxMinutes * 60e3 : 0;
+
+const scriptRepo = path.resolve(import.meta.dirname, "..");
+const git = (args, cwd = scriptRepo, check = true) => {
+  const r = spawnSync("git", args, { cwd, encoding: "utf8", windowsHide: true });
+  if (check && r.status !== 0) throw new Error(`git ${args.join(" ")} failed: ${(r.stderr || r.stdout).trim()}`);
+  return { code: r.status, out: (r.stdout || "").trim(), err: (r.stderr || "").trim() };
+};
+const commonDir = path.resolve(scriptRepo, git(["rev-parse", "--git-common-dir"]).out);
+const mainRoot = path.dirname(commonDir); // the main checkout, also when run from a worktree
+const stateDir = path.resolve(opt("--state-dir", process.env.JOMA_STATE_DIR || path.join(path.dirname(mainRoot), "rappi-joma-weekly")));
+const envFile = path.resolve(opt("--env-file", process.env.JOMA_ENV_FILE || path.join(mainRoot, ".env.local")));
+const baseRef = opt("--base", "origin/main");
+const wt = path.join(stateDir, dryRun ? "worktree-dry" : "worktree");
+const lastGoodPath = path.join(stateDir, "last-good-crawl.json");
+const baselinePath = path.resolve(opt("--baseline", lastGoodPath));
+fs.mkdirSync(path.join(stateDir, "runs"), { recursive: true });
+
+/* ---------------- run dir (resume) ---------------- */
+const pointerPath = path.join(stateDir, dryRun ? "current-dry-run.json" : "current-run.json");
+const readJson = (f) => {
+  try {
+    return JSON.parse(fs.readFileSync(f, "utf8"));
+  } catch {
+    return null;
+  }
+};
+const writeJson = (f, v) => {
+  fs.writeFileSync(`${f}.tmp`, JSON.stringify(v, null, 1));
+  fs.renameSync(`${f}.tmp`, f);
+};
+let pointer = readJson(pointerPath);
+if (pointer && (flag("--fresh") || Date.now() - Date.parse(pointer.startedAt) > RESUME_MS || !fs.existsSync(pointer.dir))) {
+  pointer = null;
+}
+if (!pointer) {
+  const stamp = new Date().toLocaleString("sv-SE", { timeZone: "Africa/Windhoek" }).replace(" ", "T").replace(/:/g, "").slice(0, 15);
+  const dir = path.join(stateDir, "runs", `${stamp}${dryRun ? "-dry" : ""}`);
+  fs.mkdirSync(dir, { recursive: true });
+  pointer = { dir, startedAt: new Date().toISOString() };
+  writeJson(pointerPath, pointer);
+}
+const runDir = pointer.dir;
+const runPath = path.join(runDir, "run.json");
+const run = readJson(runPath) || { startedAt: pointer.startedAt, dryRun, steps: {}, attempts: 0 };
+run.attempts += 1;
+const saveRun = () => writeJson(runPath, run);
+const logPath = path.join(runDir, "log.txt");
+const log = (msg) => {
+  const line = `[${new Date().toISOString()}] ${msg}`;
+  console.error(line);
+  fs.appendFileSync(logPath, `${line}\n`);
+};
+log(`weekly run ${dryRun ? "(DRY RUN) " : ""}attempt ${run.attempts} in ${runDir}`);
+
+/* ---------------- child processes ---------------- */
+const envArgs = fs.existsSync(envFile) ? [`--env-file=${envFile}`] : [];
+const childEnv = { ...process.env, ...(deadline ? { JOMA_DEADLINE: String(deadline) } : {}) };
+
+/** Run a command; stderr streams to the log, stdout is captured (and logged). */
+function sh(cmd, args, { cwd = wt, label = path.basename(String(args[0] || cmd)) } = {}) {
+  return new Promise((resolve) => {
+    log(`$ ${[cmd === process.execPath ? "node" : cmd, ...args].join(" ")}`);
+    const child = spawn(cmd, args, { cwd, env: childEnv, windowsHide: true, shell: /^(npm|npx)$/.test(cmd) && process.platform === "win32" });
+    let stdout = "";
+    const tee = (chunk) => fs.appendFileSync(logPath, chunk);
+    child.stdout.on("data", (c) => {
+      stdout += c;
+      tee(c);
+    });
+    child.stderr.on("data", (c) => {
+      tee(c);
+      process.stderr.write(c);
+    });
+    child.on("close", (code) => {
+      log(`${label} exited ${code}`);
+      resolve({ code, stdout });
+    });
+  });
+}
+const node = (script, args = [], o = {}) => sh(process.execPath, [...envArgs, script, ...args], { label: path.basename(script), ...o });
+const lastJson = (text) => {
+  const line = String(text).trim().split(/\r?\n/).reverse().find((l) => l.trim().startsWith("{"));
+  try {
+    return line ? JSON.parse(line) : null;
+  } catch {
+    return null;
+  }
+};
+
+/* ---------------- outcome + report ---------------- */
+class Stop extends Error {}
+class Incomplete extends Error {}
+const facts = { problems: [], notes: [] };
+
+function finish(status, reason) {
+  const code = { ok: 0, stopped: 10, incomplete: 75, failed: 1 }[status];
+  run.status = status;
+  run.reason = reason || null;
+  run.finishedAt = new Date().toISOString();
+  saveRun();
+  const report = renderReport(status, reason);
+  fs.writeFileSync(path.join(runDir, "report.md"), report);
+  fs.writeFileSync(path.join(stateDir, dryRun ? "latest-dry-report.md" : "latest-report.md"), report);
+  if (status !== "incomplete") fs.rmSync(pointerPath, { force: true });
+  log(`${status}${reason ? `: ${reason}` : ""}`);
+  console.log(`WEEKLY_RESULT ${JSON.stringify({ status, reason: reason || null, dryRun, report: path.join(runDir, "report.md") })}`);
+  process.exit(code);
+}
+
+const list = (codes, titles, max = 40) => {
+  if (!codes?.length) return "none";
+  const shown = codes.slice(0, max).map((c) => (titles?.get(c) ? `${c} (${titles.get(c)})` : c));
+  return shown.join(", ") + (codes.length > max ? `, ... +${codes.length - max} more` : "");
+};
+
+function renderReport(status, reason) {
+  const f = facts;
+  const head = {
+    ok: dryRun ? "Dry run finished: nothing was written or pushed." : "Weekly Joma sync done.",
+    stopped: "SAFETY STOP: nothing was written, Supabase and main are untouched.",
+    incomplete: "Not finished yet: run the same command again to continue.",
+    failed: "FAILED with an unexpected error.",
+  }[status];
+  const out = [`# Joma weekly sync ${dryRun ? "(dry run) " : ""}${path.basename(runDir)}`, "", `**${head}**`];
+  if (reason) out.push("", `Reason: ${reason}`);
+  const v = f.verify;
+  const s = f.sync;
+  out.push("", "## Portal");
+  if (f.crawl) {
+    out.push(
+      `- Products on the portal: ${f.crawl.products} (folders: ${f.crawl.folderProducts}${f.baseline ? `, last week ${f.baseline.folderProducts}` : ""})`,
+      `- Failed collections: ${f.crawl.failed} of ${f.crawl.collections}`,
+    );
+  }
+  if (f.lookup) out.push(`- Code lookup: ${f.lookup.notOnPortal} shop codes not on the portal, ${f.lookup.errors} lookup errors`);
+  if (v) {
+    out.push(
+      `- Verified by code search: ${v.searched} codes; ${v.foundBySearch.length} found that the crawl missed; ${v.unknownCodes.length} never answered (left untouched)`,
+      `- New on the portal since last week: ${v.newOnPortal} (${v.unverifiedNew} not confirmed by search, not added)`,
+    );
+  }
+  if (s) {
+    out.push(
+      "",
+      "## Shop changes",
+      `- Stock updated: ${s.summary.updated} products (${s.summary.unchanged} unchanged)`,
+      `- Back in stock: ${s.summary.restocked}; sold out: ${s.summary.soldOut}`,
+      `- Newly dropped by Joma (now hidden): ${v?.confirmedDropped.length ?? 0}: ${list(v?.confirmedDropped, f.titles)}`,
+      `- Back on Joma (unhidden): ${v?.backOnPortal.length ?? 0}: ${list(v?.backOnPortal, f.titles)}`,
+      `- Left untouched because the search never answered: ${s.summary.unknownLeftAlone}`,
+      `- Photos filled from the portal: ${s.summary.imagesFixed}; still no photo: ${s.summary.stillNoImage}`,
+      `- Existing prices changed: 0 (the weekly run never changes them)`,
+    );
+  }
+  if (f.newProducts) out.push(`- New products added: ${f.newProducts.added} (${f.newProducts.inStock} in stock): ${list(f.newProducts.codes, f.newProducts.titles, 30)}`);
+  if (f.guards) out.push("", "## Guards", ...f.guards.map((g) => `- ${g.name}: ${g.ok ? "ok" : "FAILED"}`));
+  if (f.db) out.push("", "## Supabase", ...f.db.map((d) => `- ${d.name}: ${d.summary}`));
+  if (f.git) out.push("", "## Git", `- ${f.git}`);
+  if (f.notes.length) out.push("", "## Notes", ...f.notes.map((n) => `- ${n}`));
+  out.push("", `Files: ${runDir}`, `Took ${Math.round((Date.now() - started) / 60000)} min this attempt.`, "");
+  return out.join("\n");
+}
+
+/* ---------------- steps ---------------- */
+const crawlPath = path.join(runDir, "crawl.json");
+const verifiedPath = path.join(runDir, "verified.json");
+
+function prepareWorktree() {
+  if (baseRef.startsWith("origin/")) git(["fetch", "origin", baseRef.slice("origin/".length)]);
+  const sha = git(["rev-parse", baseRef]).out;
+  if (!fs.existsSync(path.join(wt, ".git"))) {
+    git(["worktree", "add", "--detach", wt, sha]);
+  } else {
+    // Our own private worktree: drop whatever the last attempt left there.
+    git(["rebase", "--abort"], wt, false);
+    git(["checkout", "--force", "--detach", sha], wt);
+    git(["clean", "-fd"], wt); // ignored files (node_modules link) stay
+  }
+  const nm = path.join(wt, "node_modules");
+  if (!fs.existsSync(nm)) fs.symlinkSync(path.join(mainRoot, "node_modules"), nm, "junction");
+  log(`worktree ${wt} at ${sha.slice(0, 8)} (${baseRef})`);
+  return sha;
+}
+
+async function stepCrawl() {
+  const given = opt("--crawl");
+  if (given && !fs.existsSync(crawlPath)) {
+    fs.copyFileSync(path.resolve(given), crawlPath);
+    log(`using crawl file ${given}, skipping the portal crawl`);
+  }
+  if (run.steps.crawl || given) {
+    run.steps.crawl ||= { at: new Date().toISOString(), given: given || null };
+    return;
+  }
+  for (let attempt = 1; ; attempt++) {
+    const r = await node(path.join(scriptRepo, "scripts", "joma-portal-crawl.mjs"), [crawlPath], { cwd: scriptRepo });
+    if (r.code === 0) break;
+    if (r.code === 4) throw new Stop("Joma login failed (network or password); the crawl could not start.");
+    if (r.code === 5) throw new Stop("Joma asked for a two-factor code. Log in to the portal once by hand, then rerun.");
+    if (r.code === 75) throw new Incomplete("Time limit reached during the crawl; progress saved.");
+    if (r.code === 2) {
+      const c = readJson(crawlPath);
+      throw new Stop(
+        c ? `Crawl looks incomplete: ${c.failedCollections.length} of ${c.collections} collections failed, ${c.products.length} products.` : "Crawl looks incomplete (menu empty).",
+      );
+    }
+    if (attempt >= 3) throw new Error(`crawl crashed 3 times (last exit ${r.code})`);
+    log(`crawl crashed (exit ${r.code}), resuming in 60 s`);
+    await new Promise((res) => setTimeout(res, 60000));
+  }
+  run.steps.crawl = { at: new Date().toISOString() };
+  saveRun();
+}
+
+async function stepLookup() {
+  if (readJson(crawlPath)?.lookedUpAt) return;
+  for (let attempt = 1; ; attempt++) {
+    const r = await node(path.join(wt, "scripts", "joma-portal-lookup.mjs"), [crawlPath]);
+    if (r.code === 0 || r.code === 3) break; // 3 = some codes never answered; verify retries them
+    if (r.code === 4) throw new Stop("Joma login failed during the code lookup.");
+    if (r.code === 5) throw new Stop("Joma asked for a two-factor code. Log in to the portal once by hand, then rerun.");
+    if (r.code === 75) throw new Incomplete("Time limit reached during the code lookup; progress saved.");
+    if (attempt >= 3) throw new Error(`lookup crashed 3 times (last exit ${r.code})`);
+    log(`lookup crashed (exit ${r.code}), resuming in 60 s`);
+    await new Promise((res) => setTimeout(res, 60000));
+  }
+}
+
+function checkCrawl() {
+  const c = readJson(crawlPath);
+  const base = readJson(baselinePath);
+  facts.crawl = {
+    products: c.products.length,
+    folderProducts: c.products.filter((p) => !p.searchOnly).length,
+    failed: c.failedCollections?.length || 0,
+    collections: c.collections,
+  };
+  facts.lookup = { notOnPortal: c.notOnPortal?.length || 0, errors: c.lookupErrors?.length || 0 };
+  if (!base) throw new Stop(`No last-week crawl at ${baselinePath}. Seed it once (see README) or pass --baseline.`);
+  facts.baseline = { crawledAt: base.crawledAt, folderProducts: base.products.filter((p) => !p.searchOnly).length };
+  if (facts.crawl.failed > (Number(c.collections) || 0) * LIMITS.failedCollections) {
+    throw new Stop(`${facts.crawl.failed} of ${c.collections} Joma collections failed to load (limit ${LIMITS.failedCollections * 100}%).`);
+  }
+  const drop = 1 - facts.crawl.folderProducts / Math.max(1, facts.baseline.folderProducts);
+  if (drop > LIMITS.productDrop) {
+    throw new Stop(
+      `Portal products fell ${(drop * 100).toFixed(1)}% vs last week (${facts.crawl.folderProducts} vs ${facts.baseline.folderProducts}); limit ${LIMITS.productDrop * 100}%.`,
+    );
+  }
+}
+
+async function runGuards() {
+  const guards = [
+    ["check:catalog", ["run", "-s", "check:catalog"]],
+    ["check:pack-prices", ["run", "-s", "check:pack-prices"]],
+    ["check:pack-labels", ["run", "-s", "check:pack-labels"]],
+    ["check:hidden-packs (data only)", ["run", "-s", "check:hidden-packs", "--", "--data-only"]],
+  ];
+  facts.guards = [];
+  for (const [name, args] of guards) {
+    const r = await sh("npm", args, { label: name });
+    facts.guards.push({ name, ok: r.code === 0 });
+  }
+  const bad = facts.guards.filter((g) => !g.ok).map((g) => g.name);
+  if (bad.length) throw new Stop(`Guards failed: ${bad.join(", ")} (details in log.txt).`);
+}
+
+/** Merge the new-products builder output into the worktree catalog. */
+async function stepNewProducts(verified) {
+  const builder = path.join(wt, "scripts", "joma-build-new-products.mjs");
+  if (!fs.existsSync(builder)) {
+    facts.notes.push("New products skipped: scripts/joma-build-new-products.mjs is not on main yet.");
+    return;
+  }
+  // Codes the search could not confirm are left out; the builder sees only verified rows.
+  const skip = new Set(verified.unverifiedNew || []);
+  const forNew = path.join(runDir, "crawl-for-new.json");
+  fs.writeFileSync(forNew, JSON.stringify({ ...verified, products: verified.products.filter((p) => !skip.has(p.code)) }));
+  const outDir = path.join(runDir, "new-products");
+  fs.rmSync(outDir, { recursive: true, force: true });
+  fs.mkdirSync(outDir, { recursive: true });
+  const r = await node(builder, [forNew, "--out", outDir]);
+  if (r.code !== 0) throw new Stop(`New-products builder failed (exit ${r.code}).`);
+  const rows = readJson(path.join(outDir, "rows.json"));
+  if (!Array.isArray(rows)) throw new Stop("New-products builder wrote no rows.json array.");
+
+  const catalogPath = path.join(wt, "data", "products.json");
+  const catalog = readJson(catalogPath);
+  const codes = new Set(catalog.map((p) => p.code));
+  const ids = new Set(catalog.map((p) => p.id));
+  const fresh = rows.filter((p) => p && p.code && p.id && !codes.has(p.code) && !ids.has(p.id));
+  const bad = fresh.filter((p) => !(Number(p.price) >= 0) || !Array.isArray(p.sizes));
+  if (bad.length) throw new Stop(`New-products builder rows look wrong (no price/sizes): ${list(bad.map((p) => p.code), null, 10)}`);
+  if (fresh.length > LIMITS.newProducts) throw new Stop(`${fresh.length} new products is more than the limit of ${LIMITS.newProducts}; add them by hand first.`);
+  if (!fresh.length) {
+    facts.newProducts = { added: 0, inStock: 0, codes: [], titles: new Map() };
+    return;
+  }
+  fs.writeFileSync(catalogPath, JSON.stringify([...catalog, ...fresh]));
+
+  // Folder patch: { productFolders: { id: [slugs] }, collectionOrder: { slug: [codes] } }.
+  const patch = readJson(path.join(outDir, "folders.json"));
+  if (patch) {
+    const pf = patch.productFolders || patch["product-folders"];
+    const co = patch.collectionOrder || patch["folder-collection-order"];
+    if (pf) {
+      const file = path.join(wt, "data", "product-folders.json");
+      const cur = readJson(file);
+      for (const [id, slugs] of Object.entries(pf)) if (!cur[id]) cur[id] = slugs;
+      fs.writeFileSync(file, JSON.stringify(cur));
+    }
+    if (co) {
+      const file = path.join(wt, "data", "folder-collection-order.json");
+      const cur = readJson(file);
+      for (const [slug, list2] of Object.entries(co)) {
+        const have = new Set(cur[slug] || []);
+        cur[slug] = [...(cur[slug] || []), ...list2.filter((c) => !have.has(c))];
+      }
+      fs.writeFileSync(file, JSON.stringify(cur));
+    }
+    if (!pf && !co) facts.notes.push("New-products folders.json had no productFolders/collectionOrder keys; folders left to the bake.");
+  }
+  facts.newProducts = {
+    added: fresh.length,
+    inStock: fresh.filter((p) => p.available !== false && Number(p.stockQty) > 0).length,
+    codes: fresh.map((p) => p.code),
+    titles: new Map(fresh.map((p) => [p.code, p.displayName || p.name || p.title])),
+  };
+}
+
+/** Everything from a fresh worktree to a local commit. Safe to redo. */
+async function applyPhase() {
+  const sha = prepareWorktree();
+  const catalogPath = path.join(wt, "data", "products.json");
+  const before = readJson(catalogPath);
+  facts.titles = new Map(before.map((p) => [p.code, p.displayName || p.name || p.title]));
+  const priceBefore = new Map(before.map((p) => [p.code, `${p.price}|${p.unitPrice}`]));
+
+  const vr = await node(path.join(wt, "scripts", "joma-weekly-verify.mjs"), [crawlPath, baselinePath, verifiedPath, ...(noSearch ? ["--no-search"] : [])]);
+  if (vr.code === 75) throw new Incomplete("Time limit reached during the verify search; progress saved.");
+  if (vr.code === 4) throw new Stop("Joma login failed during the verify search.");
+  if (vr.code === 5) throw new Stop("Joma asked for a two-factor code during verify.");
+  if (vr.code !== 0) throw new Error(`verify failed (exit ${vr.code})`);
+  const verified = readJson(verifiedPath);
+  facts.verify = verified.verify;
+  if (facts.verify.confirmedDropped.length > LIMITS.newlyDropped) {
+    throw new Stop(`${facts.verify.confirmedDropped.length} shop products would be newly dropped (limit ${LIMITS.newlyDropped}).`);
+  }
+
+  const syncReport = path.join(runDir, "sync-report.json");
+  const sr = await node(path.join(wt, "scripts", "joma-weekly-sync.mjs"), [verifiedPath, "--write", "--report", syncReport]);
+  facts.sync = readJson(syncReport);
+  if (sr.code !== 0) throw new Stop(`Stock sync refused to write: ${(facts.sync?.summary?.problems || []).join("; ") || `exit ${sr.code}`}`);
+
+  await stepNewProducts(verified);
+
+  const bake = await sh("npm", ["run", "-s", "bake:catalog"], { label: "bake:catalog" });
+  if (bake.code !== 0) throw new Stop("npm run bake:catalog failed.");
+
+  // Existing prices must never move in the weekly run.
+  const after = readJson(catalogPath);
+  const moved = after.filter((p) => priceBefore.has(p.code) && priceBefore.get(p.code) !== `${p.price}|${p.unitPrice}`).map((p) => p.code);
+  if (moved.length) throw new Stop(`Existing prices changed for ${moved.length} products: ${list(moved, null, 20)}`);
+  const lost = before.length - after.filter((p) => priceBefore.has(p.code)).length;
+  if (lost) throw new Stop(`${lost} existing catalog rows disappeared during the apply.`);
+
+  await runGuards();
+
+  const changed = git(["status", "--porcelain"], wt).out.split(/\r?\n/).filter(Boolean);
+  const unexpected = changed.filter((l) => !/^.. (data|public)\//.test(l));
+  if (unexpected.length) throw new Stop(`Unexpected files changed: ${unexpected.join(", ")}`);
+  facts.diffStat = git(["diff", "--stat"], wt).out.split(/\r?\n/).pop() || "no changes";
+  return { sha, changed: changed.length };
+}
+
+async function dbSteps() {
+  facts.db = [];
+  if (skipDb) {
+    facts.notes.push("Supabase steps skipped (--skip-db).");
+    return;
+  }
+  const extra = dryRun ? ["--dry-run"] : [];
+  for (const [name, script] of [
+    ["sync-stock-db", "sync-stock-db.mjs"],
+    ["add-new-products-db", "add-new-products-db.mjs"],
+  ]) {
+    const r = await node(path.join(wt, "scripts", script), extra);
+    const j = lastJson(r.stdout);
+    facts.db.push({ name, summary: `${r.code === 0 ? "ok" : `FAILED (exit ${r.code})`}${j ? ` ${JSON.stringify(j)}` : ""}` });
+    if (r.code !== 0) throw new Error(`${name} failed (exit ${r.code}); git was not pushed. Rerun to retry.`);
+  }
+}
+
+async function main() {
+  await stepCrawl();
+  prepareWorktree(); // lookup reads the current catalog
+  await stepLookup();
+  checkCrawl();
+
+  if (dryRun) {
+    const { changed } = await applyPhase();
+    facts.git = `dry run: ${changed} files would change (${facts.diffStat}); not committed or pushed. Worktree: ${wt}`;
+    await dbSteps();
+    finish("ok");
+  }
+
+  // Real run: commit, rebase on the newest main, write Supabase, push.
+  for (let attempt = 1; ; attempt++) {
+    const { changed } = await applyPhase();
+    if (!changed) {
+      facts.git = "nothing changed, no commit";
+      await dbSteps();
+      break;
+    }
+    git(["add", "-A", "data", "public"], wt);
+    const day = path.basename(runDir).slice(0, 10);
+    git(["commit", "-m", `Weekly Joma sync (${day})`, "-m", "Stock, sizes and dropped codes from the Joma B2B portal; new products at formula prices. Existing prices unchanged."], wt);
+    git(["fetch", "origin", "main"], wt);
+    if (git(["rebase", "origin/main"], wt, false).code !== 0) {
+      git(["rebase", "--abort"], wt, false);
+      if (attempt >= 3) throw new Error("main kept changing the same files; could not rebase after 3 tries");
+      log("main changed the same files meanwhile; redoing the apply on the newest main");
+      continue;
+    }
+    await dbSteps();
+    const push = git(["push", "origin", "HEAD:main"], wt, false);
+    if (push.code === 0) {
+      facts.git = `pushed ${git(["rev-parse", "--short", "HEAD"], wt).out} to main (${facts.diffStat})`;
+      break;
+    }
+    if (attempt >= 3) throw new Error(`git push failed 3 times: ${push.err}`);
+    log(`push rejected (${push.err}); retrying on the newest main`);
+  }
+  fs.copyFileSync(verifiedPath, lastGoodPath);
+  facts.notes.push(`Saved this crawl as next week's baseline: ${lastGoodPath}`);
+  finish("ok");
+}
+
+try {
+  saveRun();
+  await main();
+} catch (err) {
+  if (err instanceof Stop) finish("stopped", err.message);
+  else if (err instanceof Incomplete) finish("incomplete", err.message);
+  else {
+    log(err?.stack || String(err));
+    finish("failed", String(err?.message || err));
+  }
+}
