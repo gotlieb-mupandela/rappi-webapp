@@ -65,7 +65,7 @@ if (!process.env.JOMA_NEW_PRODUCTS_TSX) {
 
 const { retailNadFromSupplierUsd, supplierUsd } = await import("../lib/retail-nad.mjs");
 const { withStorefrontMerchandising } = await import("../lib/classify.ts");
-const { applyInferredSurtidoAssortments } = await import("../lib/assortment.ts");
+const { jomaAssortmentRule, ruleInputs, needsPackReview } = await import("./lib/joma-assortment-rule.mjs");
 const { isCatalogPack } = await import("./pack-label-guard.mjs");
 
 // ---------- args ----------
@@ -167,7 +167,9 @@ function primaryPath(r) {
 function itemLabel(r) {
   const p = primaryPath(r);
   if (!p) return "Other [1]";
-  const label = clean(p.split(" > ").pop()) || clean(p.split(" > ").slice(-2, -1)[0]) || "Other";
+  let label = clean(p.split(" > ").pop()) || clean(p.split(" > ").slice(-2, -1)[0]) || "Other";
+  // Footwear FW27 calls padel "Paddle"; classify reads "paddle" as rackets. Shop wording is Padel.
+  if (/^Footwear\b/i.test(p)) label = label.replace(/\bpaddle\b/gi, "Padel");
   return `${label} [${pathCount.get(p) || 1}]`;
 }
 
@@ -293,8 +295,13 @@ for (const r of fresh) {
 }
 
 // ---------- packs ----------
-applyInferredSurtidoAssortments(rows); // footwear boxes: same rule the bake applies
-const aaByCode = new Map(apparelAssortments.products.map((p) => [p.code, p]));
+// The shared rule (scripts/lib/joma-assortment-rule.mjs, owned by the assortments
+// work) decides sellAs / packSize. This script only feeds it data:
+//  - recorded: a sibling colour's audited box (same base code, same S-size set)
+//    is proposed as this colour's data/apparel-assortments.json row;
+//  - allowlist: a sibling colour on data/non-pack-allowlist.json makes this one single too.
+// Boxes the rule cannot decide are NOT guessed: they go to review.json, not rows.json.
+const ruleIn = ruleInputs({ apparelAssortments, priceFix });
 const allowSet = new Set(allowlist.codes);
 const catalogByBase = new Map();
 for (const p of catalog) {
@@ -305,53 +312,59 @@ for (const p of catalog) {
 }
 const policy = { pack_price_overrides: [], apparel_assortments: [], non_pack_allowlist: [] };
 const held = [];
+const review = [];
 const packNotes = [];
 const sameSizes = (a, b) => a.length === b.length && a.every((s, i) => s === b[i]);
 const kept = [];
 for (const row of rows) {
-  const box = row.sizeOptions.length && row.sizeOptions.every((s) => STYLE.test(s));
+  const box = row.sizeOptions.length > 0 && row.sizeOptions.every((s) => STYLE.test(s));
   const unpriced = !(row.price > 0);
-  if (box && !row.sellAs && row.code.includes(".")) {
+  let recorded = ruleIn.recorded.get(row.code) ?? null;
+  let allowlisted = allowSet.has(row.code);
+  if (box && !recorded && !allowlisted && row.code.includes(".")) {
     const sibs = catalogByBase.get(row.code.split(".")[0]) || [];
-    // Audited sibling colour with the same box sizes (curves when listed, else the sibling's own sizes).
     const boxSizes = (s, a) => (Array.isArray(a.curves) ? a.curves.map((c) => c.size) : s.sizeOptions || []);
     const auditedSib = sibs.find((s) => {
-      const a = aaByCode.get(s.code);
-      return a && sameSizes([...boxSizes(s, a)].sort(), [...row.sizeOptions].sort());
+      const a = ruleIn.recorded.get(s.code);
+      return a && a.pack_size > 1 && sameSizes([...boxSizes(s, a)].sort(), [...row.sizeOptions].sort());
     });
-    const audited = auditedSib && aaByCode.get(auditedSib.code);
-    const single = sibs.find((s) => allowSet.has(s.code));
-    if (audited && !unpriced) {
-      row.sellAs = "assortment";
-      row.packSize = audited.pack_size;
-      policy.apparel_assortments.push(audited.curves ? { code: row.code, pack_size: audited.pack_size, curves: audited.curves } : { code: row.code, pack_size: audited.pack_size });
-      packNotes.push(`${row.code} ${row.displayName}: assortment of ${audited.pack_size}, copied from sibling colour ${audited.code} (same box sizes)`);
-    } else if (single) {
+    const singleSib = sibs.find((s) => allowSet.has(s.code));
+    if (auditedSib) {
+      const a = ruleIn.recorded.get(auditedSib.code);
+      recorded = a.curves ? { code: row.code, pack_size: a.pack_size, curves: a.curves } : { code: row.code, pack_size: a.pack_size };
+      // Audited assortments must be listed (check-pack-labels); price-0 rows never are,
+      // so those carry the flags through the pack_nad 0 policy row below instead.
+      if (!unpriced) policy.apparel_assortments.push(recorded);
+      packNotes.push(`${row.code} ${row.displayName}: assortment of ${a.pack_size}, box data copied from sibling colour ${auditedSib.code} (same box sizes)`);
+    } else if (singleSib) {
+      allowlisted = true;
       policy.non_pack_allowlist.push(row.code);
-      packNotes.push(`${row.code} ${row.displayName}: single item like sibling colour ${single.code} (on the non-pack allowlist)`);
-    } else {
-      const ball = /\bballs?\b/i.test(row.title) && !/\b(bag|backpack)\b/i.test(row.title);
-      row.sellAs = audited ? "assortment" : ball ? "pack" : "assortment";
-      row.packSize = audited ? audited.pack_size : null;
-      policy.pack_price_overrides.push({
-        code: row.code,
-        name: row.name,
-        pack_nad: row.price,
-        pack_size: row.packSize,
-        sell_as: row.sellAs,
-        source: unpriced
-          ? `new Joma product ${today}: no USD on the portal, price 0 until Joma prices it`
-          : `new Joma product ${today}: box USD ${row._usd}, piece count not on the portal`,
-      });
-      packNotes.push(
-        `${row.code} ${row.displayName}: ${row.sellAs}, box sizes ${row.sizeOptions.join(" ")}, ` +
-          (unpriced ? `no USD price (pieces ${row.packSize ?? "unknown"})` : `piece count unknown (USD ${row._usd} is the box)`),
-      );
+      packNotes.push(`${row.code} ${row.displayName}: single item like sibling colour ${singleSib.code} (non-pack allowlist)`);
     }
   }
-  // Unpriced boxes the surtido rule flagged (or any other flagged pack at price 0):
-  // the pack guard only accepts a price-0 assortment when the policy lists it.
-  if (unpriced && row.sellAs && !policy.pack_price_overrides.some((o) => o.code === row.code)) {
+  const res = jomaAssortmentRule({ catalog: row, crawl: portal.get(row.code), recorded, policy: ruleIn.policy.get(row.code) });
+  if (res?.sellAs) {
+    row.sellAs = res.sellAs;
+    row.packSize = res.packSize ?? null;
+  }
+  row._rule = res;
+  if (box && !res && !allowlisted) {
+    review.push({
+      code: row.code,
+      name: row.displayName,
+      sizes: row.sizeOptions.join(" "),
+      stock: row.stockQty,
+      price: row.price,
+      usd: row._usd,
+      paths: row._paths,
+      reason: needsPackReview(row, allowSet)
+        ? "single S01-S99 size, rule has no pack decision (pack-label guard refuses it unlabelled)"
+        : "every size is a box code S01-S99 but the rule calls it single: price would be a box price on a single item",
+    });
+    continue;
+  }
+  // Unpriced packs: the pack guard only accepts a price-0 assortment when the policy lists it.
+  if (unpriced && row.sellAs) {
     policy.pack_price_overrides.push({
       code: row.code,
       name: row.name,
@@ -360,10 +373,9 @@ for (const row of rows) {
       sell_as: row.sellAs,
       source: `new Joma product ${today}: no USD on the portal, price 0 until Joma prices it`,
     });
+    held.push({ code: row.code, name: row.displayName, sizes: row.sizeOptions.join(" "), stock: row.stockQty });
   }
-  if (row.sellAs && row.packSize === undefined) row.packSize = null;
   row.available = row.stockQty > 0 && row.price > 0;
-  if (unpriced && row.sellAs) held.push({ code: row.code, name: row.displayName, sizes: row.sizeOptions.join(" "), stock: row.stockQty });
   kept.push(row);
 }
 
@@ -539,6 +551,10 @@ function apparelSeasonKeys(segs) {
     tree = /^women$/i.test(segs[1]) ? "women" : /^men$/i.test(segs[1]) ? "men" : /^kids$/i.test(segs[1]) ? "kids" : /^accessories$/i.test(segs[1]) ? "accessories" : null;
   } else if (/^(Official team collections|Committees and Federations)$/i.test(top)) tree = "kits";
   if (!tree) return [];
+  // Teamwear goalkeeper has no season leaves in the shop: file on the GOALIE parent.
+  if (/^Teamwear 2027$/i.test(top) && /^goalkeeper$/i.test(segs[2] || "")) {
+    return [tree === "men" ? "tw-keeper" : tree === "women" ? "wtw-keeper" : null].filter((k) => k && exists(k));
+  }
   const names = leavesByName.get(tree);
   for (let i = segs.length - 1; i >= 1; i--) {
     const n = norm(segs[i]);
@@ -621,9 +637,12 @@ fs.writeFileSync(path.join(outDir, "rows.json"), JSON.stringify(outRows, null, 1
 fs.writeFileSync(path.join(outDir, "folders.json"), JSON.stringify({ folderCollectionOrder: addCodes, productFolders, placement }, null, 1) + "\n");
 fs.writeFileSync(path.join(outDir, "policy.json"), JSON.stringify(policy, null, 1) + "\n");
 fs.writeFileSync(path.join(outDir, "held.json"), JSON.stringify(held, null, 1) + "\n");
+fs.writeFileSync(path.join(outDir, "review.json"), JSON.stringify(review, null, 1) + "\n");
 // Shared code list for the other Joma agents (media etc.): in-stock first.
-const newCodes = outRows
-  .map((r) => ({ code: r.code, inStock: r.stockQty > 0, isAssortment: Boolean(r.sellAs), packSize: r.packSize ?? null }))
+// Every new code, including review ones (review: true = not in rows.json until a human decides).
+const reviewSet = new Set(review.map((r) => r.code));
+const newCodes = rows
+  .map((r) => ({ code: r.code, inStock: r.stockQty > 0, isAssortment: Boolean(r.sellAs), packSize: r.packSize ?? null, ...(reviewSet.has(r.code) ? { review: true } : {}) }))
   .sort((a, b) => b.inStock - a.inStock || a.code.localeCompare(b.code));
 fs.writeFileSync(path.join(outDir, "new-codes.json"), JSON.stringify(newCodes, null, 1) + "\n");
 
@@ -642,7 +661,8 @@ const placedBy = count(outRows, (r) => {
 const lines = [];
 lines.push(`# New Joma products (${today})`, "");
 lines.push(`Crawl: ${path.basename(crawlPath)} (${crawl.products.length} products)`);
-lines.push(`New codes (not in catalog, not dropped): **${fresh.length}**. Rows built: **${outRows.length}**. Unpriced boxes (pack_nad 0 policy rows): **${held.length}**.`, "");
+lines.push(`New codes (not in catalog, not dropped): **${fresh.length}**. Rows built: **${outRows.length}**. Boxes sent to review (not in rows): **${review.length}**. Unpriced packs (pack_nad 0 policy rows): **${held.length}**.`, "");
+lines.push("Pack flags come from the shared rule scripts/lib/joma-assortment-rule.mjs.", "");
 lines.push(`- In stock and priced (available): **${inStock.length}**`);
 lines.push(`- Sold out or no price (available false): **${outRows.length - inStock.length}**`);
 lines.push(`- No USD price (price 0, never shown): **${outRows.filter((r) => !(r.price > 0)).length}**`);
@@ -657,10 +677,14 @@ lines.push("", "## Folder placement", "", ...placedBy.map(([k, v]) => `- ${k}: $
 lines.push(`- folders receiving codes: ${Object.keys(addCodes).length}`);
 const unplacedPaths = count(unplaced.flatMap((r) => r.code && placement[r.code].paths.length ? placement[r.code].paths : ["(no portal folder)"]), (p) => p);
 lines.push("", `### Not placed (${unplaced.length}): portal folders with no shop folder`, "", ...unplacedPaths.slice(0, 60).map(([k, v]) => `- ${k}: ${v}`));
-lines.push("", "## Packs needing a piece count (policy.json)", "", ...(packNotes.length ? packNotes.map((n) => `- ${n}`) : ["- none"]));
+lines.push("", `## Review: boxes the shared rule cannot decide (${review.length}, NOT in rows.json)`, "");
+lines.push(...count(review, (r) => r.reason).map(([k, v]) => `- ${v}: ${k}`));
+lines.push(`- in stock: ${review.filter((r) => r.stock > 0).length}`, "", ...review.map((r) => `- ${r.code} ${r.name} (${r.sizes}, stock ${r.stock}, N$${r.price})`));
+lines.push("", "## Pack data copied from sibling colours (policy.json)", "", ...(packNotes.length ? packNotes.map((n) => `- ${n}`) : ["- none"]));
 lines.push("", `## No USD price, added at price 0, available false (${noPrice.length})`, "");
 for (const c of noPrice) {
   const r = outRows.find((x) => x.code === c);
+  if (!r) continue; // in review.json
   lines.push(`- ${c} ${r.displayName} (stock ${r.stockQty}, sizes ${r.sizeOptions.join(" ")}${r.sellAs ? `, ${r.sellAs}` : ""})`);
 }
 lines.push("", "## In stock", "");
@@ -703,6 +727,7 @@ console.log(
       available: inStock.length,
       noPrice: noPrice.length,
       held: held.length,
+      review: review.length,
       packs: outRows.filter((r) => r.sellAs).length,
       policyRows: policy.pack_price_overrides.length + policy.apparel_assortments.length + policy.non_pack_allowlist.length,
       unplaced: unplaced.length,
