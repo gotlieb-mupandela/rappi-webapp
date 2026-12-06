@@ -380,8 +380,10 @@ function withOverride(rel, flagName) {
 
 /**
  * Shared assortment rule (owner: agent assortments, CONTRACT.md 2):
- * scripts/lib/joma-assortment-rule.mjs exports a pure function
- * (crawlRow, catalogRow) -> { sellAs, packSize, badge, titleSuffix } | null.
+ * scripts/lib/joma-assortment-rule.mjs: jomaAssortmentRule({ catalog, crawl,
+ * recorded, policy }) -> { sellAs, packSize, badge, titleSuffix, ... } | null,
+ * with ruleInputs({ apparelAssortments, priceFix }) for recorded/policy
+ * (see tmp/agents/assortments/RULE.md).
  * The weekly run never edits existing rows' pack fields (an existing pack's
  * price and label are the owner's), so for existing rows it only REPORTS where
  * the rule disagrees with the catalog. New rows get the rule via the builder.
@@ -395,8 +397,15 @@ async function stepAssortmentCheck(verified) {
       return;
     }
     const mod = await import(`${pathToFileURL(o.file).href}?t=${Date.now()}`);
-    const rule = [mod.default, mod.jomaAssortmentRule, mod.assortmentRule, ...Object.values(mod)].find((f) => typeof f === "function");
-    if (!rule) throw new Stop("scripts/lib/joma-assortment-rule.mjs exports no function.");
+    if (typeof mod.jomaAssortmentRule !== "function" || typeof mod.ruleInputs !== "function") {
+      throw new Stop("scripts/lib/joma-assortment-rule.mjs does not export jomaAssortmentRule and ruleInputs.");
+    }
+    const { recorded, policy } = mod.ruleInputs({
+      apparelAssortments: readJson(path.join(wt, "data", "apparel-assortments.json")),
+      priceFix: readJson(path.join(wt, "data", "b2c-price-fix-data.json")),
+    });
+    const rule = (crawl, catalog) =>
+      mod.jomaAssortmentRule({ catalog, crawl, recorded: recorded?.get?.(catalog.code) ?? null, policy: policy?.get?.(catalog.code) ?? null });
     const portal = new Map(verified.products.map((p) => [p.code, p]));
     const baseOf = (c) => c.match(/^(.*)\.P\d+$/)?.[1] ?? (c.endsWith("V") ? c.slice(0, -1) : c);
     const catalog = readJson(path.join(wt, "data", "products.json"));
@@ -412,6 +421,8 @@ async function stepAssortmentCheck(verified) {
       }
       const have = { sellAs: row.sellAs || null, packSize: Number(row.packSize) > 1 ? Number(row.packSize) : null };
       const got = { sellAs: want?.sellAs || null, packSize: Number(want?.packSize) > 1 ? Number(want.packSize) : null };
+      // sellAs null with a result = the site detects the pack at runtime; nothing is stored.
+      if (want && !want.sellAs) continue;
       if (have.sellAs !== got.sellAs || (got.packSize && have.packSize !== got.packSize)) mismatches.push({ code: row.code, catalog: have, rule: got });
     }
     fs.writeFileSync(path.join(runDir, "assortment-check.json"), JSON.stringify(mismatches, null, 1));
@@ -429,9 +440,14 @@ async function stepAssortmentCheck(verified) {
  * new rows are touched: empty descriptions are filled, official photos
  * replace the crawl photo. A media failure is a note, not a stop (the rows
  * keep the crawl photo). Not on main yet -> skipped (stub).
+ * At most JOMA_MEDIA_MAX_CODES (default 400) codes per run, in-stock first.
  */
-async function stepNewMedia(newCodes) {
-  if (!newCodes.length) return;
+async function stepNewMedia(newRows) {
+  if (!newRows.length) return;
+  const max = Number(process.env.JOMA_MEDIA_MAX_CODES || 400);
+  const ordered = [...newRows].sort((a, b) => (Number(b.stockQty) > 0) - (Number(a.stockQty) > 0)).map((p) => p.code);
+  const newCodes = ordered.slice(0, max);
+  if (ordered.length > newCodes.length) facts.notes.push(`Media fetched for the first ${newCodes.length} of ${ordered.length} new products (in stock first, JOMA_MEDIA_MAX_CODES); the rest keep the portal photo.`);
   const o = withOverride(path.join("scripts", "joma-fetch-media.mjs"), "--media-script");
   try {
     if (!o.exists) {
@@ -442,7 +458,7 @@ async function stepNewMedia(newCodes) {
     fs.mkdirSync(dir, { recursive: true });
     const codesFile = path.join(dir, "codes.json");
     fs.writeFileSync(codesFile, JSON.stringify(newCodes));
-    const r = await node(o.file, ["--codes", codesFile, "--out", dir]);
+    const r = await node(o.file, ["--codes", codesFile, "--out", dir, "--crawl", verifiedPath]);
     if (r.code === 75) throw new Incomplete("Time limit reached while fetching media for new products.");
     if (r.code !== 0) {
       facts.notes.push(`Media fetch failed (exit ${r.code}); new rows keep the portal photo. See log.txt.`);
@@ -563,6 +579,7 @@ async function stepNewProducts(verified) {
     added: fresh.length,
     inStock: fresh.filter((p) => p.available !== false && Number(p.stockQty) > 0).length,
     codes: fresh.map((p) => p.code),
+    rows: fresh,
     titles: new Map(fresh.map((p) => [p.code, p.displayName || p.name || p.title])),
     report: path.join(outDir, "report.md"),
   };
@@ -594,7 +611,7 @@ async function applyPhase() {
 
   await stepAssortmentCheck(verified);
   await stepNewProducts(verified);
-  await stepNewMedia(facts.newProducts?.codes || []);
+  await stepNewMedia(facts.newProducts?.rows || []);
 
   const bake = await sh("npm", ["run", "-s", "bake:catalog"], { label: "bake:catalog" });
   if (bake.code !== 0) throw new Stop("npm run bake:catalog failed.");
