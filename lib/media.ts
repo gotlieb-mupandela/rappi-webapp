@@ -21,7 +21,26 @@ function isRemoteUrl(url: string | undefined | null) {
 
 /** Official Joma catalogue on-model photos hosted in `public/catalog-photos/`. */
 export function isCatalogPhoto(url: string | undefined | null) {
-  return Boolean(url && url.startsWith("/catalog-photos/"));
+  return catalogPhotoPath(url) !== null;
+}
+
+/**
+ * Site path of a catalogue photo. Gallery syncs may store it as an absolute
+ * URL on the site origin; that is still our own photo, not a remote one.
+ */
+function catalogPhotoPath(url: string | undefined | null): string | null {
+  if (!url) return null;
+  if (url.startsWith("/catalog-photos/")) return url;
+  if (!/^https:\/\//i.test(url)) return null;
+  try {
+    const parsed = new URL(url);
+    if (isCanonicalSiteImage(parsed) && parsed.pathname.startsWith("/catalog-photos/")) {
+      return parsed.pathname;
+    }
+  } catch {
+    // not a URL
+  }
+  return null;
 }
 
 function isGalleryUrl(url: string | undefined | null) {
@@ -91,7 +110,7 @@ export function productCardImageCandidates(product: {
 }): string[] {
   const gallery = (product.images ?? []).filter(Boolean);
   const primary = product.imageUrl?.trim() || "";
-  const catalog = [primary, ...gallery].filter(isCatalogPhoto);
+  const catalog = [primary, ...gallery].map(catalogPhotoPath).filter((url): url is string => Boolean(url));
   const mediums = gallery.filter(isDemandwareMedium);
   const nets = [primary, ...gallery].filter(isJomaNet);
   const rest = [primary, ...gallery].filter(

@@ -22,6 +22,7 @@ import {
   isBallSku,
   isFootwearSku,
   isHeadwearSku,
+  isRecordedApparelPack,
   isSockSku,
   packTitleSuffix,
   recordedSizeSplit,
@@ -39,13 +40,20 @@ import { metaAbsoluteUrl, metaSiteUrl } from "../lib/meta/site";
 import { versionProductImages } from "../lib/image-cache";
 import { makeT } from "../lib/i18n/translate";
 import type { Product } from "../lib/types";
+import apparelAssortmentData from "../data/apparel-assortments.json";
+import priceFixData from "../data/b2c-price-fix-data.json";
+import { jomaAssortmentRule, ruleInputs } from "./lib/joma-assortment-rule.mjs";
 
 const en = makeT();
 const fr = makeT("eu");
 const BRAND = "Joma";
 const EM_DASH = "\u2014";
 
-/** Named tees with no stored sellAs or packSize. The title still says Pack of 25. */
+/**
+ * Eventos "PACK 25" tees recorded in data/apparel-assortments.json (one size
+ * per 25-piece box). The bake stores sellAs assortment / packSize 25, like
+ * every recorded pack, so badge and title read "Pack of 25 pcs".
+ */
 const PACK_OF_25 = [
   "100807.040",
   "100807.200",
@@ -53,16 +61,22 @@ const PACK_OF_25 = [
   "100807.400",
   "100807.600",
   "100807.700",
+  "900475.040",
+  "900475.200",
+  "900475.400",
+  "900475.500",
+  "900475.600",
+  "900475.700",
 ] as const;
 
 /**
  * Empty sellAs rows that still have a site badge. The badge is the API label.
- * 21 read "Pack · 25 pcs", 9 read "Multipack", plus the bib and the nail box.
+ * 9 Eventos 105463 tees read "Pack · 25 pcs" (no box record, detected by code),
+ * 9 read "Multipack", plus the bib and the nail box.
  * RMETLW2620 stores sellAs assortment. Its curves are 12 and 8, so the badge
  * stays "Assortment" and no single quantity is invented.
  */
 const QA_PACK_25 = [
-  ...PACK_OF_25,
   "105463.040",
   "105463.100",
   "105463.200",
@@ -72,12 +86,6 @@ const QA_PACK_25 = [
   "105463.600",
   "105463.700",
   "105463.900",
-  "900475.040",
-  "900475.200",
-  "900475.400",
-  "900475.500",
-  "900475.600",
-  "900475.700",
 ] as const;
 
 const QA_MULTIPACK = [
@@ -406,8 +414,8 @@ function printFieldCounts(products: Product[]) {
 }
 
 /**
- * These six rows store no sellAs and no packSize. The product title still
- * appends "Pack of 25" through packTitleSuffix, which reads clientAssortment.
+ * These twelve rows are recorded packs: they store sellAs assortment and
+ * packSize 25, and the title appends "Pack of 25 pcs" through packTitleSuffix.
  */
 function assertPackOf25(products: Product[]) {
   for (const code of PACK_OF_25) {
@@ -416,8 +424,9 @@ function assertPackOf25(products: Product[]) {
       fail(`missing explicit pack case ${code}`);
       continue;
     }
-    if (product.sellAs) fail(`${code} stores sellAs ${product.sellAs}`);
-    if (product.packSize != null) fail(`${code} stores packSize ${product.packSize}`);
+    if (product.sellAs !== "assortment") fail(`${code} stores sellAs ${product.sellAs ?? "blank"}`);
+    if (product.packSize !== 25) fail(`${code} stores packSize ${product.packSize ?? "blank"}`);
+    if (!isRecordedApparelPack(product)) fail(`${code} has no box record in apparel-assortments.json`);
 
     const info = getAssortment(product);
     const view = clientAssortment(product);
@@ -428,14 +437,14 @@ function assertPackOf25(products: Product[]) {
     const title = (product.displayName || product.item) + (suffix ?? "");
     const description = productDescription(product, { t: en });
 
-    if (phrase !== "Pack of 25") fail(`${code} title phrase is "${phrase}"`);
-    if (suffix !== " · Pack of 25") fail(`${code} title suffix is "${suffix}"`);
+    if (phrase !== "Pack of 25 pcs") fail(`${code} title phrase is "${phrase}"`);
+    if (suffix !== " · Pack of 25 pcs") fail(`${code} title suffix is "${suffix}"`);
     if (view.titleSuffix !== suffix || client.assortment.titleSuffix !== suffix) {
       fail(`${code} API titleSuffix is not the site title suffix`);
     }
     if (!title.includes("Pack of 25")) fail(`${code} product title does not show Pack of 25`);
     if (!/pack of 25/i.test(description)) fail(`${code} description does not say pack of 25`);
-    if (badge !== "Pack · 25 pcs") fail(`${code} badge is "${badge}"`);
+    if (badge !== "Pack of 25 pcs") fail(`${code} badge is "${badge}"`);
     if (badge !== view.label || client.assortment.label !== view.label) {
       fail(`${code} API badge is not the site badge`);
     }
@@ -456,6 +465,7 @@ function assertSiteLabels(products: Product[]) {
   const missing: string[] = [];
   const expected = new Map<string, string>();
   for (const code of QA_PACK_25) expected.set(code, "Pack · 25 pcs");
+  for (const code of PACK_OF_25) expected.set(code, "Pack of 25 pcs");
   for (const code of QA_MULTIPACK) expected.set(code, "Multipack");
   for (const [code, label] of QA_NAMED) expected.set(code, label);
 
@@ -472,7 +482,8 @@ function assertSiteLabels(products: Product[]) {
     }
   }
 
-  if (QA_PACK_25.length !== 21) fail(`expected 21 pack-of-25 codes, found ${QA_PACK_25.length}`);
+  if (QA_PACK_25.length !== 9) fail(`expected 9 runtime pack-of-25 codes, found ${QA_PACK_25.length}`);
+  if (PACK_OF_25.length !== 12) fail(`expected 12 recorded pack-of-25 codes, found ${PACK_OF_25.length}`);
   for (const [code, label] of expected) {
     const product = byCode.get(code);
     if (!product) {
@@ -480,7 +491,8 @@ function assertSiteLabels(products: Product[]) {
       fail(`missing label case ${code}`);
       continue;
     }
-    if (code !== "RMETLW2620" && product.sellAs) {
+    const stores = code === "RMETLW2620" || (PACK_OF_25 as readonly string[]).includes(code);
+    if (!stores && product.sellAs) {
       fail(`${code} stores sellAs ${product.sellAs}`);
     }
     const view = clientAssortment(product);
@@ -493,6 +505,41 @@ function assertSiteLabels(products: Product[]) {
   const listed = [...new Set(missing)];
   console.log(`qa labels ${expected.size}`);
   console.log(`no computable label ${listed.length}${listed.length ? `: ${listed.join(", ")}` : ""}`);
+}
+
+/**
+ * scripts/lib/joma-assortment-rule.mjs is the one pack rule the import and
+ * weekly scripts use. It must give the same flags and wording as the site.
+ */
+function assertSharedRule(products: Product[]) {
+  const { recorded, policy } = ruleInputs({
+    apparelAssortments: apparelAssortmentData,
+    priceFix: priceFixData,
+  });
+  let drift = 0;
+  for (const product of products) {
+    const view = clientAssortment(product);
+    const rule = jomaAssortmentRule({
+      catalog: product,
+      recorded: recorded.get(product.code),
+      policy: policy.get(product.code),
+    });
+    const ok =
+      Boolean(rule) === view.isPack &&
+      (rule?.badge ?? null) === view.label &&
+      (rule?.titleSuffix ?? null) === view.titleSuffix &&
+      (rule?.sellAs ?? null) === (product.sellAs ?? null) &&
+      (!rule?.sellAs || (rule.packSize ?? null) === (product.packSize ?? null));
+    if (!ok) {
+      drift += 1;
+      if (drift <= 20) {
+        fail(
+          `${product.code} shared rule ${rule?.sellAs ?? "-"}/${rule?.packSize ?? "-"} "${rule?.badge}" "${rule?.titleSuffix}" !== site ${product.sellAs ?? "-"}/${product.packSize ?? "-"} "${view.label}" "${view.titleSuffix}"`,
+        );
+      }
+    }
+  }
+  console.log(`shared assortment rule drift ${drift} of ${products.length}`);
 }
 
 function assertAbsoluteCardImages(products: Product[]) {
@@ -601,7 +648,9 @@ function assertAbsoluteCardImages(products: Product[]) {
   if (!configSource.includes(expectedPatterns)) {
     fail("next.config.ts remotePatterns does not match the narrowed optimizer list");
   }
-  if (/Content-Security-Policy|imageContentSecurityPolicy/.test(configSource)) {
+  // Comments may explain where the CSP lives; only code may not set it.
+  const configCode = configSource.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  if (/Content-Security-Policy|imageContentSecurityPolicy/.test(configCode)) {
     fail("next.config.ts still sets a Content-Security-Policy");
   }
   if (/imageContentSecurityPolicy|IMAGE_CSP_EXTRAS/.test(hostsSource)) {
@@ -694,6 +743,7 @@ async function main() {
   }
   assertPackOf25(products);
   assertSiteLabels(products);
+  assertSharedRule(products);
   assertAbsoluteCardImages(products);
 
   console.log(

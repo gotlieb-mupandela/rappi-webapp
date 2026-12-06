@@ -240,6 +240,7 @@ function wording(p, i, recorded) {
 
 /**
  * The rule. See the header for input and output.
+ * @param {{ catalog?: any, crawl?: any, recorded?: any, policy?: any }} [input]
  * @returns {{sellAs: string|null, packSize: number|null, kind: string, badge: string|null, titleSuffix: string|null, source: string} | null}
  */
 export function jomaAssortmentRule({ catalog = null, crawl = null, recorded = null, policy = null } = {}) {
