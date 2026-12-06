@@ -287,6 +287,35 @@ export function ruleInputs({ apparelAssortments, priceFix }) {
 }
 
 /**
+ * Box record for an unrecorded colour, copied from its recorded sibling
+ * colours only when the evidence is unanimous: same 6-digit Joma style, every
+ * size is S\d\d, every recorded sibling has the same pack size and the same
+ * Joma USD as this code, and each of this code's size codes has one identical
+ * curve across all siblings. Otherwise null (send to review, never guess).
+ * @param {{ code: string, sizeOptions?: string[], sizes?: {size: string}[] }} row
+ * @param {Iterable<any>} recordedRows apparel-assortments.json products
+ * @param {(code: string) => number|null} usdOf Joma offer (else list) USD
+ */
+export function siblingRecordedBox(row, recordedRows, usdOf) {
+  const code = codeOf(row);
+  const sizes = sizesOf(row);
+  if (!code.includes(".") || !sizes.length || !sizes.every((s) => SURTIDO_CODE.test(s))) return null;
+  const base = code.split(".")[0];
+  const sibs = [...recordedRows].filter((r) => r.code !== code && r.code.split(".")[0] === base);
+  if (!sibs.length) return null;
+  const packSizes = new Set(sibs.map((r) => r.pack_size));
+  const usd = usdOf(code);
+  if (packSizes.size !== 1 || usd == null || sibs.some((r) => usdOf(r.code) !== usd)) return null;
+  const curves = [];
+  for (const size of sizes) {
+    const seen = new Set(sibs.map((r) => JSON.stringify((r.curves ?? []).find((c) => c.size === size) ?? null)));
+    if (seen.size !== 1 || seen.has("null")) return null;
+    curves.push(JSON.parse([...seen][0]));
+  }
+  return { code, pack_size: [...packSizes][0], curves, siblings: sibs.map((r) => r.code) };
+}
+
+/**
  * Rule bound to the pack data, so callers cannot forget the recorded box list
  * (without it, recorded packs get "Assortment · N" instead of "Pack of N").
  *   const rule = makeJomaAssortmentRule({ apparelAssortments, priceFix });
@@ -294,12 +323,27 @@ export function ruleInputs({ apparelAssortments, priceFix }) {
  */
 export function makeJomaAssortmentRule(data) {
   const { recorded, policy } = ruleInputs(data);
+  const usdOf = data.usdOf ?? null;
+  /** @param {any} [input] @param {any} [catalogRow] */
   return (input = {}, catalogRow = null) => {
     const positional = input && typeof input.code === "string";
     const crawl = positional ? input : input.crawl ?? null;
     const catalog = positional ? catalogRow : input.catalog ?? null;
     const code = catalog?.code ?? crawl?.code;
-    return jomaAssortmentRule({ crawl, catalog, recorded: recorded.get(code), policy: policy.get(code) });
+    let rec = recorded.get(code) ?? null;
+    let sibling = null;
+    const row = rowFrom(catalog, crawl);
+    if (!rec && usdOf && row && !row.sellAs && !policy.has(code)) {
+      sibling = siblingRecordedBox(row, recorded.values(), usdOf);
+      rec = sibling;
+    }
+    const out = jomaAssortmentRule({ crawl, catalog, recorded: rec, policy: policy.get(code) });
+    if (out && sibling) {
+      out.source = "sibling-box";
+      out.recordedRow = { code, pack_size: sibling.pack_size, curves: sibling.curves };
+      out.evidence = { siblings: sibling.siblings };
+    }
+    return out;
   };
 }
 
