@@ -240,10 +240,16 @@ function wording(p, i, recorded) {
 
 /**
  * The rule. See the header for input and output.
- * @param {{ catalog?: any, crawl?: any, recorded?: any, policy?: any }} [input]
+ * @param {any} [input] { catalog, crawl, recorded, policy } or a crawl row
+ * @param {...any} rest positional form: catalogRow, recorded, policy
  * @returns {{sellAs: string|null, packSize: number|null, kind: string, badge: string|null, titleSuffix: string|null, source: string} | null}
  */
-export function jomaAssortmentRule({ catalog = null, crawl = null, recorded = null, policy = null } = {}) {
+export function jomaAssortmentRule(input = {}, ...rest) {
+  // Also accepts rule(crawlRow, catalogRow, recorded?, policy?).
+  const positional = input && typeof input.code === "string";
+  const { catalog = null, crawl = null, recorded = null, policy = null } = positional
+    ? { crawl: input, catalog: rest[0] ?? null, recorded: rest[1] ?? null, policy: rest[2] ?? null }
+    : input;
   const p = rowFrom(catalog, crawl);
   if (!p) return null;
   const stored = storedFlags(p, recorded, policy);
@@ -279,3 +285,22 @@ export function ruleInputs({ apparelAssortments, priceFix }) {
     policy: new Map((priceFix?.pack_price_overrides ?? []).map((r) => [r.code, r])),
   };
 }
+
+/**
+ * Rule bound to the pack data, so callers cannot forget the recorded box list
+ * (without it, recorded packs get "Assortment · N" instead of "Pack of N").
+ *   const rule = makeJomaAssortmentRule({ apparelAssortments, priceFix });
+ *   rule(crawlRow, catalogRow)  or  rule({ crawl, catalog })
+ */
+export function makeJomaAssortmentRule(data) {
+  const { recorded, policy } = ruleInputs(data);
+  return (input = {}, catalogRow = null) => {
+    const positional = input && typeof input.code === "string";
+    const crawl = positional ? input : input.crawl ?? null;
+    const catalog = positional ? catalogRow : input.catalog ?? null;
+    const code = catalog?.code ?? crawl?.code;
+    return jomaAssortmentRule({ crawl, catalog, recorded: recorded.get(code), policy: policy.get(code) });
+  };
+}
+
+export default jomaAssortmentRule;
