@@ -558,7 +558,7 @@ async function stepNewProducts(verified) {
   }
   const held = readJson(path.join(outDir, "held.json"));
   const heldCount = Array.isArray(held) ? held.length : held ? Object.keys(held).length : 0;
-  if (heldCount) facts.notes.push(`New products held back by the builder (e.g. no USD price): ${heldCount}; see ${path.join(outDir, "held.json")}.`);
+  if (heldCount) facts.notes.push(`New-products builder flagged ${heldCount} codes for a look (e.g. box with no USD price, added as not sellable): ${path.join(outDir, "held.json")}.`);
   facts.newProducts = {
     added: fresh.length,
     inStock: fresh.filter((p) => p.available !== false && Number(p.stockQty) > 0).length,
