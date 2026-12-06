@@ -7,7 +7,8 @@
  *        [--crawl file.json] [--baseline file.json] [--state-dir dir]
  *        [--base origin/main] [--env-file .env.local] [--fresh]
  *        [--no-search] [--skip-db] [--keep-worktree]
- *        [--new-products-script file.mjs]   (testing: use this builder)
+ *        [--new-products-script file.mjs] [--media-script file.mjs]
+ *        [--assortment-rule file.mjs]       (testing: use these instead of main's)
  *
  * Exit codes (also printed as the last line: WEEKLY_RESULT {...}):
  *   0  done (or nothing to change)
@@ -26,6 +27,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
 
 /* ---------------- options ---------------- */
 const argv = process.argv.slice(2);
@@ -215,6 +217,10 @@ function renderReport(status, reason) {
     out.push(`- New products added at formula prices: ${f.newProducts.added} (${f.newProducts.inStock} in stock): ${list(f.newProducts.codes, f.newProducts.titles, 30)}`);
     if (f.newProducts.report) out.push(`- New products details: ${f.newProducts.report}`);
   }
+  if (f.media) out.push(`- Media for new products: ${f.media.descriptions} descriptions, ${f.media.galleries} photo galleries (of ${f.media.codes})`);
+  if (f.assortment) {
+    out.push(`- Assortment rule vs existing rows: ${f.assortment.mismatches} of ${f.assortment.checked} disagree (report only, not changed): ${list(f.assortment.codes, null, 20)}`);
+  }
   if (f.guards) out.push("", "## Guards", ...f.guards.map((g) => `- ${g.name}: ${g.ok ? "ok" : "FAILED"}`));
   if (f.db) out.push("", "## Supabase", ...f.db.map((d) => `- ${d.name}: ${d.summary}`));
   if (f.git) out.push("", "## Git", `- ${f.git}`);
@@ -349,6 +355,129 @@ async function runGuards() {
 }
 
 /**
+ * Use a test override for a shared script (copied into the worktree for one
+ * call, then removed/restored so it never shows up as a change).
+ */
+function withOverride(rel, flagName) {
+  const file = path.join(wt, rel);
+  const override = opt(flagName);
+  const tracked = gitLines(["ls-files", rel.replace(/\\/g, "/")], wt).length > 0;
+  if (override) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.copyFileSync(path.resolve(override), file);
+    facts.notes.push(`${rel.replace(/\\/g, "/")} taken from ${override} (test override).`);
+  }
+  return {
+    file,
+    exists: fs.existsSync(file),
+    restore() {
+      if (!override) return;
+      if (tracked) git(["checkout", "--", rel.replace(/\\/g, "/")], wt);
+      else fs.rmSync(file, { force: true });
+    },
+  };
+}
+
+/**
+ * Shared assortment rule (owner: agent assortments, CONTRACT.md 2):
+ * scripts/lib/joma-assortment-rule.mjs exports a pure function
+ * (crawlRow, catalogRow) -> { sellAs, packSize, badge, titleSuffix } | null.
+ * The weekly run never edits existing rows' pack fields (an existing pack's
+ * price and label are the owner's), so for existing rows it only REPORTS where
+ * the rule disagrees with the catalog. New rows get the rule via the builder.
+ */
+async function stepAssortmentCheck(verified) {
+  const rel = path.join("scripts", "lib", "joma-assortment-rule.mjs");
+  const o = withOverride(rel, "--assortment-rule");
+  try {
+    if (!o.exists) {
+      facts.notes.push("Assortment rule check skipped: scripts/lib/joma-assortment-rule.mjs is not on main yet.");
+      return;
+    }
+    const mod = await import(`${pathToFileURL(o.file).href}?t=${Date.now()}`);
+    const rule = [mod.default, mod.jomaAssortmentRule, mod.assortmentRule, ...Object.values(mod)].find((f) => typeof f === "function");
+    if (!rule) throw new Stop("scripts/lib/joma-assortment-rule.mjs exports no function.");
+    const portal = new Map(verified.products.map((p) => [p.code, p]));
+    const baseOf = (c) => c.match(/^(.*)\.P\d+$/)?.[1] ?? (c.endsWith("V") ? c.slice(0, -1) : c);
+    const catalog = readJson(path.join(wt, "data", "products.json"));
+    const mismatches = [];
+    for (const row of catalog) {
+      const crawlRow = portal.get(row.code) || portal.get(baseOf(row.code)) || null;
+      let want;
+      try {
+        want = rule(crawlRow, row);
+      } catch (err) {
+        mismatches.push({ code: row.code, error: String(err?.message || err) });
+        continue;
+      }
+      const have = { sellAs: row.sellAs || null, packSize: Number(row.packSize) > 1 ? Number(row.packSize) : null };
+      const got = { sellAs: want?.sellAs || null, packSize: Number(want?.packSize) > 1 ? Number(want.packSize) : null };
+      if (have.sellAs !== got.sellAs || (got.packSize && have.packSize !== got.packSize)) mismatches.push({ code: row.code, catalog: have, rule: got });
+    }
+    fs.writeFileSync(path.join(runDir, "assortment-check.json"), JSON.stringify(mismatches, null, 1));
+    facts.assortment = { checked: catalog.length, mismatches: mismatches.length, codes: mismatches.map((m) => m.code) };
+  } finally {
+    o.restore();
+  }
+}
+
+/**
+ * Media for new products (owner: agent media, CONTRACT.md 4):
+ *   scripts/joma-fetch-media.mjs --codes <codes.json> --out <dir>
+ * codes.json is an array of codes; expected output <dir>/descriptions.json
+ * {code: text} and <dir>/images.json {code: {imageUrl, images[]}}. Only the
+ * new rows are touched: empty descriptions are filled, official photos
+ * replace the crawl photo. A media failure is a note, not a stop (the rows
+ * keep the crawl photo). Not on main yet -> skipped (stub).
+ */
+async function stepNewMedia(newCodes) {
+  if (!newCodes.length) return;
+  const o = withOverride(path.join("scripts", "joma-fetch-media.mjs"), "--media-script");
+  try {
+    if (!o.exists) {
+      facts.notes.push("Media for new products skipped: scripts/joma-fetch-media.mjs is not on main yet (new rows keep the portal photo, no description).");
+      return;
+    }
+    const dir = path.join(runDir, "media");
+    fs.mkdirSync(dir, { recursive: true });
+    const codesFile = path.join(dir, "codes.json");
+    fs.writeFileSync(codesFile, JSON.stringify(newCodes));
+    const r = await node(o.file, ["--codes", codesFile, "--out", dir]);
+    if (r.code === 75) throw new Incomplete("Time limit reached while fetching media for new products.");
+    if (r.code !== 0) {
+      facts.notes.push(`Media fetch failed (exit ${r.code}); new rows keep the portal photo. See log.txt.`);
+      return;
+    }
+    const descriptions = readJson(path.join(dir, "descriptions.json")) || {};
+    const images = readJson(path.join(dir, "images.json")) || {};
+    const want = new Set(newCodes);
+    const catalogPath = path.join(wt, "data", "products.json");
+    const catalog = readJson(catalogPath);
+    let desc = 0;
+    let pics = 0;
+    for (const row of catalog) {
+      if (!want.has(row.code)) continue;
+      const d = descriptions[row.code];
+      if (typeof d === "string" && d.trim() && !String(row.description || "").trim()) {
+        row.description = d.trim();
+        desc += 1;
+      }
+      const im = images[row.code];
+      const list2 = (im?.images || []).filter((u) => typeof u === "string" && /^https:\/\//.test(u));
+      if (list2.length) {
+        row.imageUrl = im.imageUrl && list2.includes(im.imageUrl) ? im.imageUrl : list2[0];
+        row.images = list2;
+        pics += 1;
+      }
+    }
+    fs.writeFileSync(catalogPath, JSON.stringify(catalog));
+    facts.media = { codes: newCodes.length, descriptions: desc, galleries: pics };
+  } finally {
+    o.restore();
+  }
+}
+
+/**
  * New products via scripts/joma-build-new-products.mjs (agent new-products).
  * Interface: `<crawl.json> --out <dir> --apply` in the worktree. It writes
  * <dir>/rows.json (new data/products.json rows), folders.json, policy.json,
@@ -360,15 +489,9 @@ async function runGuards() {
  * changed, rows have a price and sizes, and at most JOMA_MAX_NEW_PRODUCTS.
  */
 async function stepNewProducts(verified) {
-  const rel = path.join("scripts", "joma-build-new-products.mjs");
-  const builder = path.join(wt, rel);
-  const override = opt("--new-products-script");
-  const tracked = gitLines(["ls-files", rel], wt).length > 0;
-  if (override) {
-    fs.copyFileSync(path.resolve(override), builder);
-    facts.notes.push(`New-products builder taken from ${override} (test override).`);
-  }
-  if (!fs.existsSync(builder)) {
+  const o = withOverride(path.join("scripts", "joma-build-new-products.mjs"), "--new-products-script");
+  const builder = o.file;
+  if (!o.exists) {
     facts.notes.push("New products skipped: scripts/joma-build-new-products.mjs is not on main yet.");
     return;
   }
@@ -383,10 +506,7 @@ async function stepNewProducts(verified) {
   const catalogPath = path.join(wt, "data", "products.json");
   const before = readJson(catalogPath);
   const r = await node(builder, [forNew, "--out", outDir, "--apply"]);
-  if (override) {
-    if (tracked) git(["checkout", "--", rel], wt);
-    else fs.rmSync(builder, { force: true });
-  }
+  o.restore();
   if (r.code !== 0) throw new Stop(`New-products builder failed (exit ${r.code}); see log.txt.`);
   const rows = readJson(path.join(outDir, "rows.json"));
   if (!Array.isArray(rows)) throw new Stop("New-products builder wrote no rows.json array.");
@@ -472,7 +592,9 @@ async function applyPhase() {
   facts.sync = readJson(syncReport);
   if (sr.code !== 0) throw new Stop(`Stock sync refused to write: ${(facts.sync?.summary?.problems || []).join("; ") || `exit ${sr.code}`}`);
 
+  await stepAssortmentCheck(verified);
   await stepNewProducts(verified);
+  await stepNewMedia(facts.newProducts?.codes || []);
 
   const bake = await sh("npm", ["run", "-s", "bake:catalog"], { label: "bake:catalog" });
   if (bake.code !== 0) throw new Stop("npm run bake:catalog failed.");
