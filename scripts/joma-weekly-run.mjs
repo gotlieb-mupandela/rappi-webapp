@@ -355,28 +355,30 @@ async function runGuards() {
 }
 
 /**
- * Use a test override for a shared script (copied into the worktree for one
- * call, then removed/restored so it never shows up as a change).
+ * Test overrides for the other agents' scripts: copied into the worktree for
+ * the whole apply (the builder imports the rule module), then removed or
+ * restored before the changed-files check, so they never count as changes.
  */
-function withOverride(rel, flagName) {
-  const file = path.join(wt, rel);
-  const override = opt(flagName);
-  const tracked = gitLines(["ls-files", rel.replace(/\\/g, "/")], wt).length > 0;
-  if (override) {
+const OVERRIDES = [
+  ["scripts/lib/joma-assortment-rule.mjs", "--assortment-rule"],
+  ["scripts/joma-build-new-products.mjs", "--new-products-script"],
+  ["scripts/joma-fetch-media.mjs", "--media-script"],
+];
+function installOverrides() {
+  const undo = [];
+  for (const [rel, flagName] of OVERRIDES) {
+    const src = opt(flagName);
+    if (!src) continue;
+    const file = path.join(wt, rel);
+    const tracked = gitLines(["ls-files", rel], wt).length > 0;
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.copyFileSync(path.resolve(override), file);
-    facts.notes.push(`${rel.replace(/\\/g, "/")} taken from ${override} (test override).`);
+    fs.copyFileSync(path.resolve(src), file);
+    facts.notes.push(`${rel} taken from ${src} (test override).`);
+    undo.push(() => (tracked ? git(["checkout", "--", rel], wt) : fs.rmSync(file, { force: true })));
   }
-  return {
-    file,
-    exists: fs.existsSync(file),
-    restore() {
-      if (!override) return;
-      if (tracked) git(["checkout", "--", rel.replace(/\\/g, "/")], wt);
-      else fs.rmSync(file, { force: true });
-    },
-  };
+  return () => undo.forEach((f) => f());
 }
+const have = (rel) => fs.existsSync(path.join(wt, rel));
 
 /**
  * Shared assortment rule (owner: agent assortments, CONTRACT.md 2):
@@ -389,14 +391,13 @@ function withOverride(rel, flagName) {
  * the rule disagrees with the catalog. New rows get the rule via the builder.
  */
 async function stepAssortmentCheck(verified) {
-  const rel = path.join("scripts", "lib", "joma-assortment-rule.mjs");
-  const o = withOverride(rel, "--assortment-rule");
-  try {
-    if (!o.exists) {
+  const file = path.join(wt, "scripts", "lib", "joma-assortment-rule.mjs");
+  {
+    if (!have("scripts/lib/joma-assortment-rule.mjs")) {
       facts.notes.push("Assortment rule check skipped: scripts/lib/joma-assortment-rule.mjs is not on main yet.");
       return;
     }
-    const mod = await import(`${pathToFileURL(o.file).href}?t=${Date.now()}`);
+    const mod = await import(`${pathToFileURL(file).href}?t=${Date.now()}`);
     if (typeof mod.jomaAssortmentRule !== "function" || typeof mod.ruleInputs !== "function") {
       throw new Stop("scripts/lib/joma-assortment-rule.mjs does not export jomaAssortmentRule and ruleInputs.");
     }
@@ -427,8 +428,6 @@ async function stepAssortmentCheck(verified) {
     }
     fs.writeFileSync(path.join(runDir, "assortment-check.json"), JSON.stringify(mismatches, null, 1));
     facts.assortment = { checked: catalog.length, mismatches: mismatches.length, codes: mismatches.map((m) => m.code) };
-  } finally {
-    o.restore();
   }
 }
 
@@ -448,9 +447,9 @@ async function stepNewMedia(newRows) {
   const ordered = [...newRows].sort((a, b) => (Number(b.stockQty) > 0) - (Number(a.stockQty) > 0)).map((p) => p.code);
   const newCodes = ordered.slice(0, max);
   if (ordered.length > newCodes.length) facts.notes.push(`Media fetched for the first ${newCodes.length} of ${ordered.length} new products (in stock first, JOMA_MEDIA_MAX_CODES); the rest keep the portal photo.`);
-  const o = withOverride(path.join("scripts", "joma-fetch-media.mjs"), "--media-script");
-  try {
-    if (!o.exists) {
+  const file = path.join(wt, "scripts", "joma-fetch-media.mjs");
+  {
+    if (!have("scripts/joma-fetch-media.mjs")) {
       facts.notes.push("Media for new products skipped: scripts/joma-fetch-media.mjs is not on main yet (new rows keep the portal photo, no description).");
       return;
     }
@@ -458,7 +457,7 @@ async function stepNewMedia(newRows) {
     fs.mkdirSync(dir, { recursive: true });
     const codesFile = path.join(dir, "codes.json");
     fs.writeFileSync(codesFile, JSON.stringify(newCodes));
-    const r = await node(o.file, ["--codes", codesFile, "--out", dir, "--crawl", verifiedPath]);
+    const r = await node(file, ["--codes", codesFile, "--out", dir, "--crawl", verifiedPath]);
     if (r.code === 75) throw new Incomplete("Time limit reached while fetching media for new products.");
     if (r.code !== 0) {
       facts.notes.push(`Media fetch failed (exit ${r.code}); new rows keep the portal photo. See log.txt.`);
@@ -488,8 +487,6 @@ async function stepNewMedia(newRows) {
     }
     fs.writeFileSync(catalogPath, JSON.stringify(catalog));
     facts.media = { codes: newCodes.length, descriptions: desc, galleries: pics };
-  } finally {
-    o.restore();
   }
 }
 
@@ -505,9 +502,8 @@ async function stepNewMedia(newRows) {
  * changed, rows have a price and sizes, and at most JOMA_MAX_NEW_PRODUCTS.
  */
 async function stepNewProducts(verified) {
-  const o = withOverride(path.join("scripts", "joma-build-new-products.mjs"), "--new-products-script");
-  const builder = o.file;
-  if (!o.exists) {
+  const builder = path.join(wt, "scripts", "joma-build-new-products.mjs");
+  if (!have("scripts/joma-build-new-products.mjs")) {
     facts.notes.push("New products skipped: scripts/joma-build-new-products.mjs is not on main yet.");
     return;
   }
@@ -522,7 +518,6 @@ async function stepNewProducts(verified) {
   const catalogPath = path.join(wt, "data", "products.json");
   const before = readJson(catalogPath);
   const r = await node(builder, [forNew, "--out", outDir, "--apply"]);
-  o.restore();
   if (r.code !== 0) throw new Stop(`New-products builder failed (exit ${r.code}); see log.txt.`);
   const rows = readJson(path.join(outDir, "rows.json"));
   if (!Array.isArray(rows)) throw new Stop("New-products builder wrote no rows.json array.");
@@ -609,9 +604,14 @@ async function applyPhase() {
   facts.sync = readJson(syncReport);
   if (sr.code !== 0) throw new Stop(`Stock sync refused to write: ${(facts.sync?.summary?.problems || []).join("; ") || `exit ${sr.code}`}`);
 
-  await stepAssortmentCheck(verified);
-  await stepNewProducts(verified);
-  await stepNewMedia(facts.newProducts?.rows || []);
+  const restoreOverrides = installOverrides();
+  try {
+    await stepAssortmentCheck(verified);
+    await stepNewProducts(verified);
+    await stepNewMedia(facts.newProducts?.rows || []);
+  } finally {
+    restoreOverrides();
+  }
 
   const bake = await sh("npm", ["run", "-s", "bake:catalog"], { label: "bake:catalog" });
   if (bake.code !== 0) throw new Stop("npm run bake:catalog failed.");
