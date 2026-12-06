@@ -20,6 +20,7 @@
  *                 non-pack-allowlist)
  *   held.json     unpriced boxes (added at price 0, available false, with a
  *                 pack_nad 0 policy row so the pack guard accepts them)
+ *   new-codes.json [{code, inStock, isAssortment, packSize}], in-stock first
  *   report.md     counts and everything uncertain
  *
  * --apply also merges rows + folders + policy into data/*.json in this repo.
@@ -620,6 +621,11 @@ fs.writeFileSync(path.join(outDir, "rows.json"), JSON.stringify(outRows, null, 1
 fs.writeFileSync(path.join(outDir, "folders.json"), JSON.stringify({ folderCollectionOrder: addCodes, productFolders, placement }, null, 1) + "\n");
 fs.writeFileSync(path.join(outDir, "policy.json"), JSON.stringify(policy, null, 1) + "\n");
 fs.writeFileSync(path.join(outDir, "held.json"), JSON.stringify(held, null, 1) + "\n");
+// Shared code list for the other Joma agents (media etc.): in-stock first.
+const newCodes = outRows
+  .map((r) => ({ code: r.code, inStock: r.stockQty > 0, isAssortment: Boolean(r.sellAs), packSize: r.packSize ?? null }))
+  .sort((a, b) => b.inStock - a.inStock || a.code.localeCompare(b.code));
+fs.writeFileSync(path.join(outDir, "new-codes.json"), JSON.stringify(newCodes, null, 1) + "\n");
 
 // report
 const count = (list, f) => {
