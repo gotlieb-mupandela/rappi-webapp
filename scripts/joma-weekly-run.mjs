@@ -6,7 +6,8 @@
  *   node scripts/joma-weekly-run.mjs [--dry-run] [--max-minutes 100]
  *        [--crawl file.json] [--baseline file.json] [--state-dir dir]
  *        [--base origin/main] [--env-file .env.local] [--fresh]
- *        [--no-search] [--skip-db]
+ *        [--no-search] [--skip-db] [--keep-worktree]
+ *        [--new-products-script file.mjs]   (testing: use this builder)
  *
  * Exit codes (also printed as the last line: WEEKLY_RESULT {...}):
  *   0  done (or nothing to change)
@@ -16,7 +17,10 @@
  *   1  unexpected error (report says where)
  *
  * All edits happen in a private git worktree (<state-dir>/worktree, detached
- * HEAD), never in the checkout the command is run from. See
+ * HEAD), never in the checkout the command is run from. A dry run uses
+ * <state-dir>/worktree-dry and removes it at the end (--keep-worktree keeps it).
+ * A run that did not finish with "ok" can be resumed for JOMA_RESUME_HOURS
+ * (default 36): the same command reuses its crawl; --fresh starts over. See
  * tmp/agents/weekly/README.md for state files and safety stops.
  */
 import fs from "node:fs";
@@ -49,6 +53,12 @@ const git = (args, cwd = scriptRepo, check = true) => {
   const r = spawnSync("git", args, { cwd, encoding: "utf8", windowsHide: true });
   if (check && r.status !== 0) throw new Error(`git ${args.join(" ")} failed: ${(r.stderr || r.stdout).trim()}`);
   return { code: r.status, out: (r.stdout || "").trim(), err: (r.stderr || "").trim() };
+};
+/** git output lines, not trimmed: `git status --porcelain` starts lines with a space. */
+const gitLines = (args, cwd) => {
+  const r = spawnSync("git", args, { cwd, encoding: "utf8", windowsHide: true });
+  if (r.status !== 0) throw new Error(`git ${args.join(" ")} failed: ${(r.stderr || r.stdout).trim()}`);
+  return (r.stdout || "").split(/\r?\n/).filter(Boolean);
 };
 const commonDir = path.resolve(scriptRepo, git(["rev-parse", "--git-common-dir"]).out);
 const mainRoot = path.dirname(commonDir); // the main checkout, also when run from a worktree
@@ -146,7 +156,10 @@ function finish(status, reason) {
   const report = renderReport(status, reason);
   fs.writeFileSync(path.join(runDir, "report.md"), report);
   fs.writeFileSync(path.join(stateDir, dryRun ? "latest-dry-report.md" : "latest-report.md"), report);
-  if (status !== "incomplete") fs.rmSync(pointerPath, { force: true });
+  // Only a finished run starts over next time; a stop/failure/time-out resumes
+  // (same crawl) when the command is run again within JOMA_RESUME_HOURS.
+  if (status === "ok") fs.rmSync(pointerPath, { force: true });
+  if (dryRun && !flag("--keep-worktree")) removeWorktree();
   log(`${status}${reason ? `: ${reason}` : ""}`);
   console.log(`WEEKLY_RESULT ${JSON.stringify({ status, reason: reason || null, dryRun, report: path.join(runDir, "report.md") })}`);
   process.exit(code);
@@ -182,6 +195,7 @@ function renderReport(status, reason) {
     out.push(
       `- Verified by code search: ${v.searched} codes; ${v.foundBySearch.length} found that the crawl missed; ${v.unknownCodes.length} never answered (left untouched)`,
       `- New on the portal since last week: ${v.newOnPortal} (${v.unverifiedNew} not confirmed by search, not added)`,
+      `- Size runs changed since last week (shop products): ${v.sizeRunChanged ?? 0} (${v.sizeRunConfirmed ?? 0} re-read by search)`,
     );
   }
   if (s) {
@@ -197,7 +211,10 @@ function renderReport(status, reason) {
       `- Existing prices changed: 0 (the weekly run never changes them)`,
     );
   }
-  if (f.newProducts) out.push(`- New products added: ${f.newProducts.added} (${f.newProducts.inStock} in stock): ${list(f.newProducts.codes, f.newProducts.titles, 30)}`);
+  if (f.newProducts) {
+    out.push(`- New products added at formula prices: ${f.newProducts.added} (${f.newProducts.inStock} in stock): ${list(f.newProducts.codes, f.newProducts.titles, 30)}`);
+    if (f.newProducts.report) out.push(`- New products details: ${f.newProducts.report}`);
+  }
   if (f.guards) out.push("", "## Guards", ...f.guards.map((g) => `- ${g.name}: ${g.ok ? "ok" : "FAILED"}`));
   if (f.db) out.push("", "## Supabase", ...f.db.map((d) => `- ${d.name}: ${d.summary}`));
   if (f.git) out.push("", "## Git", `- ${f.git}`);
@@ -224,7 +241,27 @@ function prepareWorktree() {
   const nm = path.join(wt, "node_modules");
   if (!fs.existsSync(nm)) fs.symlinkSync(path.join(mainRoot, "node_modules"), nm, "junction");
   log(`worktree ${wt} at ${sha.slice(0, 8)} (${baseRef})`);
+  const need = ["joma-portal-lookup.mjs", "joma-weekly-verify.mjs", "joma-weekly-sync.mjs", "joma-portal-client.mjs"];
+  const missing = need.filter((f) => !fs.existsSync(path.join(wt, "scripts", f)));
+  if (missing.length) throw new Stop(`${baseRef} does not have ${missing.join(", ")} yet: merge the weekly-sync branch into main first (or pass --base <branch> to test).`);
   return sha;
+}
+
+/** Remove the private worktree (the node_modules junction first, so the main
+ * checkout's node_modules is never followed). Keeps a list of what changed. */
+function removeWorktree() {
+  if (!fs.existsSync(path.join(wt, ".git"))) return;
+  try {
+    const changes = gitLines(["status", "--porcelain", "-uall"], wt);
+    const stat = gitLines(["diff", "--stat"], wt);
+    fs.writeFileSync(path.join(runDir, "changes.txt"), [...changes, "", ...stat, ""].join("\n"));
+    const nm = path.join(wt, "node_modules");
+    if (fs.existsSync(nm) && fs.lstatSync(nm).isSymbolicLink()) fs.unlinkSync(nm);
+    git(["worktree", "remove", "--force", wt]);
+    log(`removed worktree ${wt} (changed files listed in changes.txt)`);
+  } catch (err) {
+    log(`could not remove worktree ${wt}: ${err.message}`);
+  }
 }
 
 async function stepCrawl() {
@@ -235,6 +272,7 @@ async function stepCrawl() {
   }
   if (run.steps.crawl || given) {
     run.steps.crawl ||= { at: new Date().toISOString(), given: given || null };
+    saveRun();
     return;
   }
   for (let attempt = 1; ; attempt++) {
@@ -310,9 +348,26 @@ async function runGuards() {
   if (bad.length) throw new Stop(`Guards failed: ${bad.join(", ")} (details in log.txt).`);
 }
 
-/** Merge the new-products builder output into the worktree catalog. */
+/**
+ * New products via scripts/joma-build-new-products.mjs (agent new-products).
+ * Interface: `<crawl.json> --out <dir> --apply` in the worktree. It writes
+ * <dir>/rows.json (new data/products.json rows), folders.json, policy.json,
+ * held.json, report.md, and with --apply merges rows + folders + pack policy
+ * into data/. Prices come from the formula (lib/retail-nad.mjs). If a builder
+ * writes rows.json but does not merge, the rows and folders are merged here.
+ * If the builder is not on main yet, this step is skipped (stub).
+ * Checks: every rows.json row is in the catalog exactly once, no existing row
+ * changed, rows have a price and sizes, and at most JOMA_MAX_NEW_PRODUCTS.
+ */
 async function stepNewProducts(verified) {
-  const builder = path.join(wt, "scripts", "joma-build-new-products.mjs");
+  const rel = path.join("scripts", "joma-build-new-products.mjs");
+  const builder = path.join(wt, rel);
+  const override = opt("--new-products-script");
+  const tracked = gitLines(["ls-files", rel], wt).length > 0;
+  if (override) {
+    fs.copyFileSync(path.resolve(override), builder);
+    facts.notes.push(`New-products builder taken from ${override} (test override).`);
+  }
   if (!fs.existsSync(builder)) {
     facts.notes.push("New products skipped: scripts/joma-build-new-products.mjs is not on main yet.");
     return;
@@ -324,52 +379,72 @@ async function stepNewProducts(verified) {
   const outDir = path.join(runDir, "new-products");
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
-  const r = await node(builder, [forNew, "--out", outDir]);
-  if (r.code !== 0) throw new Stop(`New-products builder failed (exit ${r.code}).`);
+
+  const catalogPath = path.join(wt, "data", "products.json");
+  const before = readJson(catalogPath);
+  const r = await node(builder, [forNew, "--out", outDir, "--apply"]);
+  if (override) {
+    if (tracked) git(["checkout", "--", rel], wt);
+    else fs.rmSync(builder, { force: true });
+  }
+  if (r.code !== 0) throw new Stop(`New-products builder failed (exit ${r.code}); see log.txt.`);
   const rows = readJson(path.join(outDir, "rows.json"));
   if (!Array.isArray(rows)) throw new Stop("New-products builder wrote no rows.json array.");
 
-  const catalogPath = path.join(wt, "data", "products.json");
-  const catalog = readJson(catalogPath);
-  const codes = new Set(catalog.map((p) => p.code));
-  const ids = new Set(catalog.map((p) => p.id));
-  const fresh = rows.filter((p) => p && p.code && p.id && !codes.has(p.code) && !ids.has(p.id));
+  const beforeIds = new Set(before.map((p) => p.id));
+  const beforeCodes = new Set(before.map((p) => p.code));
+  const fresh = rows.filter((p) => p?.code && p?.id && !beforeCodes.has(p.code) && !beforeIds.has(p.id));
+  if (fresh.length !== rows.length) throw new Stop(`New-products builder returned ${rows.length - fresh.length} rows that are not new (code or id already in the catalog).`);
   const bad = fresh.filter((p) => !(Number(p.price) >= 0) || !Array.isArray(p.sizes));
   if (bad.length) throw new Stop(`New-products builder rows look wrong (no price/sizes): ${list(bad.map((p) => p.code), null, 10)}`);
-  if (fresh.length > LIMITS.newProducts) throw new Stop(`${fresh.length} new products is more than the limit of ${LIMITS.newProducts}; add them by hand first.`);
-  if (!fresh.length) {
-    facts.newProducts = { added: 0, inStock: 0, codes: [], titles: new Map() };
-    return;
+  if (fresh.length > LIMITS.newProducts) {
+    throw new Stop(`${fresh.length} new products is more than the limit of ${LIMITS.newProducts} (JOMA_MAX_NEW_PRODUCTS); check ${outDir} and add them once by hand.`);
   }
-  fs.writeFileSync(catalogPath, JSON.stringify([...catalog, ...fresh]));
 
-  // Folder patch: { productFolders: { id: [slugs] }, collectionOrder: { slug: [codes] } }.
-  const patch = readJson(path.join(outDir, "folders.json"));
-  if (patch) {
-    const pf = patch.productFolders || patch["product-folders"];
-    const co = patch.collectionOrder || patch["folder-collection-order"];
+  let after = readJson(catalogPath);
+  if (fresh.length && after.length === before.length) {
+    // Builder without --apply: merge rows and folder patch here.
+    after = [...before, ...fresh];
+    fs.writeFileSync(catalogPath, JSON.stringify(after));
+    const patch = readJson(path.join(outDir, "folders.json")) || {};
+    const pf = patch.productFolders;
+    const co = patch.folderCollectionOrder || patch.collectionOrder;
     if (pf) {
       const file = path.join(wt, "data", "product-folders.json");
       const cur = readJson(file);
       for (const [id, slugs] of Object.entries(pf)) if (!cur[id]) cur[id] = slugs;
-      fs.writeFileSync(file, JSON.stringify(cur));
+      fs.writeFileSync(file, `${JSON.stringify(cur)}\n`);
     }
     if (co) {
       const file = path.join(wt, "data", "folder-collection-order.json");
       const cur = readJson(file);
-      for (const [slug, list2] of Object.entries(co)) {
+      for (const [slug, codes] of Object.entries(co)) {
         const have = new Set(cur[slug] || []);
-        cur[slug] = [...(cur[slug] || []), ...list2.filter((c) => !have.has(c))];
+        cur[slug] = [...(cur[slug] || []), ...codes.filter((c) => !have.has(c))];
       }
-      fs.writeFileSync(file, JSON.stringify(cur));
+      fs.writeFileSync(file, JSON.stringify(cur, null, 1));
     }
-    if (!pf && !co) facts.notes.push("New-products folders.json had no productFolders/collectionOrder keys; folders left to the bake.");
+    facts.notes.push("New-products builder did not merge (--apply); rows and folders merged by the runner, pack policy not merged.");
   }
+
+  // The catalog must be exactly: every old row unchanged + every new row once.
+  const afterById = new Map(after.map((p) => [p.id, p]));
+  const changedOld = before.filter((p) => JSON.stringify(afterById.get(p.id)) !== JSON.stringify(p)).map((p) => p.code);
+  if (changedOld.length) throw new Stop(`New-products step changed ${changedOld.length} existing rows: ${list(changedOld, null, 20)}`);
+  const added = after.filter((p) => !beforeIds.has(p.id));
+  const want = new Set(fresh.map((p) => p.id));
+  if (added.length !== fresh.length || added.some((p) => !want.has(p.id)) || afterById.size !== after.length) {
+    throw new Stop(`New-products merge mismatch: rows.json has ${fresh.length}, catalog gained ${added.length} (or duplicate ids).`);
+  }
+  const held = readJson(path.join(outDir, "held.json"));
+  const heldCount = Array.isArray(held) ? held.length : held ? Object.keys(held).length : 0;
+  if (heldCount) facts.notes.push(`New products held back by the builder (e.g. no USD price): ${heldCount}; see ${path.join(outDir, "held.json")}.`);
   facts.newProducts = {
     added: fresh.length,
     inStock: fresh.filter((p) => p.available !== false && Number(p.stockQty) > 0).length,
     codes: fresh.map((p) => p.code),
     titles: new Map(fresh.map((p) => [p.code, p.displayName || p.name || p.title])),
+    report: path.join(outDir, "report.md"),
   };
 }
 
@@ -411,7 +486,7 @@ async function applyPhase() {
 
   await runGuards();
 
-  const changed = git(["status", "--porcelain"], wt).out.split(/\r?\n/).filter(Boolean);
+  const changed = gitLines(["status", "--porcelain", "-uall"], wt);
   const unexpected = changed.filter((l) => !/^.. (data|public)\//.test(l));
   if (unexpected.length) throw new Stop(`Unexpected files changed: ${unexpected.join(", ")}`);
   facts.diffStat = git(["diff", "--stat"], wt).out.split(/\r?\n/).pop() || "no changes";
@@ -444,14 +519,18 @@ async function main() {
 
   if (dryRun) {
     const { changed } = await applyPhase();
-    facts.git = `dry run: ${changed} files would change (${facts.diffStat}); not committed or pushed. Worktree: ${wt}`;
+    facts.git = `dry run: ${changed} files would change (${facts.diffStat}); not committed or pushed. File list: ${path.join(runDir, "changes.txt")}${flag("--keep-worktree") ? `; worktree kept at ${wt}` : ""}`;
     await dbSteps();
     finish("ok");
   }
 
-  // Real run: commit, rebase on the newest main, write Supabase, push.
+  // Real run: apply on the newest main, commit, write Supabase, push. Baked
+  // files are never rebased: if main moved meanwhile, the apply is redone on
+  // the new main (fast: crawl and searches are cached), which is what
+  // `git pull --rebase` would do, with the bake and guards rerun.
   for (let attempt = 1; ; attempt++) {
-    const { changed } = await applyPhase();
+    if (attempt > 4) throw new Error("main kept moving during the apply; could not push after 4 tries. Rerun.");
+    const { sha, changed } = await applyPhase();
     if (!changed) {
       facts.git = "nothing changed, no commit";
       await dbSteps();
@@ -461,10 +540,8 @@ async function main() {
     const day = path.basename(runDir).slice(0, 10);
     git(["commit", "-m", `Weekly Joma sync (${day})`, "-m", "Stock, sizes and dropped codes from the Joma B2B portal; new products at formula prices. Existing prices unchanged."], wt);
     git(["fetch", "origin", "main"], wt);
-    if (git(["rebase", "origin/main"], wt, false).code !== 0) {
-      git(["rebase", "--abort"], wt, false);
-      if (attempt >= 3) throw new Error("main kept changing the same files; could not rebase after 3 tries");
-      log("main changed the same files meanwhile; redoing the apply on the newest main");
+    if (git(["rev-parse", "origin/main"], wt).out !== sha) {
+      log("main moved during the apply; redoing it on the newest main");
       continue;
     }
     await dbSteps();
@@ -473,8 +550,7 @@ async function main() {
       facts.git = `pushed ${git(["rev-parse", "--short", "HEAD"], wt).out} to main (${facts.diffStat})`;
       break;
     }
-    if (attempt >= 3) throw new Error(`git push failed 3 times: ${push.err}`);
-    log(`push rejected (${push.err}); retrying on the newest main`);
+    log(`push rejected (${push.err}); redoing the apply on the newest main`);
   }
   fs.copyFileSync(verifiedPath, lastGoodPath);
   facts.notes.push(`Saved this crawl as next week's baseline: ${lastGoodPath}`);

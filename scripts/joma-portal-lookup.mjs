@@ -22,7 +22,7 @@ import { JomaPortal, loginWithRetry, readJsonIf, searchCodes, writeJsonAtomic } 
 const crawlPath = process.argv[2];
 if (!crawlPath) throw new Error("Usage: joma-portal-lookup.mjs <crawl.json>");
 const root = path.resolve(import.meta.dirname, "..");
-const CONCURRENCY = Number(process.env.JOMA_CONCURRENCY || 8);
+const CONCURRENCY = Number(process.env.JOMA_CONCURRENCY || 3);
 const statePath = `${crawlPath}.lookup-state.json`;
 
 const crawl = JSON.parse(fs.readFileSync(crawlPath, "utf8"));

@@ -6,7 +6,9 @@
  *   - every shop code that would be newly dropped (no portal row, and not in
  *     data/joma-dropped-codes.json yet),
  *   - every portal code that is new since last week,
- *   - every lookup error.
+ *   - every lookup error,
+ *   - every code the shop sells whose size run changed since last week (the
+ *     search row replaces the crawl row, like tmp/joma-verify-crawls.mjs).
  *
  *   node --env-file=.env.local scripts/joma-weekly-verify.mjs <crawl.json> <baseline.json> <out.json> [--no-search]
  *
@@ -45,8 +47,14 @@ const wouldDrop = catalog.filter((p) => !hasRow(p.code)).map((p) => p.code);
 const newlyDropping = wouldDrop.filter((c) => !droppedBefore.has(c));
 const newOnPortal = crawl.products.filter((p) => !baselineCodes.has(p.code)).map((p) => p.code);
 const lookupErrors = crawl.lookupErrors || [];
+const baselineByCode = new Map(baseline.products.map((p) => [p.code, p]));
+const shopCodes = new Set(catalog.flatMap((p) => [p.code, baseOf(p.code)]));
+const sizeRun = (p) => (p.sizes || []).map((s) => s.size).join(" ");
+const sizeRunChanged = crawl.products
+  .filter((p) => shopCodes.has(p.code) && baselineByCode.has(p.code) && sizeRun(p) !== sizeRun(baselineByCode.get(p.code)))
+  .map((p) => p.code);
 
-const toSearch = [...new Set([...newlyDropping.map(baseOf), ...lookupErrors, ...newOnPortal])];
+const toSearch = [...new Set([...newlyDropping.map(baseOf), ...lookupErrors, ...newOnPortal, ...sizeRunChanged])];
 let results = {};
 if (search && toSearch.length) {
   const prior = readJsonIf(statePath);
@@ -70,6 +78,15 @@ for (const code of new Set([...newlyDropping.map(baseOf), ...lookupErrors])) {
     }
   } else if (r !== "NOT_FOUND") {
     unknown.add(code);
+  }
+}
+// Size run changed: a fresh search row wins over the crawl row; no answer keeps the crawl row.
+const sizeRunConfirmed = [];
+for (const code of sizeRunChanged) {
+  const r = results[code];
+  if (r && typeof r === "object" && byCode.has(code)) {
+    byCode.set(code, { ...byCode.get(code), sizes: r.sizes, qty: r.qty });
+    sizeRunConfirmed.push(code);
   }
 }
 const unverifiedNew = newOnPortal.filter((c) => typeof results[c] !== "object");
@@ -100,6 +117,8 @@ const verified = {
     unknownCodes: [...unknown].sort(),
     newOnPortal: newOnPortal.length,
     unverifiedNew: unverifiedNew.length,
+    sizeRunChanged: sizeRunChanged.length,
+    sizeRunConfirmed: sizeRunConfirmed.length,
     confirmedDropped: confirmedDropped.sort(),
     backOnPortal: backOnPortal.sort(),
   },
@@ -115,6 +134,7 @@ console.log(
     unknownCodes: v.unknownCodes.length,
     newOnPortal: v.newOnPortal,
     unverifiedNew: v.unverifiedNew,
+    sizeRunChanged: v.sizeRunChanged,
     newlyDropped: v.confirmedDropped.length,
     backOnPortal: v.backOnPortal.length,
   }),

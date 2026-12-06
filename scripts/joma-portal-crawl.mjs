@@ -39,7 +39,7 @@ import {
 const out = process.argv[2] || path.join(os.tmpdir(), "joma-crawl.json");
 const statePath = `${out}.state.json`;
 const MIN_PRODUCTS = Number(process.env.JOMA_MIN_PRODUCTS || 3000);
-const CONCURRENCY = Number(process.env.JOMA_CONCURRENCY || 6);
+const CONCURRENCY = Number(process.env.JOMA_CONCURRENCY || 3);
 const MAX_FAILED_RATIO = Number(process.env.JOMA_MAX_FAILED_RATIO || 0.05);
 const RESUME_MS = Number(process.env.JOMA_RESUME_HOURS || 36) * 3600e3;
 
@@ -61,10 +61,25 @@ async function pool(items, worker, size = CONCURRENCY) {
 const portal = new JomaPortal();
 const relogin = makeRelogin(portal);
 
+// The portal throttles: never more than CONCURRENCY calls in flight, also
+// while walking the folder tree (which fans out in parallel).
+let active = 0;
+const waiting = [];
+async function limited(fn) {
+  while (active >= CONCURRENCY) await new Promise((r) => waiting.push(r));
+  active += 1;
+  try {
+    return await fn();
+  } finally {
+    active -= 1;
+    waiting.shift()?.();
+  }
+}
+
 async function json(...args) {
   for (let i = 1; ; i++) {
     try {
-      const data = JSON.parse((await portal.call(...args)).text);
+      const data = JSON.parse((await limited(() => portal.call(...args))).text);
       if (data.result !== 1) throw new Error(`${args[0]} ${args.slice(1, 4).join(",")}: ${data.msg}`);
       relogin.ok();
       return data;
