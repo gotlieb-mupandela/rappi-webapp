@@ -112,7 +112,8 @@ export async function lookup(code, crawlImage) {
     const dw = await probeDw(rec.via === code && base ? base : code);
     if (dw.length) { rec.images = dw; rec.imageSource = "demandware-probe"; }
   }
-  if (!rec.images?.length && crawlImage) {
+  // The B2B portal uses default.jpg and default_large.jpg when a product has no photo.
+  if (!rec.images?.length && crawlImage && !/\/default(?:_large)?\.(?:jpe?g|png|webp)(?:[?#]|$)/i.test(crawlImage)) {
     const full = upgradeV1(crawlImage);
     if ((await probeImage(full)) === "ok") { rec.images = [full]; rec.imageSource = "joma-b2b-crawl"; }
     else if ((await probeImage(crawlImage)) === "ok") { rec.images = [crawlImage]; rec.imageSource = "joma-b2b-crawl-large"; }
