@@ -44,7 +44,10 @@ const hasRow = (code) => byCode.has(code) || byCode.has(baseOf(code));
 const baselineCodes = new Set(baseline.products.map((p) => p.code));
 
 const wouldDrop = catalog.filter((p) => !hasRow(p.code)).map((p) => p.code);
-const newlyDropping = wouldDrop.filter((c) => !droppedBefore.has(c));
+const lookupMissing = new Set(crawl.notOnPortal || []);
+const active = new Set(catalog.filter((p) => p.available !== false || (p.stockQty ?? p.totalQty) > 0).map((p) => p.code));
+const newlyDropping = wouldDrop.filter((c) => !droppedBefore.has(c) &&
+  (active.has(c) || !lookupMissing.has(baseOf(c))));
 const newOnPortal = crawl.products.filter((p) => !baselineCodes.has(p.code)).map((p) => p.code);
 const lookupErrors = crawl.lookupErrors || [];
 const baselineByCode = new Map(baseline.products.map((p) => [p.code, p]));
@@ -95,7 +98,7 @@ const unverifiedNew = newOnPortal.filter((c) => typeof results[c] !== "object");
 // their search answered "not found".
 const confirmedDropped = catalog
   .map((p) => p.code)
-  .filter((c) => !droppedBefore.has(c) && !hasRow(c) && !unknown.has(baseOf(c)));
+  .filter((c) => !droppedBefore.has(c) && active.has(c) && !hasRow(c) && results[baseOf(c)] === "NOT_FOUND");
 const backOnPortal = [...droppedBefore].filter((c) => hasRow(c));
 
 const verified = {

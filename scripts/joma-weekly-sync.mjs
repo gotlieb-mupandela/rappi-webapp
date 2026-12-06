@@ -10,7 +10,8 @@
  *     available = stock > 0. Packs whose portal sizes do not cover the shop's
  *     box sizes are left as they are.
  *   - Not on the portal any more: every size set to 0, available false, and
- *     listed in data/joma-dropped-codes.json so the site hides it completely.
+ *     listed in data/joma-dropped-codes.json unless --keep-unlisted-visible
+ *     marks it sold out and removes it from the hidden list.
  *   - No usable photo: the portal photo is used.
  * Prices, names, descriptions and folders are never changed here.
  * Portal products the shop does not have yet (in stock only) go to the report's
@@ -38,6 +39,7 @@ const droppedPath = path.join(root, "data", "joma-dropped-codes.json");
 const args = process.argv.slice(2);
 const crawlPath = args.find((a) => !a.startsWith("--"));
 const write = args.includes("--write");
+const keepUnlistedVisible = args.includes("--keep-unlisted-visible");
 const reportIdx = args.indexOf("--report");
 const reportPath = reportIdx >= 0 ? args[reportIdx + 1] : null;
 const maxDropRatio = Number(process.env.JOMA_MAX_DROP_RATIO || 0.15);
@@ -53,6 +55,10 @@ const master = fs.existsSync(masterPath) ? JSON.parse(fs.readFileSync(masterPath
 const hidden = new Set(fs.existsSync(hiddenPath) ? JSON.parse(fs.readFileSync(hiddenPath, "utf8")) : []);
 const droppedBefore = new Set(fs.existsSync(droppedPath) ? JSON.parse(fs.readFileSync(droppedPath, "utf8")) : []);
 const unknown = new Set(crawl.unknownCodes || []);
+const confirmedMissing = new Set([
+  ...(crawl.notOnPortal || []),
+  ...(crawl.verify?.confirmedDropped || []),
+]);
 
 const portal = new Map(crawl.products.map((p) => [p.code, p]));
 const baseOf = (c) => c.match(/^(.*)\.P\d+$/)?.[1] ?? (c.endsWith("V") ? c.slice(0, -1) : c);
@@ -77,6 +83,7 @@ const report = {
   restocked: [],
   soldOut: [],
   goneFromPortal: [],
+  madeVisibleSoldOut: [],
   packsLeftAlone: [],
   unknownLeftAlone: [],
   imagesFixed: [],
@@ -92,7 +99,8 @@ for (const p of catalog) {
   const row = portalRowFor(p.code);
   const before = { stock: stockOf(p), available: p.available !== false };
   if (row) known.add(row.code);
-  if (!row && (unknown.has(p.code) || unknown.has(baseOf(p.code)))) {
+  if (!row && (unknown.has(p.code) || unknown.has(baseOf(p.code)) ||
+      (keepUnlistedVisible && !confirmedMissing.has(p.code) && !confirmedMissing.has(baseOf(p.code))))) {
     // The portal search never answered for this code: change nothing.
     report.unknownLeftAlone.push(p.code);
     if (droppedBefore.has(p.code)) dropped.push(p.code);
@@ -122,7 +130,10 @@ for (const p of catalog) {
   } else {
     p.sizes = (p.sizes || []).map((s) => ({ ...s, stock: 0 }));
     if (before.stock > 0 || before.available) report.goneFromPortal.push(p.code);
-    dropped.push(p.code);
+    if (!keepUnlistedVisible) dropped.push(p.code);
+    else if (droppedBefore.has(p.code) && !hidden.has(p.code) && Number(p.price) > 0) {
+      report.madeVisibleSoldOut.push(p.code);
+    }
   }
 
   const qty = stockOf(p);
@@ -183,6 +194,7 @@ const summary = {
   restocked: report.restocked.length,
   soldOut: report.soldOut.length,
   goneFromPortal: report.goneFromPortal.length,
+  madeVisibleSoldOut: report.madeVisibleSoldOut.length,
   packsLeftAlone: report.packsLeftAlone.length,
   unknownLeftAlone: report.unknownLeftAlone.length,
   imagesFixed: report.imagesFixed.length,

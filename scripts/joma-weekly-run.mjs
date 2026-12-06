@@ -206,12 +206,17 @@ function renderReport(status, reason) {
       "## Shop changes",
       `- Stock updated: ${s.summary.updated} products (${s.summary.unchanged} unchanged)`,
       `- Back in stock: ${s.summary.restocked}; sold out: ${s.summary.soldOut}`,
-      `- Newly dropped by Joma (now hidden): ${v?.confirmedDropped.length ?? 0}: ${list(v?.confirmedDropped, f.titles)}`,
+      `- Newly missing at Joma (marked sold out): ${v?.confirmedDropped.length ?? 0}: ${list(v?.confirmedDropped, f.titles)}`,
       `- Back on Joma (unhidden): ${v?.backOnPortal.length ?? 0}: ${list(v?.backOnPortal, f.titles)}`,
       `- Left untouched because the search never answered: ${s.summary.unknownLeftAlone}`,
       `- Photos filled from the portal: ${s.summary.imagesFixed}; still no photo: ${s.summary.stillNoImage}`,
-      `- Existing prices changed: 0 (the weekly run never changes them)`,
+      `- Previously hidden products made visible as sold out: ${s.summary.madeVisibleSoldOut}`,
     );
+  }
+  if (f.prices) {
+    const { changed, increases, decreases, suspect, protectedPadel } = f.prices.summary;
+    out.push(`- Existing Joma prices changed: ${changed} (${increases} up, ${decreases} down); ${suspect} flagged for review; ${protectedPadel} protected padel/pickleball rows.`);
+    out.push(`- Price details: ${f.priceReport}`);
   }
   if (f.newProducts) {
     out.push(`- New products added at formula prices: ${f.newProducts.added} (${f.newProducts.inStock} in stock): ${list(f.newProducts.codes, f.newProducts.titles, 30)}`);
@@ -247,7 +252,7 @@ function prepareWorktree() {
   const nm = path.join(wt, "node_modules");
   if (!fs.existsSync(nm)) fs.symlinkSync(path.join(mainRoot, "node_modules"), nm, "junction");
   log(`worktree ${wt} at ${sha.slice(0, 8)} (${baseRef})`);
-  const need = ["joma-portal-lookup.mjs", "joma-weekly-verify.mjs", "joma-weekly-sync.mjs", "joma-portal-client.mjs"];
+  const need = ["joma-portal-lookup.mjs", "joma-weekly-verify.mjs", "joma-weekly-sync.mjs", "joma-portal-client.mjs", "joma-weekly-prices.mjs", "sync-joma-prices-db.mjs"];
   const missing = need.filter((f) => !fs.existsSync(path.join(wt, "scripts", f)));
   if (missing.length) throw new Stop(`${baseRef} does not have ${missing.join(", ")} yet: merge the weekly-sync branch into main first (or pass --base <branch> to test).`);
   return sha;
@@ -386,8 +391,7 @@ const have = (rel) => fs.existsSync(path.join(wt, rel));
  * recorded, policy }) -> { sellAs, packSize, badge, titleSuffix, ... } | null,
  * with ruleInputs({ apparelAssortments, priceFix }) for recorded/policy
  * (see tmp/agents/assortments/RULE.md).
- * The weekly run never edits existing rows' pack fields (an existing pack's
- * price and label are the owner's), so for existing rows it only REPORTS where
+ * The weekly run leaves existing pack sizes and labels alone and reports where
  * the rule disagrees with the catalog. New rows get the rule via the builder.
  */
 async function stepAssortmentCheck(verified) {
@@ -596,13 +600,21 @@ async function applyPhase() {
   const verified = readJson(verifiedPath);
   facts.verify = verified.verify;
   if (facts.verify.confirmedDropped.length > LIMITS.newlyDropped) {
-    throw new Stop(`${facts.verify.confirmedDropped.length} shop products would be newly dropped (limit ${LIMITS.newlyDropped}).`);
+    throw new Stop(`${facts.verify.confirmedDropped.length} shop products would become sold out because they left Joma (limit ${LIMITS.newlyDropped}).`);
   }
 
   const syncReport = path.join(runDir, "sync-report.json");
-  const sr = await node(path.join(wt, "scripts", "joma-weekly-sync.mjs"), [verifiedPath, "--write", "--report", syncReport]);
+  const sr = await node(path.join(wt, "scripts", "joma-weekly-sync.mjs"), [verifiedPath, "--keep-unlisted-visible", "--write", "--report", syncReport]);
   facts.sync = readJson(syncReport);
-  if (sr.code !== 0) throw new Stop(`Stock sync refused to write: ${(facts.sync?.summary?.problems || []).join("; ") || `exit ${sr.code}`}`);
+  const stockProblems = facts.sync?.summary?.problems ?? [];
+  if (sr.code !== 0 || stockProblems.length) {
+    throw new Stop(`Stock sync safety stop: ${stockProblems.join("; ") || `exit ${sr.code}`}`);
+  }
+
+  facts.priceReport = path.join(runDir, "price-report.json");
+  const prices = await node(path.join(wt, "scripts", "joma-weekly-prices.mjs"), [verifiedPath, baselinePath, facts.priceReport, "--write"]);
+  if (prices.code !== 0) throw new Stop(`Joma pricing failed (exit ${prices.code}).`);
+  facts.prices = readJson(facts.priceReport);
 
   const restoreOverrides = installOverrides();
   try {
@@ -616,10 +628,12 @@ async function applyPhase() {
   const bake = await sh("npm", ["run", "-s", "bake:catalog"], { label: "bake:catalog" });
   if (bake.code !== 0) throw new Stop("npm run bake:catalog failed.");
 
-  // Existing prices must never move in the weekly run.
+  // The bake may only change the existing prices approved by the Joma price plan.
   const after = readJson(catalogPath);
-  const moved = after.filter((p) => priceBefore.has(p.code) && priceBefore.get(p.code) !== `${p.price}|${p.unitPrice}`).map((p) => p.code);
-  if (moved.length) throw new Stop(`Existing prices changed for ${moved.length} products: ${list(moved, null, 20)}`);
+  const expectedPrices = new Map(facts.prices.changes.map(({ code, newPrice }) => [code, `${newPrice}|${newPrice}`]));
+  const unexpectedPrices = after.filter((p) => priceBefore.has(p.code) &&
+    (expectedPrices.get(p.code) ?? priceBefore.get(p.code)) !== `${p.price}|${p.unitPrice}`).map((p) => p.code);
+  if (unexpectedPrices.length) throw new Stop(`Baked prices differ from the price plan: ${list(unexpectedPrices, null, 20)}`);
   const lost = before.length - after.filter((p) => priceBefore.has(p.code)).length;
   if (lost) throw new Stop(`${lost} existing catalog rows disappeared during the apply.`);
 
@@ -639,11 +653,12 @@ async function dbSteps() {
     return;
   }
   const extra = dryRun ? ["--dry-run"] : [];
-  for (const [name, script] of [
+  for (const [name, script, report] of [
     ["sync-stock-db", "sync-stock-db.mjs"],
     ["add-new-products-db", "add-new-products-db.mjs"],
+    ["sync-joma-prices-db", "sync-joma-prices-db.mjs", facts.priceReport],
   ]) {
-    const r = await node(path.join(wt, "scripts", script), extra);
+    const r = await node(path.join(wt, "scripts", script), [...(report ? [report] : []), ...extra]);
     const j = lastJson(r.stdout);
     facts.db.push({ name, summary: `${r.code === 0 ? "ok" : `FAILED (exit ${r.code})`}${j ? ` ${JSON.stringify(j)}` : ""}` });
     if (r.code !== 0) throw new Error(`${name} failed (exit ${r.code}); git was not pushed. Rerun to retry.`);
@@ -677,7 +692,7 @@ async function main() {
     }
     git(["add", "-A", "data", "public"], wt);
     const day = path.basename(runDir).slice(0, 10);
-    git(["commit", "-m", `Weekly Joma sync (${day})`, "-m", "Stock, sizes and dropped codes from the Joma B2B portal; new products at formula prices. Existing prices unchanged."], wt);
+    git(["commit", "-m", `Weekly Joma sync (${day})`, "-m", "Stock, availability and verified prices from the Joma B2B portal."], wt);
     git(["fetch", "origin", "main"], wt);
     if (git(["rev-parse", "origin/main"], wt).out !== sha) {
       log("main moved during the apply; redoing it on the newest main");
