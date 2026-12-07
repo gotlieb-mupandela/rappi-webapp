@@ -8,6 +8,7 @@
  */
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
 
 export const BASE = "https://www.joma-sport.net";
 const UA =
@@ -229,4 +230,142 @@ export function parseProducts(html) {
     });
   }
   return rows;
+}
+
+/* ---------- helpers for long unattended runs (weekly sync) ---------- */
+
+export const EXIT = { INCOMPLETE: 2, LOGIN_FAILED: 4, TWO_FACTOR: 5, DEADLINE: 75 };
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** JOMA_DEADLINE (epoch ms): long loops stop cleanly, save state and exit 75. */
+export const pastDeadline = () => Number(process.env.JOMA_DEADLINE || 0) > 0 && Date.now() > Number(process.env.JOMA_DEADLINE);
+
+/** Write JSON via a temp file + rename, so a kill mid-write never leaves half a file. */
+export function writeJsonAtomic(file, value) {
+  const tmp = `${file}.tmp-${process.pid}`;
+  fs.writeFileSync(tmp, JSON.stringify(value));
+  fs.renameSync(tmp, file);
+}
+
+export function readJsonIf(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Log in, retrying network drops (connect timeouts, curl errors) with backoff
+ * for about 15 minutes. Exits 4 when the portal keeps refusing or never
+ * answers, 5 when it asks for a two-factor code. Then opens /catalog.
+ */
+export async function loginWithRetry(portal, { tries = Number(process.env.JOMA_LOGIN_TRIES || 7) } = {}) {
+  let last = "";
+  for (let i = 1; i <= tries; i++) {
+    try {
+      portal.cookies.clear();
+      const res = JSON.parse((await portal.login()).text);
+      if (res.tfa == 1) {
+        console.error("Joma asked for a two-factor code. Log in once by hand, then retry.");
+        process.exit(EXIT.TWO_FACTOR);
+      }
+      if (res.result === 1) {
+        await portal.get("/catalog");
+        return res;
+      }
+      last = `refused: ${JSON.stringify(res.msg)}`;
+    } catch (err) {
+      last = String(err?.message || err);
+    }
+    console.error(`Joma login try ${i}/${tries} failed: ${last}`);
+    if (i < tries) await sleep(Math.min(240000, 15000 * 2 ** (i - 1)));
+  }
+  console.error(`Joma login failed: ${last}`);
+  process.exit(EXIT.LOGIN_FAILED);
+}
+
+/**
+ * Shared re-login: when many calls fail in a row the session probably expired
+ * or the network dropped. One worker logs in again; the others wait for it.
+ */
+export function makeRelogin(portal, threshold = 12) {
+  let failsInRow = 0;
+  let pending = null;
+  return {
+    ok() {
+      failsInRow = 0;
+    },
+    async failed() {
+      failsInRow += 1;
+      if (failsInRow < threshold) return;
+      if (!pending) {
+        console.error(`${failsInRow} portal calls failed in a row, logging in again`);
+        pending = loginWithRetry(portal).finally(() => {
+          pending = null;
+          failsInRow = 0;
+        });
+      }
+      await pending;
+    },
+  };
+}
+
+/**
+ * Search one code with wsQrSearch. Returns the portal row, "NOT_FOUND", or
+ * "ERROR" (never answered: NOT proof the product is gone).
+ */
+export async function searchCode(portal, code, relogin) {
+  let rows = null;
+  for (let i = 0; i < 5 && rows === null; i++) {
+    try {
+      const data = JSON.parse((await portal.call("wsQrSearch", code, 0)).text);
+      if (data.result !== 1) throw new Error(`result ${data.result}`);
+      rows = parseProducts(data.html || "");
+      relogin?.ok();
+    } catch {
+      await relogin?.failed();
+      await sleep(3000 * (i + 1));
+    }
+  }
+  if (rows === null) return "ERROR";
+  return rows.find((r) => r.code === code) || "NOT_FOUND";
+}
+
+/**
+ * Search many codes, resumable. Results are kept in statePath (code ->
+ * row | "NOT_FOUND"); "ERROR" codes are searched again on the next run.
+ * Exits 75 at JOMA_DEADLINE after saving.
+ */
+export async function searchCodes(portal, codes, { statePath, concurrency = 3, label = "search" }) {
+  const state = (statePath && readJsonIf(statePath)) || { results: {} };
+  const results = state.results;
+  const queue = codes.filter((c) => !results[c] || results[c] === "ERROR");
+  const relogin = makeRelogin(portal);
+  let done = 0;
+  let stopped = false;
+  const save = () => statePath && writeJsonAtomic(statePath, state);
+  console.error(`${label}: ${codes.length} codes, ${codes.length - queue.length} already done`);
+  await Promise.all(
+    Array.from({ length: concurrency }, async () => {
+      while (queue.length) {
+        if (pastDeadline()) {
+          stopped = true;
+          return;
+        }
+        const code = queue.shift();
+        results[code] = await searchCode(portal, code, relogin);
+        if (++done % 50 === 0) {
+          save();
+          if (done % 200 === 0) console.error(`${label}: ${done} searched, ${queue.length} left`);
+        }
+      }
+    }),
+  );
+  save();
+  if (stopped) {
+    console.error(`${label}: deadline reached, progress saved`);
+    process.exit(EXIT.DEADLINE);
+  }
+  return results;
 }
