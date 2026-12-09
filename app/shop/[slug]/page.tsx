@@ -275,9 +275,16 @@ export default async function ShopListingPage({
 
   const showFolders = folders.length > 0 || seriesFolders.length > 0;
   const jomaLeafEmpty = Boolean(groupKey && isJomaBrowseFolder(groupKey));
-  const listing = audienceFromPath
-    ? buildListing(catalog, { ...query, audience: audienceFromPath.slug })
-    : buildListing(catalog, query, { categorySlug: hubSlug });
+  // Joma portal folders with in-page tabs: full portal list, tab strip + sections.
+  const tabs = groupKey && wantsProducts && !subKey && !showFolders ? folderTabs(groupKey) : [];
+  const activeTab = canonicalSlug(firstSearchParam(sp.tab) ?? "");
+  // Skip scanning all ~10k products when showing folder tiles or tabbed sections.
+  const listing =
+    showFolders || tabs.length
+      ? null
+      : audienceFromPath
+        ? buildListing(catalog, { ...query, audience: audienceFromPath.slug })
+        : buildListing(catalog, query, { categorySlug: hubSlug });
 
   const shopPath = `/shop/${audienceFromPath ? audienceFromPath.slug : hubSlug}`;
   const ancestors = groupKey ? jomaFolderAncestorKeys(groupKey) : [];
@@ -338,9 +345,6 @@ export default async function ShopListingPage({
     ...(subKey ? [{ sub: subKey }] : []),
   ];
 
-  // Joma portal folders with in-page tabs: full portal list, tab strip + sections.
-  const tabs = groupKey && wantsProducts && !subKey && !showFolders ? folderTabs(groupKey) : [];
-  const activeTab = canonicalSlug(firstSearchParam(sp.tab) ?? "");
   const tabbedListing = tabs.length
     ? audienceFromPath
       ? buildListing(catalog, { ...query, page: undefined, audience: audienceFromPath.slug }, { pageSize: 5000 })
@@ -359,7 +363,7 @@ export default async function ShopListingPage({
     : tabbedListing
       ? tabbedCount(tabbedListing.products, tabs, activeTab)
       : groupKey || subKey
-        ? listing.total
+        ? listing?.total
         : undefined;
 
   const titleAudienceSlug =
@@ -404,7 +408,7 @@ export default async function ShopListingPage({
               </div>
             ) : null}
           </div>
-        ) : isSportHub(hubSlug) && !groupKey && !subKey && listing.total === 0 ? (
+        ) : isSportHub(hubSlug) && !groupKey && !subKey && listing?.total === 0 ? (
           <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6 py-16 text-center">
             <p className="font-[family-name:var(--font-oswald)] text-2xl uppercase text-ink">
               <Translated k="shop.noStockTitle" />
@@ -428,7 +432,7 @@ export default async function ShopListingPage({
           </div>
         ) : (
           <CatalogBrowser
-            initialListing={listing}
+            initialListing={listing ?? undefined}
             categorySlug={audienceFromPath ? undefined : hubSlug}
             audienceSlug={audienceFromPath?.slug ?? activeAudience?.slug}
             basePath={shopPath}

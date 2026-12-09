@@ -9,12 +9,22 @@ import { securityHeaders } from "./lib/security-headers";
 // pointing at /api/csp-report. See lib/content-security-policy.ts for the
 // third-party hosts (Google Identity, Meta Pixel, Supabase, DPO checkout).
 
-/** CDN-only cache for query-driven listing pages: fresh 10 min, then served stale while refreshing (up to 1 h). */
-const PAGE_CDN_CACHE = "max-age=600, stale-while-revalidate=3600";
+/** CDN-only cache for query-driven listing pages: fresh 30 min, then served stale while refreshing (up to 24 h). */
+const PAGE_CDN_CACHE = "max-age=1800, stale-while-revalidate=86400";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Keep build-only supplier dumps and static asset directories out of serverless function traces.
+  outputFileTracingExcludes: {
+    "/*": [
+      "data/supplier/**/*",
+      "data/catalog-bases/**/*",
+      "public/listing-index.json",
+      "public/joma-tiles/**/*",
+      "public/products/**/*",
+    ],
+  },
   // Dev binds to 0.0.0.0; browsers hit 127.0.0.1 / localhost — allow HMR + assets.
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   images: {

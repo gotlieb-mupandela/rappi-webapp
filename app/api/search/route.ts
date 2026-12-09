@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { buildListing, LISTING_PAGE_SIZE, toClientProduct } from "@/lib/listing-core";
+import { buildListing, LISTING_PAGE_SIZE } from "@/lib/listing-core";
 import { canonicalQuerySlug } from "@/lib/slug-aliases";
 import { getCatalogLive } from "@/lib/supabase/catalog";
 
@@ -31,7 +31,7 @@ export async function GET(request: Request) {
       q,
       listing: {
         ...listing,
-        products: listing.products.map(toClientProduct),
+        products: listing.products,
         pageSize: listing.pageSize ?? LISTING_PAGE_SIZE,
       },
     },
