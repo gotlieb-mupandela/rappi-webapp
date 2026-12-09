@@ -15,7 +15,7 @@ const NA_VAT = 0.15;
 /** Product pages are cached for days, so the sale end date is checked in the browser. */
 const noSubscribe = () => () => {};
 function useSaleLive() {
-  return useSyncExternalStore(noSubscribe, () => isBlackFridayLive(), () => true);
+  return useSyncExternalStore(noSubscribe, () => isBlackFridayLive(), () => isBlackFridayLive());
 }
 
 /**

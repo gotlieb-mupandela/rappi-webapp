@@ -17,7 +17,7 @@ import type { Product } from "@/lib/types";
 /** Pages are cached for days, so the end date is checked in the browser too. */
 const noSubscribe = () => () => {};
 function useLive() {
-  return useSyncExternalStore(noSubscribe, () => isBlackFridayLive(), () => true);
+  return useSyncExternalStore(noSubscribe, () => isBlackFridayLive(), () => isBlackFridayLive());
 }
 
 const LIME = "bg-[#5eff38] text-[#0c110b]";
@@ -61,8 +61,7 @@ function LaybyStrip() {
 
 function PromoStrip({ pathname }: { pathname: string | null }) {
   const live = useLive();
-  if (!live) return <OpeningStrip hidden={pathname === "/opening" || Boolean(pathname?.startsWith("/c/"))} />;
-  if (pathname === BLACK_FRIDAY_PATH) return null;
+  if (!live || pathname === BLACK_FRIDAY_PATH) return null;
   return (
     <div className="flex h-9 items-center justify-center gap-2 overflow-hidden whitespace-nowrap bg-[#0c110b] px-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-white sm:gap-3.5 sm:text-[13px]">
       <span className="text-[#5eff38]">Black Friday</span>
@@ -72,24 +71,6 @@ function PromoStrip({ pathname }: { pathname: string | null }) {
       <span className="hidden sm:inline">200 deals: free gifts &amp; 10% off</span>
       <Link href={BLACK_FRIDAY_PATH} className={`rounded-full px-3 py-1.5 font-extrabold ${LIME}`}>
         Shop the deals →
-      </Link>
-    </div>
-  );
-}
-
-const OPENING_PROMO_ENDS_AT = Date.parse("2027-02-01T00:00:00+02:00");
-const noSubscribeOpening = () => () => {};
-
-/** After Black Friday, the same strip invites people to the store opening questionnaire. */
-function OpeningStrip({ hidden }: { hidden: boolean }) {
-  const on = useSyncExternalStore(noSubscribeOpening, () => Date.now() < OPENING_PROMO_ENDS_AT, () => false);
-  if (hidden || !on) return null;
-  return (
-    <div className="flex h-9 items-center justify-center gap-2 overflow-hidden whitespace-nowrap bg-[#0c110b] px-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-white sm:gap-3.5 sm:text-[13px]">
-      <span className="text-[#5eff38]">New store · 5 Jan</span>
-      <span className="hidden sm:inline">Walvis Bay opening</span>
-      <Link href="/opening" className={`rounded-full px-3 py-1.5 font-extrabold ${LIME}`}>
-        Get 5% off →
       </Link>
     </div>
   );

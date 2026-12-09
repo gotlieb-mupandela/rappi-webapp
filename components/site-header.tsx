@@ -14,7 +14,6 @@ import {
   jomaAccessoriesLinks,
   jomaAudienceLinks,
   jomaOfficialKitsLinks,
-  jomaOutletLinks,
 } from "@/lib/joma-nav-links";
 import { useAuth } from "@/lib/stores/auth";
 import { cartCount, useCart } from "@/lib/stores/cart";
@@ -30,8 +29,7 @@ type NavKey =
   | "kids"
   | "shoes"
   | "teamwear"
-  | "accessories"
-  | "outlet";
+  | "accessories";
 
 type UnderLink = { href: string; label: string };
 
@@ -185,12 +183,6 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
       label: t("nav.accessories"),
       active: activeSlug === "balls-bags",
     },
-    {
-      key: "outlet",
-      href: "/promotions",
-      label: t("nav.outlet"),
-      active: pathname === "/promotions",
-    },
   ];
 
   const underLinksByKey: Record<NavKey, UnderLink[]> = {
@@ -206,12 +198,9 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
       { label: "Men", href: "/shop/shoes?audience=men" },
       { label: "Women", href: "/shop/shoes?audience=women" },
       { label: "Kids", href: "/shop/shoes?audience=kids" },
-      { label: "Outlet", href: "/shop/shoes?group=footwear-outlet" },
     ],
     teamwear: jomaOfficialKitsLinks(),
     accessories: JOMA_ACCESSORIES_LINKS,
-    /** Exact Joma B2B OUTLET dropdown labels → RAPPI shop / promotions routes. */
-    outlet: jomaOutletLinks(),
   };
 
   const iconBtn =

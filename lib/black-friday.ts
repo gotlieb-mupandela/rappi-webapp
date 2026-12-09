@@ -1,7 +1,7 @@
 export const BLACK_FRIDAY_PATH = "/black-friday";
 export const BLACK_FRIDAY_STARTS_AT = Date.parse("2026-11-26T00:00:00+02:00");
-export const BLACK_FRIDAY_ENDS_AT = Date.parse("2026-12-16T00:00:00+02:00");
-export const BLACK_FRIDAY_DATES = "Fri 27 Nov – 15 Dec";
+export const BLACK_FRIDAY_ENDS_AT = Date.parse("2026-12-09T20:00:00+02:00");
+export const BLACK_FRIDAY_DATES = "Fri 27 Nov – 9 Dec";
 
 export function isBlackFridayLive(now = Date.now()) {
   return now >= BLACK_FRIDAY_STARTS_AT && now < BLACK_FRIDAY_ENDS_AT;
