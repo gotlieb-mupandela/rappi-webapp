@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Bell, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { useLocale } from "@/lib/i18n/context";
+import { useLocale } from "@/components/locale-provider";
 import { useAuth } from "@/lib/stores/auth";
 
 type Props = {
