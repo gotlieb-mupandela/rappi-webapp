@@ -187,7 +187,8 @@ export const decode = (s) =>
     .trim();
 
 const usd = (s) => {
-  const n = Number(String(s ?? "").replace(/[^0-9.,]/g, "").replace(",", "."));
+  const first = String(s ?? "").split(/\s*-\s*/)[0];
+  const n = Number(first.replace(/[^0-9.,]/g, "").replace(",", "."));
   return Number.isFinite(n) && n > 0 ? n : null;
 };
 
