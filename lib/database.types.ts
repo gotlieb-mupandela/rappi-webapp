@@ -328,6 +328,45 @@ export type Database = {
         }
         Relationships: []
       }
+      stock_notifications: {
+        Row: {
+          created_at: string
+          customer_name: string | null
+          email: string
+          id: string
+          last_error: string | null
+          notified_at: string | null
+          product_code: string
+          product_name: string
+          size: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          customer_name?: string | null
+          email: string
+          id?: string
+          last_error?: string | null
+          notified_at?: string | null
+          product_code: string
+          product_name: string
+          size?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          customer_name?: string | null
+          email?: string
+          id?: string
+          last_error?: string | null
+          notified_at?: string | null
+          product_code?: string
+          product_name?: string
+          size?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       layby_notifications: {
         Row: {
           created_at: string

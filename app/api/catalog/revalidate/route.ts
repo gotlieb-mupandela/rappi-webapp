@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { revalidateCatalog } from "@/lib/admin/revalidate-catalog";
 import { consumeRateLimit } from "@/lib/rate-limit";
+import { sendPendingStockNotifications } from "@/lib/stock-notify";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -80,5 +81,11 @@ export async function POST(request: Request) {
   }
 
   revalidateCatalog();
-  return NextResponse.json({ ok: true, tag: "catalog" });
+  let stockNotifications: Awaited<ReturnType<typeof sendPendingStockNotifications>> | null = null;
+  try {
+    stockNotifications = await sendPendingStockNotifications();
+  } catch {
+    stockNotifications = null;
+  }
+  return NextResponse.json({ ok: true, tag: "catalog", stockNotifications });
 }
