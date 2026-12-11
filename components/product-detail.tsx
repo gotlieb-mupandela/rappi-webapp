@@ -98,7 +98,7 @@ export function ProductDetail({ product }: { product: Product }) {
         disabled={soldOut || stock === 0}
         className="min-w-0 w-full sm:w-auto sm:min-w-48 sm:flex-1"
       >
-        {soldOut ? t("product.soldOut") : t("common.addToBag")}
+        {soldOut ? (product.comingSoon ? t("common.comingSoon") : t("product.soldOut")) : t("common.addToBag")}
       </Button>
     </>
   );
@@ -265,7 +265,7 @@ export function ProductDetail({ product }: { product: Product }) {
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
             <p className="price text-base font-semibold">{format(product.price)}</p>
             <p className="text-[12px] font-medium text-[var(--muted)]">
-              {soldOut ? t("product.soldOut") : unitLabel}
+              {soldOut ? (product.comingSoon ? t("common.comingSoon") : t("product.soldOut")) : unitLabel}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -281,7 +281,7 @@ export function ProductDetail({ product }: { product: Product }) {
               disabled={soldOut || stock === 0}
               className="h-11 min-w-0 flex-1 px-4 normal-case tracking-[normal]"
             >
-              {soldOut ? t("product.soldOut") : t("common.addToBag")}
+              {soldOut ? (product.comingSoon ? t("common.comingSoon") : t("product.soldOut")) : t("common.addToBag")}
             </Button>
           </div>
         </div>

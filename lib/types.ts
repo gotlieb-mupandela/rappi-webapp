@@ -36,6 +36,8 @@ export type Product = {
   description?: string;
   /** False hides the SKU from the storefront and blocks purchase (pack-price guard). */
   available?: boolean;
+  /** Pre-season / upcoming supplier SKU shown as "Coming soon" while stock is 0. */
+  comingSoon?: boolean;
   /**
    * Explicit pack-policy flag (from data/b2c-price-fix-data.json).
    * Drives pack UI (badge/title/disclaimer) without name sniffing.

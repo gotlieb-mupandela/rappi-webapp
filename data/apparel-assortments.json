@@ -8375,6 +8375,38 @@
       ]
     },
     {
+      "code": "402127.100",
+      "pack_size": 5,
+      "curves": [
+        {
+          "size": "S05",
+          "pieces": 5,
+          "split": [
+            {
+              "size": "ONE SIZE",
+              "qty": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "402127.331",
+      "pack_size": 5,
+      "curves": [
+        {
+          "size": "S05",
+          "pieces": 5,
+          "split": [
+            {
+              "size": "ONE SIZE",
+              "qty": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "500480.322",
       "pack_size": 8,
       "curves": [
@@ -8603,6 +8635,38 @@
       ]
     },
     {
+      "code": "500760.439",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "500760.475",
       "pack_size": 8,
       "curves": [
@@ -8631,12 +8695,108 @@
       ]
     },
     {
+      "code": "500760.540",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "500760.549",
       "pack_size": 8
     },
     {
       "code": "500760.631",
       "pack_size": 8
+    },
+    {
+      "code": "500760.723",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "500760.841",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
     },
     {
       "code": "500789.929",
@@ -9339,6 +9499,38 @@
       ]
     },
     {
+      "code": "500904.003",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "500904.384",
       "pack_size": 8,
       "curves": [
@@ -9385,6 +9577,70 @@
             {
               "size": "12 (2XS)",
               "qty": 2
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "500904.439",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "500904.594",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
             },
             {
               "size": "14 (XS)",
@@ -9479,6 +9735,38 @@
       ]
     },
     {
+      "code": "500909.003",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "500909.200",
       "pack_size": 8,
       "curves": [
@@ -9497,6 +9785,38 @@
             {
               "size": "12 (2XS)",
               "qty": 2
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "500909.723",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
             },
             {
               "size": "14 (XS)",
@@ -9581,6 +9901,70 @@
             {
               "size": "12 (2XS)",
               "qty": 2
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "500912.478",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "500912.578",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
             },
             {
               "size": "14 (XS)",
@@ -9917,6 +10301,506 @@
             {
               "size": "12 (2XS)",
               "qty": 2
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "500953.430",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S07",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 2
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 2
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 1
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "500973.429",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S07",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 2
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 2
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 1
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "501012.201",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "501012.494",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "501012.587",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "501016.494",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "501016.687",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "501023.100",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S01",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 2
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "501023.478",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S01",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 2
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "501023.587",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S01",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 2
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "501034.578",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "501034.594",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "501034.723",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "501035.439",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "501035.575",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
+            },
+            {
+              "size": "14 (XS)",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "501035.739",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "6 (5XS)",
+              "qty": 1
+            },
+            {
+              "size": "8 (4XS)",
+              "qty": 2
+            },
+            {
+              "size": "10 (3XS)",
+              "qty": 3
+            },
+            {
+              "size": "12 (2XS)",
+              "qty": 3
             },
             {
               "size": "14 (XS)",

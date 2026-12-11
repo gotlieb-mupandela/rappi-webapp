@@ -195,6 +195,7 @@ function toListingItem(product: ListingItem): ListingItem {
     folders: product.folders ?? [],
     hasImage: true,
     ...(product.available === false ? { available: false } : {}),
+    ...(product.comingSoon ? { comingSoon: true } : {}),
   } as ListingItem;
 }
 
