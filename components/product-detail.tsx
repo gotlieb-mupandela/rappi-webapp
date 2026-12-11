@@ -211,7 +211,7 @@ export function ProductDetail({ product }: { product: Product }) {
             {selected ? (
               <p className="mt-3 text-sm text-[var(--muted)]">
                 {stock === 0
-                  ? t("product.soldOutSize")
+                  ? (product.comingSoon ? t("common.comingSoon") : t("product.soldOutSize"))
                   : isLowStock(stock)
                     ? t("product.limited", { stock })
                     : stockLabel(product, t)}

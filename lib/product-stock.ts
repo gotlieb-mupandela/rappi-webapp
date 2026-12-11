@@ -93,10 +93,13 @@ export function sizeDisplayLabel(size: string, t?: TFunction) {
 }
 
 export function stockLabel(
-  product: Pick<Product, "sizes" | "stockQty" | "totalQty">,
+  product: Pick<Product, "sizes" | "stockQty" | "totalQty" | "comingSoon">,
   t?: TFunction,
 ) {
-  if (isSoldOut(product)) return t ? t("product.soldOut") : "Sold out";
+  if (isSoldOut(product)) {
+    if (product.comingSoon) return t ? t("common.comingSoon") : "Coming soon";
+    return t ? t("product.soldOut") : "Sold out";
+  }
   const total = skuStock(product);
   if (total < 5) return t ? t("product.left", { total }) : `${total} left`;
   return t ? t("product.inStock", { total }) : `${total} in stock`;

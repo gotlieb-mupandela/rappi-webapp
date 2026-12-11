@@ -339,7 +339,7 @@ export type Database = {
           product_code: string
           product_name: string
           size: string
-          user_id: string
+          user_id: string | null
         }
         Insert: {
           created_at?: string
@@ -351,7 +351,7 @@ export type Database = {
           product_code: string
           product_name: string
           size?: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           created_at?: string
@@ -363,7 +363,7 @@ export type Database = {
           product_code?: string
           product_name?: string
           size?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: []
       }

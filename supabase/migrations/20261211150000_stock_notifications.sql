@@ -1,7 +1,7 @@
--- Back-in-stock / Coming soon email notification requests.
+-- Back-in-stock / Coming soon email notification requests (signed-in users and guests).
 create table if not exists public.stock_notifications (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid references auth.users(id) on delete cascade,
   email text not null,
   customer_name text,
   product_code text not null,
@@ -12,8 +12,8 @@ create table if not exists public.stock_notifications (
   last_error text
 );
 
-create unique index if not exists stock_notifications_pending_uniq
-  on public.stock_notifications (user_id, product_code, size)
+create unique index if not exists stock_notifications_pending_email_uniq
+  on public.stock_notifications (lower(email), product_code, size)
   where notified_at is null;
 
 create index if not exists stock_notifications_pending_code_idx

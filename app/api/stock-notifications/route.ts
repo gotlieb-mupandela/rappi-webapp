@@ -1,9 +1,18 @@
 import { NextResponse } from "next/server";
+import { consumeRateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function clientIp(request: Request) {
+  const fwd = request.headers.get("x-forwarded-for");
+  if (fwd) return fwd.split(",")[0].trim();
+  return request.headers.get("x-real-ip")?.trim() || "unknown";
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -17,7 +26,7 @@ export async function GET(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) {
+  if (!user?.email) {
     return NextResponse.json({ subscribed: false, authenticated: false });
   }
 
@@ -25,7 +34,7 @@ export async function GET(request: Request) {
   const query = admin
     .from("stock_notifications")
     .select("id")
-    .eq("user_id", user.id)
+    .ilike("email", user.email.trim())
     .eq("product_code", code)
     .is("notified_at", null);
   if (size) query.eq("size", size);
@@ -38,15 +47,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user || !user.email) {
-    return NextResponse.json({ error: "Please sign in first." }, { status: 401 });
-  }
-
-  let body: { productCode?: unknown; productName?: unknown; size?: unknown };
+  let body: { email?: unknown; productCode?: unknown; productName?: unknown; size?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -60,30 +61,58 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Product code is required." }, { status: 400 });
   }
 
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  let email = "";
+  let userId: string | null = null;
+  let customerName: string | null = null;
+
   const admin = createAdminClient();
-  const { data: profile } = await admin
-    .from("profiles")
-    .select("full_name")
-    .eq("id", user.id)
-    .maybeSingle();
+
+  if (user?.email) {
+    email = user.email.trim().toLowerCase();
+    userId = user.id;
+    const { data: profile } = await admin
+      .from("profiles")
+      .select("full_name")
+      .eq("id", user.id)
+      .maybeSingle();
+    customerName = profile?.full_name?.trim() || null;
+  } else {
+    email = String(body.email || "").trim().toLowerCase().slice(0, 160);
+    if (!EMAIL_RE.test(email)) {
+      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+    }
+    try {
+      const allowed = await consumeRateLimit(`stock-notify:${clientIp(request)}`, 20, 3600);
+      if (!allowed) {
+        return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+      }
+    } catch {
+      // Allow if rate limiter RPC is unavailable.
+    }
+  }
 
   const { data: existing } = await admin
     .from("stock_notifications")
     .select("id")
-    .eq("user_id", user.id)
+    .ilike("email", email)
     .eq("product_code", productCode)
     .eq("size", size)
     .is("notified_at", null)
     .maybeSingle();
 
   if (existing) {
-    return NextResponse.json({ ok: true, alreadySubscribed: true });
+    return NextResponse.json({ ok: true, email, alreadySubscribed: true });
   }
 
   const { error } = await admin.from("stock_notifications").insert({
-    user_id: user.id,
-    email: user.email.trim(),
-    customer_name: profile?.full_name?.trim() || null,
+    user_id: userId,
+    email,
+    customer_name: customerName,
     product_code: productCode,
     product_name: productName,
     size,
@@ -93,5 +122,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json({ ok: true, alreadySubscribed: error?.code === "23505" });
+  return NextResponse.json({ ok: true, email, alreadySubscribed: error?.code === "23505" });
 }
