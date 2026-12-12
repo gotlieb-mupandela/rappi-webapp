@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { Bell, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,20 @@ export function ComingSoonNotify({ productCode, productName, selectedSize }: Pro
   const [guestEmail, setGuestEmail] = useState("");
   const [saving, setSaving] = useState(false);
   const [ready, setReady] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dismiss();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   const dismissKey = `coming-soon-dismissed:${productCode}`;
   const savedKey = `coming-soon-subscribed:${productCode}`;
@@ -167,84 +182,87 @@ export function ComingSoonNotify({ productCode, productName, selectedSize }: Pro
         ) : null}
       </div>
 
-      {open ? (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="coming-soon-notify-title"
-          onClick={dismiss}
-        >
-          <div
-            className="relative w-full max-w-md border border-[var(--rule)] bg-[var(--bg)] p-6 text-[var(--text)] shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
+      {open && mounted
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="coming-soon-notify-title"
               onClick={dismiss}
-              aria-label={t("product.notifyNo")}
-              className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center text-[var(--muted)] transition-colors hover:text-[var(--text)]"
             >
-              <X className="h-4 w-4" />
-            </button>
-
-            <div className="mb-3 inline-flex items-center gap-2 bg-[var(--accent)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--on-accent)]">
-              <Bell className="h-3.5 w-3.5" />
-              {t("common.comingSoon")}
-            </div>
-
-            <h2
-              id="coming-soon-notify-title"
-              className="text-lg font-semibold leading-snug text-[var(--text)]"
-            >
-              {t("product.notifyTitle")}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-              {isLoggedIn
-                ? t("product.notifyPrompt", {
-                    title: productName,
-                    email: user!.email,
-                  })
-                : t("product.notifyGuestPrompt", { title: productName })}
-            </p>
-
-            <form onSubmit={subscribe} className="mt-4 space-y-3">
-              {!isLoggedIn ? (
-                <Input
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={guestEmail}
-                  onChange={(e) => setGuestEmail(e.target.value)}
-                  placeholder={t("product.notifyEmailPlaceholder")}
-                  aria-label={t("product.notifyEmailPlaceholder")}
-                />
-              ) : null}
-
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <Button
-                  type="submit"
-                  size="lg"
-                  disabled={saving}
-                  className="flex-1"
-                >
-                  {saving ? t("product.notifySaving") : t("product.notifyYes")}
-                </Button>
-                <Button
+              <div
+                className="relative w-full max-w-md border border-[var(--rule)] bg-[var(--bg)] p-6 text-[var(--text)] shadow-xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
                   type="button"
-                  variant="outline"
-                  size="lg"
                   onClick={dismiss}
-                  disabled={saving}
-                  className="sm:w-auto"
+                  aria-label={t("product.notifyNo")}
+                  className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center text-[var(--muted)] transition-colors hover:text-[var(--text)]"
                 >
-                  {t("product.notifyNo")}
-                </Button>
+                  <X className="h-4 w-4" />
+                </button>
+
+                <div className="mb-3 inline-flex items-center gap-2 bg-[var(--accent)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--on-accent)]">
+                  <Bell className="h-3.5 w-3.5" />
+                  {t("common.comingSoon")}
+                </div>
+
+                <h2
+                  id="coming-soon-notify-title"
+                  className="text-lg font-semibold leading-snug text-[var(--text)]"
+                >
+                  {t("product.notifyTitle")}
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+                  {isLoggedIn
+                    ? t("product.notifyPrompt", {
+                        title: productName,
+                        email: user!.email,
+                      })
+                    : t("product.notifyGuestPrompt", { title: productName })}
+                </p>
+
+                <form onSubmit={subscribe} className="mt-4 space-y-3">
+                  {!isLoggedIn ? (
+                    <Input
+                      type="email"
+                      required
+                      autoComplete="email"
+                      value={guestEmail}
+                      onChange={(e) => setGuestEmail(e.target.value)}
+                      placeholder={t("product.notifyEmailPlaceholder")}
+                      aria-label={t("product.notifyEmailPlaceholder")}
+                    />
+                  ) : null}
+
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Button
+                      type="submit"
+                      size="lg"
+                      disabled={saving}
+                      className="flex-1"
+                    >
+                      {saving ? t("product.notifySaving") : t("product.notifyYes")}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      onClick={dismiss}
+                      disabled={saving}
+                      className="sm:w-auto"
+                    >
+                      {t("product.notifyNo")}
+                    </Button>
+                  </div>
+                </form>
               </div>
-            </form>
-          </div>
-        </div>
-      ) : null}
+            </div>,
+            document.body,
+          )
+        : null}
     </>
   );
 }
