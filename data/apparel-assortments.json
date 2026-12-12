@@ -13905,42 +13905,6 @@
       ]
     },
     {
-      "code": "BFSIMS2628",
-      "pack_size": 8,
-      "curves": [
-        {
-          "size": "S22",
-          "pieces": 8,
-          "split": [
-            {
-              "size": "41",
-              "qty": 1
-            },
-            {
-              "size": "42",
-              "qty": 1
-            },
-            {
-              "size": "43",
-              "qty": 2
-            },
-            {
-              "size": "44",
-              "qty": 2
-            },
-            {
-              "size": "45",
-              "qty": 1
-            },
-            {
-              "size": "46",
-              "qty": 1
-            }
-          ]
-        }
-      ]
-    },
-    {
       "code": "BFVIPEW2507",
       "pack_size": 8,
       "curves": [
@@ -17669,38 +17633,6 @@
       ]
     },
     {
-      "code": "CHEOW2621",
-      "pack_size": 8,
-      "curves": [
-        {
-          "size": "S35",
-          "pieces": 8,
-          "split": [
-            {
-              "size": "41",
-              "qty": 1
-            },
-            {
-              "size": "42",
-              "qty": 2
-            },
-            {
-              "size": "43",
-              "qty": 2
-            },
-            {
-              "size": "44",
-              "qty": 2
-            },
-            {
-              "size": "45",
-              "qty": 1
-            }
-          ]
-        }
-      ]
-    },
-    {
       "code": "CHEOW2622",
       "pack_size": 8,
       "curves": [
@@ -17867,42 +17799,6 @@
             {
               "size": "39",
               "qty": 2
-            },
-            {
-              "size": "40",
-              "qty": 1
-            },
-            {
-              "size": "41",
-              "qty": 1
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "code": "CLEYLS2625M",
-      "pack_size": 6,
-      "curves": [
-        {
-          "size": "S01",
-          "pieces": 6,
-          "split": [
-            {
-              "size": "36",
-              "qty": 1
-            },
-            {
-              "size": "37",
-              "qty": 1
-            },
-            {
-              "size": "38",
-              "qty": 1
-            },
-            {
-              "size": "39",
-              "qty": 1
             },
             {
               "size": "40",
@@ -19060,80 +18956,6 @@
             },
             {
               "size": "45",
-              "qty": 1
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "code": "CR111LS2602",
-      "pack_size": 12,
-      "curves": [
-        {
-          "size": "S03",
-          "pieces": 12,
-          "split": [
-            {
-              "size": "35.5",
-              "qty": 1
-            },
-            {
-              "size": "36",
-              "qty": 1
-            },
-            {
-              "size": "36.5",
-              "qty": 2
-            },
-            {
-              "size": "37",
-              "qty": 2
-            },
-            {
-              "size": "37.5",
-              "qty": 2
-            },
-            {
-              "size": "38",
-              "qty": 2
-            },
-            {
-              "size": "38.5",
-              "qty": 2
-            }
-          ]
-        },
-        {
-          "size": "S04",
-          "pieces": 12,
-          "split": [
-            {
-              "size": "36.5",
-              "qty": 2
-            },
-            {
-              "size": "37",
-              "qty": 2
-            },
-            {
-              "size": "37.5",
-              "qty": 2
-            },
-            {
-              "size": "38",
-              "qty": 2
-            },
-            {
-              "size": "38.5",
-              "qty": 2
-            },
-            {
-              "size": "39",
-              "qty": 1
-            },
-            {
-              "size": "39.5",
               "qty": 1
             }
           ]
@@ -27293,78 +27115,6 @@
       ]
     },
     {
-      "code": "JRT50S2603",
-      "pack_size": 12,
-      "curves": [
-        {
-          "size": "S10",
-          "pieces": 12,
-          "split": [
-            {
-              "size": "30",
-              "qty": 2
-            },
-            {
-              "size": "31",
-              "qty": 2
-            },
-            {
-              "size": "32",
-              "qty": 2
-            },
-            {
-              "size": "33",
-              "qty": 2
-            },
-            {
-              "size": "33.5",
-              "qty": 2
-            },
-            {
-              "size": "34",
-              "qty": 2
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "code": "JRT50S2699",
-      "pack_size": 12,
-      "curves": [
-        {
-          "size": "S10",
-          "pieces": 12,
-          "split": [
-            {
-              "size": "30",
-              "qty": 2
-            },
-            {
-              "size": "31",
-              "qty": 2
-            },
-            {
-              "size": "32",
-              "qty": 2
-            },
-            {
-              "size": "33",
-              "qty": 2
-            },
-            {
-              "size": "33.5",
-              "qty": 2
-            },
-            {
-              "size": "34",
-              "qty": 2
-            }
-          ]
-        }
-      ]
-    },
-    {
       "code": "JRT50W2603",
       "pack_size": 10,
       "curves": [
@@ -31379,46 +31129,6 @@
             {
               "size": "39.5",
               "qty": 1
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "code": "RRT50LS2612",
-      "pack_size": 12,
-      "curves": [
-        {
-          "size": "S03",
-          "pieces": 12,
-          "split": [
-            {
-              "size": "35.5",
-              "qty": 1
-            },
-            {
-              "size": "36",
-              "qty": 1
-            },
-            {
-              "size": "36.5",
-              "qty": 2
-            },
-            {
-              "size": "37",
-              "qty": 2
-            },
-            {
-              "size": "37.5",
-              "qty": 2
-            },
-            {
-              "size": "38",
-              "qty": 2
-            },
-            {
-              "size": "38.5",
-              "qty": 2
             }
           ]
         }

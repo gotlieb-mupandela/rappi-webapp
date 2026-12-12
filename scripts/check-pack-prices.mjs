@@ -189,7 +189,7 @@ if (mapBChecked !== mapB.count) fail(`MAP B checked ${mapBChecked}, expected ${m
 
 // Former footwear-threshold SKUs: no baked Assortment/Pack size-run wording
 // (render localizes it); pack sizes recorded as flags, not invented.
-for (const [code, n, nad] of [["RR500W2602", 8, 12236], ["BF111JS2629V", 12, 5716]]) {
+for (const [code, n, nad] of [["RR500W2602", 8, 12236], ["BF111JS2629V", 12, 3811]]) {
   const p = byCode.get(code);
   if (!p) {
     fail(`missing SKU ${code}`);
