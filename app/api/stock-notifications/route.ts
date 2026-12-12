@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { consumeRateLimit } from "@/lib/rate-limit";
+import { sendStockNotifyConfirmationEmail } from "@/lib/stock-notify";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -122,5 +123,27 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json({ ok: true, email, alreadySubscribed: error?.code === "23505" });
+  const alreadySubscribed = error?.code === "23505";
+  let confirmationSent = false;
+  if (!alreadySubscribed) {
+    try {
+      await sendStockNotifyConfirmationEmail({
+        email,
+        customerName,
+        productCode,
+        productName,
+        size,
+      });
+      confirmationSent = true;
+    } catch (err) {
+      console.error("[stock-notifications] confirmation email failed:", err);
+    }
+  }
+
+  return NextResponse.json({
+    ok: true,
+    email,
+    alreadySubscribed,
+    confirmationSent,
+  });
 }
