@@ -16,13 +16,15 @@
     },
     {
       "code": "100807.040",
-      "offer_usd": 85,
-      "usd": 85
+      "offer_usd": 62.5,
+      "usd": 62.5,
+      "list_usd": 85
     },
     {
       "code": "100807.200",
-      "offer_usd": 85,
-      "usd": 85
+      "offer_usd": 62.5,
+      "usd": 62.5,
+      "list_usd": 85
     },
     {
       "code": "100807.250",
@@ -31,18 +33,21 @@
     },
     {
       "code": "100807.400",
-      "offer_usd": 85,
-      "usd": 85
+      "offer_usd": 62.5,
+      "usd": 62.5,
+      "list_usd": 85
     },
     {
       "code": "100807.600",
-      "offer_usd": 85,
-      "usd": 85
+      "offer_usd": 62.5,
+      "usd": 62.5,
+      "list_usd": 85
     },
     {
       "code": "100807.700",
-      "offer_usd": 85,
-      "usd": 85
+      "offer_usd": 62.5,
+      "usd": 62.5,
+      "list_usd": 85
     },
     {
       "code": "100808.100",
@@ -59,6 +64,54 @@
       "list_usd": 36,
       "offer_usd": 35,
       "usd": 35
+    },
+    {
+      "code": "101291.452",
+      "offer_usd": 4.5,
+      "list_usd": 11.4,
+      "usd": 4.5
+    },
+    {
+      "code": "101291.601",
+      "offer_usd": 4.5,
+      "list_usd": 11.4,
+      "usd": 4.5
+    },
+    {
+      "code": "101291.602",
+      "offer_usd": 4.5,
+      "list_usd": 11.4,
+      "usd": 4.5
+    },
+    {
+      "code": "101291.609",
+      "offer_usd": 4.5,
+      "list_usd": 11.4,
+      "usd": 4.5
+    },
+    {
+      "code": "101291.701",
+      "offer_usd": 4.5,
+      "list_usd": 11.4,
+      "usd": 4.5
+    },
+    {
+      "code": "101291.702",
+      "offer_usd": 4.5,
+      "list_usd": 11.4,
+      "usd": 4.5
+    },
+    {
+      "code": "101291.715",
+      "offer_usd": 4.5,
+      "list_usd": 11.4,
+      "usd": 4.5
+    },
+    {
+      "code": "101291.901",
+      "offer_usd": 4.5,
+      "list_usd": 11.4,
+      "usd": 4.5
     },
     {
       "code": "101296.100",
@@ -251,6 +304,18 @@
       "usd": 10.5
     },
     {
+      "code": "101603.020",
+      "offer_usd": 4.5,
+      "list_usd": 21.38,
+      "usd": 4.5
+    },
+    {
+      "code": "101603.050",
+      "offer_usd": 4.5,
+      "list_usd": 21.38,
+      "usd": 4.5
+    },
+    {
       "code": "101648.100",
       "offer_usd": 4.5,
       "list_usd": 7.05,
@@ -401,6 +466,12 @@
       "code": "101740.990",
       "offer_usd": 3.5,
       "list_usd": 4.5,
+      "usd": 3.5
+    },
+    {
+      "code": "101928.600",
+      "offer_usd": 3.5,
+      "list_usd": 10.95,
       "usd": 3.5
     },
     {
@@ -630,6 +701,12 @@
       "usd": 8.5
     },
     {
+      "code": "102263.203",
+      "offer_usd": 4.5,
+      "list_usd": 11.4,
+      "usd": 4.5
+    },
+    {
       "code": "102320.345",
       "offer_usd": 8.5,
       "list_usd": 12,
@@ -682,6 +759,42 @@
       "offer_usd": 4.5,
       "list_usd": 10.5,
       "usd": 4.5
+    },
+    {
+      "code": "102521.901",
+      "offer_usd": 2.5,
+      "list_usd": 10.5,
+      "usd": 2.5
+    },
+    {
+      "code": "102656.151",
+      "offer_usd": 5.5,
+      "list_usd": 16.4,
+      "usd": 5.5
+    },
+    {
+      "code": "102656.200",
+      "offer_usd": 5.5,
+      "list_usd": 16.4,
+      "usd": 5.5
+    },
+    {
+      "code": "102656.365",
+      "offer_usd": 5.5,
+      "list_usd": 16.4,
+      "usd": 5.5
+    },
+    {
+      "code": "102656.700",
+      "offer_usd": 5.5,
+      "list_usd": 16.4,
+      "usd": 5.5
+    },
+    {
+      "code": "102656.770",
+      "offer_usd": 5.5,
+      "list_usd": 16.4,
+      "usd": 5.5
     },
     {
       "code": "102699.100",
@@ -784,6 +897,12 @@
       "offer_usd": 7.5,
       "list_usd": 14.05,
       "usd": 7.5
+    },
+    {
+      "code": "102754.600",
+      "offer_usd": 4.5,
+      "list_usd": 11.65,
+      "usd": 4.5
     },
     {
       "code": "102755.725",
@@ -928,6 +1047,12 @@
       "usd": 5.5
     },
     {
+      "code": "102841.332",
+      "offer_usd": 2.5,
+      "list_usd": 8.95,
+      "usd": 2.5
+    },
+    {
       "code": "102841.336",
       "offer_usd": 5.5,
       "list_usd": 8.95,
@@ -1010,6 +1135,12 @@
       "offer_usd": 6.5,
       "list_usd": 17.32,
       "usd": 6.5
+    },
+    {
+      "code": "102970.100",
+      "offer_usd": 8.5,
+      "list_usd": 25.95,
+      "usd": 8.5
     },
     {
       "code": "103082.013",
@@ -1528,6 +1659,12 @@
       "usd": 8.5
     },
     {
+      "code": "103463.100",
+      "offer_usd": 4.5,
+      "list_usd": 12.95,
+      "usd": 4.5
+    },
+    {
       "code": "103541.102",
       "offer_usd": 3.5,
       "list_usd": 6.35,
@@ -2023,6 +2160,168 @@
       "usd": 17.95
     },
     {
+      "code": "104112.345",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "104112.689",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "104116.100",
+      "offer_usd": 7.5,
+      "list_usd": 21.95,
+      "usd": 7.5
+    },
+    {
+      "code": "104123.100",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "104123.150",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "104123.345",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "104123.484",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "104123.689",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "104136.438",
+      "offer_usd": 18.5,
+      "list_usd": 59.95,
+      "usd": 18.5
+    },
+    {
+      "code": "104154.100",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "104154.181",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "104154.200",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "104154.484",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "104155.484",
+      "offer_usd": 7.5,
+      "list_usd": 24.95,
+      "usd": 7.5
+    },
+    {
+      "code": "104156.100",
+      "offer_usd": 7.5,
+      "list_usd": 21.95,
+      "usd": 7.5
+    },
+    {
+      "code": "104170.713",
+      "offer_usd": 4.5,
+      "list_usd": 12.95,
+      "usd": 4.5
+    },
+    {
+      "code": "104190.582",
+      "offer_usd": 6.5,
+      "list_usd": 19.95,
+      "usd": 6.5
+    },
+    {
+      "code": "104190.931",
+      "offer_usd": 6.5,
+      "list_usd": 19.95,
+      "usd": 6.5
+    },
+    {
+      "code": "104196.100",
+      "offer_usd": 7.5,
+      "list_usd": 24.95,
+      "usd": 7.5
+    },
+    {
+      "code": "104196.181",
+      "offer_usd": 7.5,
+      "list_usd": 24.95,
+      "usd": 7.5
+    },
+    {
+      "code": "104202.109",
+      "offer_usd": 5.5,
+      "list_usd": 15.95,
+      "usd": 5.5
+    },
+    {
+      "code": "104202.206",
+      "offer_usd": 5.5,
+      "list_usd": 15.95,
+      "usd": 5.5
+    },
+    {
+      "code": "104202.383",
+      "offer_usd": 5.5,
+      "list_usd": 15.95,
+      "usd": 5.5
+    },
+    {
+      "code": "104202.436",
+      "offer_usd": 5.5,
+      "list_usd": 15.95,
+      "usd": 5.5
+    },
+    {
+      "code": "104202.485",
+      "offer_usd": 5.5,
+      "list_usd": 15.95,
+      "usd": 5.5
+    },
+    {
+      "code": "104202.544",
+      "offer_usd": 5.5,
+      "list_usd": 15.95,
+      "usd": 5.5
+    },
+    {
+      "code": "104202.631",
+      "offer_usd": 5.5,
+      "list_usd": 15.95,
+      "usd": 5.5
+    },
+    {
       "code": "104212.552",
       "offer_usd": 10.9,
       "usd": 10.9
@@ -2038,6 +2337,18 @@
       "offer_usd": 7.5,
       "list_usd": 12.38,
       "usd": 7.5
+    },
+    {
+      "code": "104301.100",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "104301.825",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
     },
     {
       "code": "104302.206",
@@ -2074,6 +2385,12 @@
       "offer_usd": 6.5,
       "list_usd": 14.25,
       "usd": 6.5
+    },
+    {
+      "code": "104337.471",
+      "offer_usd": 7.5,
+      "list_usd": 20.53,
+      "usd": 7.5
     },
     {
       "code": "104407.021",
@@ -2231,6 +2548,12 @@
       "usd": 36
     },
     {
+      "code": "104557.100",
+      "offer_usd": 7.5,
+      "list_usd": 21.75,
+      "usd": 7.5
+    },
+    {
       "code": "104616.008",
       "list_usd": 46.16,
       "offer_usd": 28,
@@ -2307,6 +2630,12 @@
       "list_usd": 46.16,
       "offer_usd": 28,
       "usd": 28
+    },
+    {
+      "code": "104621.002",
+      "offer_usd": 15.5,
+      "list_usd": 43.96,
+      "usd": 15.5
     },
     {
       "code": "104626.100",
@@ -7453,6 +7782,21 @@
       "usd": 34.2
     },
     {
+      "code": "401541.100",
+      "offer_usd": 10.72,
+      "usd": 10.72
+    },
+    {
+      "code": "401541.108",
+      "offer_usd": 10.72,
+      "usd": 10.72
+    },
+    {
+      "code": "401541.150",
+      "offer_usd": 10.72,
+      "usd": 10.72
+    },
+    {
       "code": "401546.477",
       "offer_usd": 36.9,
       "usd": 36.9
@@ -7478,9 +7822,34 @@
       "usd": 247.8
     },
     {
+      "code": "401585.100",
+      "offer_usd": 13.16,
+      "usd": 13.16
+    },
+    {
+      "code": "401585.490",
+      "offer_usd": 13.16,
+      "usd": 13.16
+    },
+    {
+      "code": "401590.006",
+      "offer_usd": 10.2,
+      "usd": 10.2
+    },
+    {
+      "code": "401590.100",
+      "offer_usd": 10.2,
+      "usd": 10.2
+    },
+    {
       "code": "401594.102",
       "offer_usd": 106.44,
       "usd": 106.44
+    },
+    {
+      "code": "401595.100",
+      "offer_usd": 16.2,
+      "usd": 16.2
     },
     {
       "code": "401630.100",
@@ -7971,8 +8340,8 @@
     },
     {
       "code": "401964.550",
-      "offer_usd": 12,
-      "usd": 12
+      "offer_usd": 3,
+      "usd": 3
     },
     {
       "code": "401964.600",
@@ -8310,6 +8679,12 @@
       "usd": 10.9
     },
     {
+      "code": "5001.13.10",
+      "offer_usd": 2.5,
+      "list_usd": 10.1,
+      "usd": 2.5
+    },
+    {
       "code": "5001.13.30",
       "offer_usd": 5.5,
       "list_usd": 10.1,
@@ -8320,6 +8695,12 @@
       "offer_usd": 5.5,
       "list_usd": 10.1,
       "usd": 5.5
+    },
+    {
+      "code": "5001.13.60",
+      "offer_usd": 2.5,
+      "list_usd": 10.1,
+      "usd": 2.5
     },
     {
       "code": "5001.13.65",
@@ -8455,10 +8836,70 @@
       "usd": 11.25
     },
     {
+      "code": "500772.528",
+      "offer_usd": 3.5,
+      "list_usd": 10.95,
+      "usd": 3.5
+    },
+    {
       "code": "500789.929",
       "list_usd": 46.16,
       "offer_usd": 36,
       "usd": 36
+    },
+    {
+      "code": "500800.840",
+      "offer_usd": 5.5,
+      "list_usd": 15.95,
+      "usd": 5.5
+    },
+    {
+      "code": "500804.435",
+      "offer_usd": 3.5,
+      "list_usd": 10.95,
+      "usd": 3.5
+    },
+    {
+      "code": "500804.750",
+      "offer_usd": 3.5,
+      "list_usd": 10.95,
+      "usd": 3.5
+    },
+    {
+      "code": "500806.584",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "500806.750",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "500806.931",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "500810.584",
+      "offer_usd": 3.5,
+      "list_usd": 10.95,
+      "usd": 3.5
+    },
+    {
+      "code": "500812.100",
+      "offer_usd": 3.5,
+      "list_usd": 10.95,
+      "usd": 3.5
+    },
+    {
+      "code": "500812.584",
+      "offer_usd": 3.5,
+      "list_usd": 10.95,
+      "usd": 3.5
     },
     {
       "code": "500814.434",
@@ -8479,6 +8920,72 @@
       "code": "500814.723",
       "offer_usd": 9.4,
       "usd": 9.4
+    },
+    {
+      "code": "500815.181",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "500815.345",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "500822.832",
+      "offer_usd": 7.5,
+      "list_usd": 21.95,
+      "usd": 7.5
+    },
+    {
+      "code": "500826.486",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "500826.529",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "500826.840",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "500826.931",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "500830.345",
+      "offer_usd": 7.5,
+      "list_usd": 21.95,
+      "usd": 7.5
+    },
+    {
+      "code": "500830.528",
+      "offer_usd": 7.5,
+      "list_usd": 21.95,
+      "usd": 7.5
+    },
+    {
+      "code": "500830.584",
+      "offer_usd": 7.5,
+      "list_usd": 21.95,
+      "usd": 7.5
+    },
+    {
+      "code": "500830.728",
+      "offer_usd": 7.5,
+      "list_usd": 21.95,
+      "usd": 7.5
     },
     {
       "code": "500832.322",
@@ -8781,8 +9288,8 @@
     },
     {
       "code": "500935.427",
-      "offer_usd": 45.2,
-      "usd": 45.2
+      "offer_usd": 5.65,
+      "usd": 5.65
     },
     {
       "code": "500935.548",
@@ -9575,6 +10082,54 @@
       "usd": 15
     },
     {
+      "code": "600115.435",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "600115.728",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "600115.839",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "600128.181",
+      "offer_usd": 3.5,
+      "list_usd": 10.95,
+      "usd": 3.5
+    },
+    {
+      "code": "600128.529",
+      "offer_usd": 3.5,
+      "list_usd": 10.95,
+      "usd": 3.5
+    },
+    {
+      "code": "600128.631",
+      "offer_usd": 3.5,
+      "list_usd": 10.95,
+      "usd": 3.5
+    },
+    {
+      "code": "600128.750",
+      "offer_usd": 3.5,
+      "list_usd": 10.95,
+      "usd": 3.5
+    },
+    {
+      "code": "600128.840",
+      "offer_usd": 3.5,
+      "list_usd": 10.95,
+      "usd": 3.5
+    },
+    {
       "code": "600133.404",
       "offer_usd": 39.54,
       "usd": 39.54
@@ -9655,6 +10210,18 @@
       "usd": 7.5
     },
     {
+      "code": "700062.484",
+      "offer_usd": 8.5,
+      "list_usd": 27.95,
+      "usd": 8.5
+    },
+    {
+      "code": "700062.889",
+      "offer_usd": 8.5,
+      "list_usd": 27.95,
+      "usd": 8.5
+    },
+    {
       "code": "700083.007",
       "offer_usd": 19.95,
       "usd": 19.95
@@ -9670,6 +10237,18 @@
       "offer_usd": 2.5,
       "list_usd": 4.12,
       "usd": 2.5
+    },
+    {
+      "code": "700114.685",
+      "offer_usd": 7.5,
+      "list_usd": 23.95,
+      "usd": 7.5
+    },
+    {
+      "code": "700114.825",
+      "offer_usd": 7.5,
+      "list_usd": 23.95,
+      "usd": 7.5
     },
     {
       "code": "700116.603",
@@ -9689,6 +10268,12 @@
       "usd": 3.5
     },
     {
+      "code": "700120.832",
+      "offer_usd": 3.5,
+      "list_usd": 10.95,
+      "usd": 3.5
+    },
+    {
       "code": "700122.007",
       "offer_usd": 5.5,
       "list_usd": 15.95,
@@ -9700,9 +10285,57 @@
       "usd": 15.95
     },
     {
+      "code": "700124.009",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
       "code": "700125.007",
       "offer_usd": 18.95,
       "usd": 18.95
+    },
+    {
+      "code": "700130.583",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "700134.631",
+      "offer_usd": 3.5,
+      "list_usd": 10.95,
+      "usd": 3.5
+    },
+    {
+      "code": "700137.100",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "700138.484",
+      "offer_usd": 7.5,
+      "list_usd": 24.95,
+      "usd": 7.5
+    },
+    {
+      "code": "700138.584",
+      "offer_usd": 7.5,
+      "list_usd": 24.95,
+      "usd": 7.5
+    },
+    {
+      "code": "700138.832",
+      "offer_usd": 7.5,
+      "list_usd": 24.95,
+      "usd": 7.5
+    },
+    {
+      "code": "700138.889",
+      "offer_usd": 7.5,
+      "list_usd": 24.95,
+      "usd": 7.5
     },
     {
       "code": "700140.484",
@@ -9922,13 +10555,14 @@
     },
     {
       "code": "900250.100",
-      "offer_usd": 31.5,
-      "usd": 31.5
+      "offer_usd": 5.25,
+      "usd": 5.25
     },
     {
       "code": "900250.727",
-      "offer_usd": 31.5,
-      "usd": 31.5
+      "offer_usd": 3.5,
+      "usd": 3.5,
+      "list_usd": 5.25
     },
     {
       "code": "900250.738",
@@ -10009,18 +10643,27 @@
     },
     {
       "code": "900759.727",
-      "offer_usd": 63,
-      "usd": 63
+      "offer_usd": 7.5,
+      "usd": 7.5,
+      "list_usd": 10.5
     },
     {
       "code": "900759.738",
-      "offer_usd": 63,
-      "usd": 63
+      "offer_usd": 7.5,
+      "usd": 7.5,
+      "list_usd": 10.5
     },
     {
       "code": "900759.826",
-      "offer_usd": 63,
-      "usd": 63
+      "offer_usd": 45,
+      "usd": 45,
+      "list_usd": 63
+    },
+    {
+      "code": "900935.027",
+      "offer_usd": 2.5,
+      "list_usd": 10.74,
+      "usd": 2.5
     },
     {
       "code": "901020.602",
@@ -10090,13 +10733,43 @@
     },
     {
       "code": "901170.100",
-      "offer_usd": 22.5,
-      "usd": 22.5
+      "offer_usd": 3.75,
+      "usd": 3.75
     },
     {
       "code": "901170.200",
-      "offer_usd": 22.5,
-      "usd": 22.5
+      "offer_usd": 3.75,
+      "usd": 3.75
+    },
+    {
+      "code": "901255.100",
+      "offer_usd": 3.5,
+      "list_usd": 11.85,
+      "usd": 3.5
+    },
+    {
+      "code": "901255.108",
+      "offer_usd": 3.5,
+      "list_usd": 11.85,
+      "usd": 3.5
+    },
+    {
+      "code": "901255.117",
+      "offer_usd": 3.5,
+      "list_usd": 11.85,
+      "usd": 3.5
+    },
+    {
+      "code": "901255.321",
+      "offer_usd": 3.5,
+      "list_usd": 11.85,
+      "usd": 3.5
+    },
+    {
+      "code": "901255.700",
+      "offer_usd": 3.5,
+      "list_usd": 11.85,
+      "usd": 3.5
     },
     {
       "code": "901256.108",
@@ -10219,6 +10892,42 @@
       "usd": 8.5
     },
     {
+      "code": "901431.031",
+      "offer_usd": 3.5,
+      "list_usd": 11.4,
+      "usd": 3.5
+    },
+    {
+      "code": "901431.102",
+      "offer_usd": 2.5,
+      "list_usd": 11.4,
+      "usd": 2.5
+    },
+    {
+      "code": "901431.117",
+      "offer_usd": 3.5,
+      "list_usd": 11.4,
+      "usd": 3.5
+    },
+    {
+      "code": "901431.336",
+      "offer_usd": 3.5,
+      "list_usd": 11.4,
+      "usd": 3.5
+    },
+    {
+      "code": "901431.452",
+      "offer_usd": 3.5,
+      "list_usd": 11.4,
+      "usd": 3.5
+    },
+    {
+      "code": "901431.602",
+      "offer_usd": 3.5,
+      "list_usd": 11.4,
+      "usd": 3.5
+    },
+    {
       "code": "901444.106",
       "offer_usd": 3.5,
       "list_usd": 8.5,
@@ -10229,6 +10938,18 @@
       "offer_usd": 3.5,
       "list_usd": 8.5,
       "usd": 3.5
+    },
+    {
+      "code": "901444.336",
+      "offer_usd": 2.5,
+      "list_usd": 8.5,
+      "usd": 2.5
+    },
+    {
+      "code": "901444.452",
+      "offer_usd": 2.5,
+      "list_usd": 8.5,
+      "usd": 2.5
     },
     {
       "code": "901444.602",
@@ -10253,6 +10974,54 @@
       "offer_usd": 6.5,
       "list_usd": 14.44,
       "usd": 6.5
+    },
+    {
+      "code": "901647.067",
+      "offer_usd": 4.5,
+      "list_usd": 12.5,
+      "usd": 4.5
+    },
+    {
+      "code": "901647.216",
+      "offer_usd": 4.5,
+      "list_usd": 12.5,
+      "usd": 4.5
+    },
+    {
+      "code": "901647.600",
+      "offer_usd": 4.5,
+      "list_usd": 12.5,
+      "usd": 4.5
+    },
+    {
+      "code": "901647.700",
+      "offer_usd": 4.5,
+      "list_usd": 12.5,
+      "usd": 4.5
+    },
+    {
+      "code": "901647.725",
+      "offer_usd": 4.5,
+      "list_usd": 12.5,
+      "usd": 4.5
+    },
+    {
+      "code": "901647.886",
+      "offer_usd": 4.5,
+      "list_usd": 12.5,
+      "usd": 4.5
+    },
+    {
+      "code": "901648.027",
+      "offer_usd": 3.5,
+      "list_usd": 8.95,
+      "usd": 3.5
+    },
+    {
+      "code": "901648.725",
+      "offer_usd": 2.5,
+      "list_usd": 8.95,
+      "usd": 2.5
     },
     {
       "code": "901671.615",
@@ -10345,6 +11114,24 @@
       "usd": 7.5
     },
     {
+      "code": "901811.027",
+      "offer_usd": 4.5,
+      "list_usd": 13.15,
+      "usd": 4.5
+    },
+    {
+      "code": "901811.121",
+      "offer_usd": 4.5,
+      "list_usd": 13.15,
+      "usd": 4.5
+    },
+    {
+      "code": "901811.206",
+      "offer_usd": 4.5,
+      "list_usd": 13.15,
+      "usd": 4.5
+    },
+    {
       "code": "901830.200",
       "offer_usd": 11.5,
       "list_usd": 17.66,
@@ -10355,6 +11142,12 @@
       "offer_usd": 12.5,
       "list_usd": 19.18,
       "usd": 12.5
+    },
+    {
+      "code": "901862.013",
+      "offer_usd": 2.5,
+      "list_usd": 8.45,
+      "usd": 2.5
     },
     {
       "code": "901862.206",
@@ -10580,9 +11373,9 @@
     },
     {
       "code": "902289.322",
-      "list_usd": 39.52,
-      "offer_usd": 28,
-      "usd": 28
+      "list_usd": 4.94,
+      "offer_usd": 3.5,
+      "usd": 3.5
     },
     {
       "code": "902315.486",
@@ -10649,6 +11442,30 @@
       "usd": 5.5
     },
     {
+      "code": "902371.007",
+      "offer_usd": 8.5,
+      "list_usd": 25.95,
+      "usd": 8.5
+    },
+    {
+      "code": "902371.583",
+      "offer_usd": 8.5,
+      "list_usd": 25.95,
+      "usd": 8.5
+    },
+    {
+      "code": "902376.007",
+      "offer_usd": 7.5,
+      "list_usd": 24.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902376.583",
+      "offer_usd": 7.5,
+      "list_usd": 24.95,
+      "usd": 7.5
+    },
+    {
       "code": "902377.008",
       "offer_usd": 7.5,
       "list_usd": 12.37,
@@ -10697,10 +11514,178 @@
       "usd": 7.5
     },
     {
+      "code": "902392.484",
+      "offer_usd": 4.5,
+      "list_usd": 14.95,
+      "usd": 4.5
+    },
+    {
       "code": "902405AA294A",
       "offer_usd": 17.5,
       "list_usd": 30.34,
       "usd": 17.5
+    },
+    {
+      "code": "902414.009",
+      "offer_usd": 4.5,
+      "list_usd": 12.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902414.100",
+      "offer_usd": 4.5,
+      "list_usd": 12.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902414.685",
+      "offer_usd": 4.5,
+      "list_usd": 12.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902416.009",
+      "offer_usd": 4.5,
+      "list_usd": 13.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902416.484",
+      "offer_usd": 4.5,
+      "list_usd": 13.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902416.825",
+      "offer_usd": 4.5,
+      "list_usd": 13.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902417.009",
+      "offer_usd": 5.5,
+      "list_usd": 15.95,
+      "usd": 5.5
+    },
+    {
+      "code": "902417.484",
+      "offer_usd": 5.5,
+      "list_usd": 15.95,
+      "usd": 5.5
+    },
+    {
+      "code": "902417.825",
+      "offer_usd": 5.5,
+      "list_usd": 15.95,
+      "usd": 5.5
+    },
+    {
+      "code": "902420.100",
+      "offer_usd": 14.5,
+      "list_usd": 47.95,
+      "usd": 14.5
+    },
+    {
+      "code": "902420.345",
+      "offer_usd": 14.5,
+      "list_usd": 47.95,
+      "usd": 14.5
+    },
+    {
+      "code": "902420.484",
+      "offer_usd": 14.5,
+      "list_usd": 47.95,
+      "usd": 14.5
+    },
+    {
+      "code": "902420.577",
+      "offer_usd": 14.5,
+      "list_usd": 47.95,
+      "usd": 14.5
+    },
+    {
+      "code": "902421.100",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902421.150",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902421.345",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902422.345",
+      "offer_usd": 6.5,
+      "list_usd": 16.91,
+      "usd": 6.5
+    },
+    {
+      "code": "902422.577",
+      "offer_usd": 6.5,
+      "list_usd": 16.91,
+      "usd": 6.5
+    },
+    {
+      "code": "902423.100",
+      "offer_usd": 7.5,
+      "list_usd": 23.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902423.150",
+      "offer_usd": 7.5,
+      "list_usd": 23.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902423.484",
+      "offer_usd": 7.5,
+      "list_usd": 23.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902424.100",
+      "offer_usd": 6.5,
+      "list_usd": 16.91,
+      "usd": 6.5
+    },
+    {
+      "code": "902424.150",
+      "offer_usd": 6.5,
+      "list_usd": 16.91,
+      "usd": 6.5
+    },
+    {
+      "code": "902424.345",
+      "offer_usd": 6.5,
+      "list_usd": 16.91,
+      "usd": 6.5
+    },
+    {
+      "code": "902424.577",
+      "offer_usd": 6.5,
+      "list_usd": 16.91,
+      "usd": 6.5
+    },
+    {
+      "code": "902429.100",
+      "offer_usd": 8.5,
+      "list_usd": 25.95,
+      "usd": 8.5
+    },
+    {
+      "code": "902429.728",
+      "offer_usd": 8.5,
+      "list_usd": 25.95,
+      "usd": 8.5
     },
     {
       "code": "902432.100",
@@ -10725,6 +11710,210 @@
       "offer_usd": 7.5,
       "list_usd": 12.38,
       "usd": 7.5
+    },
+    {
+      "code": "902435.438",
+      "offer_usd": 18.5,
+      "list_usd": 59.95,
+      "usd": 18.5
+    },
+    {
+      "code": "902438.009",
+      "offer_usd": 7.5,
+      "list_usd": 23.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902438.100",
+      "offer_usd": 7.5,
+      "list_usd": 23.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902438.584",
+      "offer_usd": 7.5,
+      "list_usd": 23.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902439.009",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902439.100",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902439.484",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902439.685",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902440.009",
+      "offer_usd": 7.5,
+      "list_usd": 21.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902440.100",
+      "offer_usd": 7.5,
+      "list_usd": 21.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902440.484",
+      "offer_usd": 7.5,
+      "list_usd": 21.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902440.584",
+      "offer_usd": 7.5,
+      "list_usd": 21.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902440.685",
+      "offer_usd": 7.5,
+      "list_usd": 21.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902451.100",
+      "offer_usd": 8.5,
+      "list_usd": 25.95,
+      "usd": 8.5
+    },
+    {
+      "code": "902451.484",
+      "offer_usd": 8.5,
+      "list_usd": 25.95,
+      "usd": 8.5
+    },
+    {
+      "code": "902451.840",
+      "offer_usd": 8.5,
+      "list_usd": 25.95,
+      "usd": 8.5
+    },
+    {
+      "code": "902452.100",
+      "offer_usd": 7.5,
+      "list_usd": 23.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902452.181",
+      "offer_usd": 7.5,
+      "list_usd": 23.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902452.484",
+      "offer_usd": 7.5,
+      "list_usd": 23.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902456.100",
+      "offer_usd": 8.5,
+      "list_usd": 26.95,
+      "usd": 8.5
+    },
+    {
+      "code": "902456.181",
+      "offer_usd": 8.5,
+      "list_usd": 26.95,
+      "usd": 8.5
+    },
+    {
+      "code": "902457.100",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902457.200",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902457.484",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902458.100",
+      "offer_usd": 7.5,
+      "list_usd": 21.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902458.484",
+      "offer_usd": 7.5,
+      "list_usd": 21.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902464.685",
+      "offer_usd": 12.5,
+      "list_usd": 39.95,
+      "usd": 12.5
+    },
+    {
+      "code": "902467.100",
+      "offer_usd": 8.5,
+      "list_usd": 26.95,
+      "usd": 8.5
+    },
+    {
+      "code": "902471.100",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902471.200",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902471.840",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902474.100",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902476.583",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902476.728",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
     },
     {
       "code": "902477.100",
@@ -10763,6 +11952,12 @@
       "usd": 3.5
     },
     {
+      "code": "902480.713",
+      "offer_usd": 4.5,
+      "list_usd": 12.95,
+      "usd": 4.5
+    },
+    {
       "code": "902482.181",
       "offer_usd": 5.5,
       "list_usd": 8.25,
@@ -10792,10 +11987,112 @@
       "usd": 5.5
     },
     {
+      "code": "902487.100",
+      "offer_usd": 3.5,
+      "list_usd": 10.95,
+      "usd": 3.5
+    },
+    {
+      "code": "902488.345",
+      "offer_usd": 4.5,
+      "list_usd": 13.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902488.750",
+      "offer_usd": 4.5,
+      "list_usd": 13.95,
+      "usd": 4.5
+    },
+    {
       "code": "902489.480",
       "offer_usd": 2.5,
       "list_usd": 4.13,
       "usd": 2.5
+    },
+    {
+      "code": "902490.250",
+      "offer_usd": 7.5,
+      "list_usd": 23.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902490.345",
+      "offer_usd": 7.5,
+      "list_usd": 23.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902490.583",
+      "offer_usd": 7.5,
+      "list_usd": 23.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902492.582",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902498.100",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902498.582",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902498.583",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902498.750",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902499.100",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902499.582",
+      "offer_usd": 6.5,
+      "list_usd": 20.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902501.007",
+      "offer_usd": 4.5,
+      "list_usd": 13.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902504.200",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902504.484",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
+    },
+    {
+      "code": "902504.832",
+      "offer_usd": 6.5,
+      "list_usd": 18.95,
+      "usd": 6.5
     },
     {
       "code": "902518.002",
@@ -10838,6 +12135,114 @@
       "offer_usd": 8.5,
       "list_usd": 15.95,
       "usd": 8.5
+    },
+    {
+      "code": "902521.002",
+      "offer_usd": 4.5,
+      "list_usd": 12.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902521.109",
+      "offer_usd": 4.5,
+      "list_usd": 12.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902521.206",
+      "offer_usd": 4.5,
+      "list_usd": 12.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902521.213",
+      "offer_usd": 4.5,
+      "list_usd": 12.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902521.217",
+      "offer_usd": 4.5,
+      "list_usd": 12.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902521.383",
+      "offer_usd": 4.5,
+      "list_usd": 12.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902521.436",
+      "offer_usd": 4.5,
+      "list_usd": 12.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902521.485",
+      "offer_usd": 4.5,
+      "list_usd": 12.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902521.544",
+      "offer_usd": 4.5,
+      "list_usd": 12.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902521.631",
+      "offer_usd": 4.5,
+      "list_usd": 12.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902522.009",
+      "offer_usd": 7.5,
+      "list_usd": 24.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902522.484",
+      "offer_usd": 7.5,
+      "list_usd": 24.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902522.583",
+      "offer_usd": 7.5,
+      "list_usd": 24.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902522.889",
+      "offer_usd": 7.5,
+      "list_usd": 24.95,
+      "usd": 7.5
+    },
+    {
+      "code": "902545.007",
+      "offer_usd": 13.5,
+      "list_usd": 42.95,
+      "usd": 13.5
+    },
+    {
+      "code": "902547.009",
+      "offer_usd": 4.5,
+      "list_usd": 13.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902547.484",
+      "offer_usd": 4.5,
+      "list_usd": 13.95,
+      "usd": 4.5
+    },
+    {
+      "code": "902547.825",
+      "offer_usd": 4.5,
+      "list_usd": 13.95,
+      "usd": 4.5
     },
     {
       "code": "902569.218",
@@ -11057,9 +12462,39 @@
       "usd": 5.65
     },
     {
+      "code": "902677.008",
+      "offer_usd": 2.5,
+      "list_usd": 10.31,
+      "usd": 2.5
+    },
+    {
       "code": "902684.574",
       "offer_usd": 23.05,
       "usd": 23.05
+    },
+    {
+      "code": "902701.007",
+      "offer_usd": 18.5,
+      "list_usd": 52.43,
+      "usd": 18.5
+    },
+    {
+      "code": "902701.100",
+      "offer_usd": 18.5,
+      "list_usd": 52.43,
+      "usd": 18.5
+    },
+    {
+      "code": "902708.100",
+      "offer_usd": 11.5,
+      "list_usd": 31.68,
+      "usd": 11.5
+    },
+    {
+      "code": "902708.825",
+      "offer_usd": 11.5,
+      "list_usd": 31.68,
+      "usd": 11.5
     },
     {
       "code": "902714.322",
@@ -11177,6 +12612,12 @@
       "offer_usd": 6.5,
       "list_usd": 10.31,
       "usd": 6.5
+    },
+    {
+      "code": "902873.480",
+      "offer_usd": 2.5,
+      "list_usd": 10.31,
+      "usd": 2.5
     },
     {
       "code": "902935.110",
@@ -14129,6 +15570,16 @@
       "usd": 30
     },
     {
+      "code": "ACUS2732FG",
+      "offer_usd": 22.03,
+      "usd": 22.03
+    },
+    {
+      "code": "ACUS2741FG",
+      "offer_usd": 22.03,
+      "usd": 22.03
+    },
+    {
       "code": "ACUW2701AG",
       "offer_usd": 23.61,
       "usd": 23.61
@@ -14324,6 +15775,17 @@
       "usd": 15.2
     },
     {
+      "code": "AGUS2521FG",
+      "offer_usd": 15.2,
+      "usd": 15.2
+    },
+    {
+      "code": "AGUW2504AG",
+      "offer_usd": 129.6,
+      "list_usd": 129.6,
+      "usd": 129.6
+    },
+    {
       "code": "AGUW2701AG",
       "offer_usd": 14.64,
       "usd": 14.64
@@ -14509,6 +15971,11 @@
       "usd": 205.6
     },
     {
+      "code": "BF144JW2603V",
+      "offer_usd": 152,
+      "usd": 152
+    },
+    {
       "code": "BF144JW2724V",
       "offer_usd": 185.88,
       "usd": 185.88
@@ -14644,6 +16111,11 @@
       "usd": 188.96
     },
     {
+      "code": "BFCJS2704INV",
+      "offer_usd": 93.2,
+      "usd": 93.2
+    },
+    {
       "code": "BFCJW2704IN",
       "offer_usd": 126.3,
       "usd": 126.3
@@ -14672,6 +16144,11 @@
       "code": "BFCJW2709INV",
       "offer_usd": 151.56,
       "usd": 151.56
+    },
+    {
+      "code": "BFCROJS2715V",
+      "offer_usd": 12.75,
+      "usd": 12.75
     },
     {
       "code": "BFCROJW2705V",
@@ -14707,6 +16184,16 @@
       "code": "BFDINJW2703V",
       "offer_usd": 141.36,
       "usd": 141.36
+    },
+    {
+      "code": "BFDRUJS2719V",
+      "offer_usd": 10.82,
+      "usd": 10.82
+    },
+    {
+      "code": "BFDRUJS2743V",
+      "offer_usd": 10.82,
+      "usd": 10.82
     },
     {
       "code": "BFEJW2702TF",
@@ -14747,6 +16234,16 @@
       "code": "BFFENIW2715",
       "offer_usd": 161.76,
       "usd": 161.76
+    },
+    {
+      "code": "BFFENJS2702V",
+      "offer_usd": 153,
+      "usd": 153
+    },
+    {
+      "code": "BFFENJS2731V",
+      "offer_usd": 12.75,
+      "usd": 12.75
     },
     {
       "code": "BFFENJW2707V",
@@ -14797,6 +16294,16 @@
       "code": "BFHORBW2755V",
       "offer_usd": 122.5,
       "usd": 122.5
+    },
+    {
+      "code": "BFHORJS2701V",
+      "offer_usd": 11.78,
+      "usd": 11.78
+    },
+    {
+      "code": "BFHORJS2719V",
+      "offer_usd": 11.78,
+      "usd": 11.78
     },
     {
       "code": "BFHORJW2701V",
@@ -14944,6 +16451,11 @@
       "usd": 11.65
     },
     {
+      "code": "BFMJS2743INV",
+      "offer_usd": 11.65,
+      "usd": 11.65
+    },
+    {
       "code": "BFMJW2708IN",
       "offer_usd": 126.3,
       "usd": 126.3
@@ -15084,6 +16596,16 @@
       "usd": 233.28
     },
     {
+      "code": "BFPJS2703TFV",
+      "offer_usd": 93.2,
+      "usd": 93.2
+    },
+    {
+      "code": "BFPJS2709TFV",
+      "offer_usd": 11.65,
+      "usd": 11.65
+    },
+    {
       "code": "BFR50JW2713V",
       "offer_usd": 305.28,
       "usd": 305.28
@@ -15169,6 +16691,11 @@
       "usd": 27.11
     },
     {
+      "code": "BFRFENLS2701",
+      "offer_usd": 18.74,
+      "usd": 18.74
+    },
+    {
       "code": "BFRFENLW2707",
       "offer_usd": 161.76,
       "usd": 161.76
@@ -15177,6 +16704,11 @@
       "code": "BFRFENLW2729",
       "offer_usd": 161.76,
       "usd": 161.76
+    },
+    {
+      "code": "BFRFENS2701",
+      "offer_usd": 18.74,
+      "usd": 18.74
     },
     {
       "code": "BFRT50LW2713",
@@ -15239,6 +16771,11 @@
       "usd": 188.08
     },
     {
+      "code": "BFSILS2708",
+      "offer_usd": 25.13,
+      "usd": 25.13
+    },
+    {
       "code": "BFSILW2719",
       "offer_usd": 216.88,
       "usd": 216.88
@@ -15247,6 +16784,11 @@
       "code": "BFSILW2729",
       "offer_usd": 216.88,
       "usd": 216.88
+    },
+    {
+      "code": "BFSIMJS2705V",
+      "offer_usd": 15.87,
+      "usd": 15.87
     },
     {
       "code": "BFSIMJS2725V",
@@ -15339,6 +16881,11 @@
       "usd": 216.88
     },
     {
+      "code": "BFSJS2703TFV",
+      "offer_usd": 93.2,
+      "usd": 93.2
+    },
+    {
       "code": "BFSJW2701TF",
       "offer_usd": 116.5,
       "usd": 116.5
@@ -15389,6 +16936,11 @@
       "usd": 10.71
     },
     {
+      "code": "BFSPAJS2703V",
+      "offer_usd": 11.78,
+      "usd": 11.78
+    },
+    {
       "code": "BFSPAJW2705V",
       "offer_usd": 145.32,
       "usd": 145.32
@@ -15402,6 +16954,11 @@
       "code": "BFSTRIW2725",
       "offer_usd": 166.56,
       "usd": 166.56
+    },
+    {
+      "code": "BFTJS2704INV",
+      "offer_usd": 12.63,
+      "usd": 12.63
     },
     {
       "code": "BFTJW2701IN",
@@ -15452,6 +17009,16 @@
       "code": "BFTUNDW2715",
       "offer_usd": 216.88,
       "usd": 216.88
+    },
+    {
+      "code": "BFTUNJS2712V",
+      "offer_usd": 15.87,
+      "usd": 15.87
+    },
+    {
+      "code": "BFTUNJS2728V",
+      "offer_usd": 15.87,
+      "usd": 15.87
     },
     {
       "code": "BFTUNJW2703",
@@ -15589,6 +17156,16 @@
       "usd": 127.5153
     },
     {
+      "code": "BFVIPES2602",
+      "offer_usd": 26.5,
+      "usd": 26.5
+    },
+    {
+      "code": "BFVIPES2611",
+      "offer_usd": 26.5,
+      "usd": 26.5
+    },
+    {
       "code": "BFVIPEW2701",
       "offer_usd": 27.57,
       "usd": 27.57
@@ -15597,6 +17174,16 @@
       "code": "BFVIPEW2707",
       "offer_usd": 220.56,
       "usd": 220.56
+    },
+    {
+      "code": "BFVIPJS2705V",
+      "offer_usd": 16.76,
+      "usd": 16.76
+    },
+    {
+      "code": "BFVIPJS2729V",
+      "offer_usd": 16.76,
+      "usd": 16.76
     },
     {
       "code": "BFVIPJW2701",
@@ -15642,6 +17229,11 @@
       "code": "BFVIPLW2701",
       "offer_usd": 27.57,
       "usd": 27.57
+    },
+    {
+      "code": "BFWALS2721",
+      "offer_usd": 21.28,
+      "usd": 21.28
     },
     {
       "code": "BFZIRALW2725",
@@ -15739,6 +17331,11 @@
       "usd": 19.26
     },
     {
+      "code": "C448S2725",
+      "offer_usd": 220.56,
+      "usd": 220.56
+    },
+    {
       "code": "C448W2717",
       "offer_usd": 19.26,
       "usd": 19.26
@@ -15762,6 +17359,18 @@
       "code": "C767LW2729",
       "offer_usd": 24.31,
       "usd": 24.31
+    },
+    {
+      "code": "CAGUIW2522",
+      "offer_usd": 144,
+      "list_usd": 144,
+      "usd": 144
+    },
+    {
+      "code": "CAGUIW2524",
+      "offer_usd": 144,
+      "list_usd": 144,
+      "usd": 144
     },
     {
       "code": "CAJS2702INV",
@@ -15927,6 +17536,11 @@
       "code": "CASTRLW2729",
       "offer_usd": 179.4,
       "usd": 179.4
+    },
+    {
+      "code": "CATEW2621",
+      "offer_usd": 21.23,
+      "usd": 21.23
     },
     {
       "code": "CATEW2721",
@@ -16284,6 +17898,16 @@
       "usd": 104.88
     },
     {
+      "code": "CCORLS2605M",
+      "offer_usd": 16.63,
+      "usd": 16.63
+    },
+    {
+      "code": "CCORLS2729",
+      "offer_usd": 157.32,
+      "usd": 157.32
+    },
+    {
       "code": "CCORLW2726",
       "offer_usd": 13.11,
       "usd": 13.11
@@ -16307,6 +17931,31 @@
       "code": "CCORLW27V25",
       "offer_usd": 131.1,
       "usd": 131.1
+    },
+    {
+      "code": "CCORS2705",
+      "offer_usd": 157.32,
+      "usd": 157.32
+    },
+    {
+      "code": "CCORS2715",
+      "offer_usd": 157.32,
+      "usd": 157.32
+    },
+    {
+      "code": "CCORS2721V",
+      "offer_usd": 13.11,
+      "usd": 13.11
+    },
+    {
+      "code": "CCORS2725",
+      "offer_usd": 104.88,
+      "usd": 104.88
+    },
+    {
+      "code": "CCORW2621",
+      "offer_usd": 199.56,
+      "usd": 199.56
     },
     {
       "code": "CDAIW2703",
@@ -16342,6 +17991,11 @@
       "code": "CDERLW2725",
       "offer_usd": 16.11,
       "usd": 16.11
+    },
+    {
+      "code": "CDIALS2625",
+      "offer_usd": 228.48,
+      "usd": 228.48
     },
     {
       "code": "CDIALS2725",
@@ -16397,6 +18051,16 @@
       "code": "CFREYLW2724",
       "offer_usd": 18.8,
       "usd": 18.8
+    },
+    {
+      "code": "CFUJLW2629",
+      "offer_usd": 283.8,
+      "usd": 283.8
+    },
+    {
+      "code": "CGALLS2601",
+      "offer_usd": 249.72,
+      "usd": 249.72
     },
     {
       "code": "CHADEW2703",
@@ -16729,9 +18393,24 @@
       "usd": 23.96
     },
     {
+      "code": "CMORLS2625",
+      "offer_usd": 288.72,
+      "usd": 288.72
+    },
+    {
       "code": "CMORLW2721",
       "offer_usd": 20.23,
       "usd": 20.23
+    },
+    {
+      "code": "CN10LS2602",
+      "offer_usd": 16.71,
+      "usd": 16.71
+    },
+    {
+      "code": "CN10LS2621",
+      "offer_usd": 16.71,
+      "usd": 16.71
     },
     {
       "code": "CNEOLW2712",
@@ -16809,6 +18488,11 @@
       "usd": 125.44
     },
     {
+      "code": "COASIS2633",
+      "offer_usd": 18.26,
+      "usd": 18.26
+    },
+    {
       "code": "COASW2703",
       "offer_usd": 15.68,
       "usd": 15.68
@@ -16862,6 +18546,16 @@
       "code": "CODINW2725",
       "offer_usd": 148.72,
       "usd": 148.72
+    },
+    {
+      "code": "COSIRW2621",
+      "offer_usd": 22.16,
+      "usd": 22.16
+    },
+    {
+      "code": "COSIRW2624",
+      "offer_usd": 22.16,
+      "usd": 22.16
     },
     {
       "code": "COTMDW2712",
@@ -17004,6 +18698,16 @@
       "usd": 20.69
     },
     {
+      "code": "CQUIMW2621",
+      "offer_usd": 22.85,
+      "usd": 22.85
+    },
+    {
+      "code": "CQUIMW2624",
+      "offer_usd": 22.85,
+      "usd": 22.85
+    },
+    {
       "code": "CR111LW2701",
       "offer_usd": 192.88,
       "usd": 192.88
@@ -17022,6 +18726,11 @@
       "code": "CR111LW2726",
       "offer_usd": 24.11,
       "usd": 24.11
+    },
+    {
+      "code": "CR111W2601",
+      "offer_usd": 28.11,
+      "usd": 28.11
     },
     {
       "code": "CR111W2701",
@@ -17177,6 +18886,16 @@
       "code": "CRFITW2702",
       "offer_usd": 28.43,
       "usd": 28.43
+    },
+    {
+      "code": "CRIBBS2721",
+      "offer_usd": 181.2,
+      "usd": 181.2
+    },
+    {
+      "code": "CRIBBS2723",
+      "offer_usd": 181.2,
+      "usd": 181.2
     },
     {
       "code": "CRIBBW2725",
@@ -17449,6 +19168,11 @@
       "usd": 18.07
     },
     {
+      "code": "CSTAS2702",
+      "offer_usd": 13.24,
+      "usd": 13.24
+    },
+    {
       "code": "CSTAS2703",
       "offer_usd": 158.88,
       "usd": 158.88
@@ -17534,6 +19258,12 @@
       "usd": 22.8
     },
     {
+      "code": "CTALLW2501",
+      "offer_usd": 164.4,
+      "list_usd": 164.4,
+      "usd": 164.4
+    },
+    {
       "code": "CTAVLW2701",
       "offer_usd": 181.2,
       "usd": 181.2
@@ -17582,6 +19312,11 @@
       "code": "CTEMDW2723",
       "offer_usd": 19.38,
       "usd": 19.38
+    },
+    {
+      "code": "CTERW2623",
+      "offer_usd": 24.19,
+      "usd": 24.19
     },
     {
       "code": "CTERW2726",
@@ -17864,6 +19599,36 @@
       "usd": 14.37
     },
     {
+      "code": "DRIS2601TF",
+      "offer_usd": 208.8,
+      "usd": 208.8
+    },
+    {
+      "code": "DRIS2602TF",
+      "offer_usd": 208.8,
+      "usd": 208.8
+    },
+    {
+      "code": "DRIS2704TF",
+      "offer_usd": 15.39,
+      "usd": 15.39
+    },
+    {
+      "code": "DRIS2709TF",
+      "offer_usd": 15.39,
+      "usd": 15.39
+    },
+    {
+      "code": "DRIS2732IN",
+      "offer_usd": 15.39,
+      "usd": 15.39
+    },
+    {
+      "code": "DRIW2604IN",
+      "offer_usd": 139.2,
+      "usd": 139.2
+    },
+    {
       "code": "DRIW2701TF",
       "offer_usd": 184.68,
       "usd": 184.68
@@ -17907,6 +19672,16 @@
       "code": "DRIW27V23TF",
       "offer_usd": 123.12,
       "usd": 123.12
+    },
+    {
+      "code": "EVJS2611INH",
+      "offer_usd": 11.72,
+      "usd": 11.72
+    },
+    {
+      "code": "EVJW2627FG",
+      "offer_usd": 12.07,
+      "usd": 12.07
     },
     {
       "code": "EVJW2701AG",
@@ -18219,6 +19994,11 @@
       "usd": 53.04
     },
     {
+      "code": "GAMS2701IN",
+      "offer_usd": 187.76,
+      "usd": 187.76
+    },
+    {
       "code": "GAMW2701IN",
       "offer_usd": 23.47,
       "usd": 23.47
@@ -18464,6 +20244,11 @@
       "usd": 161.88
     },
     {
+      "code": "JBERRW2506V",
+      "offer_usd": 11.9,
+      "usd": 11.9
+    },
+    {
       "code": "JBONIW2717V",
       "offer_usd": 104.1,
       "usd": 104.1
@@ -18472,6 +20257,11 @@
       "code": "JBONIW2727V",
       "offer_usd": 104.1,
       "usd": 104.1
+    },
+    {
+      "code": "JCALCS2601",
+      "offer_usd": 138,
+      "usd": 138
     },
     {
       "code": "JCAMBW2724V",
@@ -18562,6 +20352,11 @@
       "code": "JHISPS2695V",
       "offer_usd": 144.84,
       "usd": 144.84
+    },
+    {
+      "code": "JHORIS2613V",
+      "offer_usd": 10.89,
+      "usd": 10.89
     },
     {
       "code": "JHORIS2719V",
@@ -18809,6 +20604,11 @@
       "usd": 142.68
     },
     {
+      "code": "JMATS2619C",
+      "offer_usd": 16.51,
+      "usd": 16.51
+    },
+    {
       "code": "JMATS2702C",
       "offer_usd": 143.4,
       "usd": 143.4
@@ -18959,6 +20759,11 @@
       "usd": 287.52
     },
     {
+      "code": "JR111S2610V",
+      "offer_usd": 11.35,
+      "usd": 11.35
+    },
+    {
       "code": "JR111W2701V",
       "offer_usd": 125.76,
       "usd": 125.76
@@ -19007,6 +20812,11 @@
       "code": "JREBEW2733V",
       "offer_usd": 161.64,
       "usd": 161.64
+    },
+    {
+      "code": "JRIUS2613V",
+      "offer_usd": 10.2,
+      "usd": 10.2
     },
     {
       "code": "JRT50S2703",
@@ -19059,6 +20869,11 @@
       "usd": 133.1
     },
     {
+      "code": "JSLAMS2602OM",
+      "offer_usd": 213.84,
+      "usd": 213.84
+    },
+    {
       "code": "JSPACW2703V",
       "offer_usd": 145.32,
       "usd": 145.32
@@ -19077,6 +20892,11 @@
       "code": "JSPACW2713V",
       "offer_usd": 145.32,
       "usd": 145.32
+    },
+    {
+      "code": "JSPEES2721V",
+      "offer_usd": 10.68,
+      "usd": 10.68
     },
     {
       "code": "JSPEEW2701V",
@@ -19304,6 +21124,26 @@
       "usd": 140.76
     },
     {
+      "code": "MAXS2638TF",
+      "offer_usd": 191.52,
+      "usd": 191.52
+    },
+    {
+      "code": "MAXS2704IN",
+      "offer_usd": 13.55,
+      "usd": 13.55
+    },
+    {
+      "code": "MAXW2602IN",
+      "offer_usd": 191.52,
+      "usd": 191.52
+    },
+    {
+      "code": "MAXW2610IN",
+      "offer_usd": 184.92,
+      "usd": 184.92
+    },
+    {
       "code": "MAXW2701IN",
       "offer_usd": 13.55,
       "usd": 13.55
@@ -19349,6 +21189,16 @@
       "usd": 112.4
     },
     {
+      "code": "MUNS2701IN",
+      "offer_usd": 20.12,
+      "usd": 20.12
+    },
+    {
+      "code": "MUNS2701TF",
+      "offer_usd": 20.12,
+      "usd": 20.12
+    },
+    {
       "code": "MUNW2702IN",
       "offer_usd": 20.12,
       "usd": 20.12
@@ -19367,6 +21217,17 @@
       "code": "MUNW2725IN",
       "offer_usd": 160.96,
       "usd": 160.96
+    },
+    {
+      "code": "N10W2501AG",
+      "offer_usd": 162.4,
+      "list_usd": 162.4,
+      "usd": 162.4
+    },
+    {
+      "code": "PICKLW2619",
+      "offer_usd": 38.2,
+      "usd": 38.2
     },
     {
       "code": "PSTROLW2501",
@@ -19660,6 +21521,11 @@
       "usd": 172.8
     },
     {
+      "code": "RMETLS2703",
+      "offer_usd": 172.8,
+      "usd": 172.8
+    },
+    {
       "code": "RMETLS2713",
       "offer_usd": 172.8,
       "usd": 172.8
@@ -19693,6 +21559,11 @@
       "code": "RNEXOW2701",
       "offer_usd": 17.4,
       "usd": 17.4
+    },
+    {
+      "code": "RR100W2602",
+      "offer_usd": 58.6,
+      "usd": 58.6
     },
     {
       "code": "RR100W2681",
@@ -19960,6 +21831,21 @@
       "usd": 133.53
     },
     {
+      "code": "RRT50LS2613",
+      "offer_usd": 300.12,
+      "usd": 300.12
+    },
+    {
+      "code": "RRT50LS2619",
+      "offer_usd": 25.01,
+      "usd": 25.01
+    },
+    {
+      "code": "RSCROS2731",
+      "offer_usd": 29.16,
+      "usd": 29.16
+    },
+    {
       "code": "RSCROW2701",
       "offer_usd": 29.16,
       "usd": 29.16
@@ -19983,6 +21869,11 @@
       "code": "RSCROW2727",
       "offer_usd": 233.28,
       "usd": 233.28
+    },
+    {
+      "code": "RSPEES2721",
+      "offer_usd": 245.52,
+      "usd": 245.52
     },
     {
       "code": "RSPEEW2701",
@@ -20053,6 +21944,11 @@
       "code": "RVICLW2729",
       "offer_usd": 23.46,
       "usd": 23.46
+    },
+    {
+      "code": "RVICTS2701",
+      "offer_usd": 284.52,
+      "usd": 284.52
     },
     {
       "code": "RVICTW2702",
@@ -20190,6 +22086,11 @@
       "usd": 146.76
     },
     {
+      "code": "SCJS2702INV",
+      "offer_usd": 129.96,
+      "usd": 129.96
+    },
+    {
       "code": "SCJS2703TFV",
       "offer_usd": 129.96,
       "usd": 129.96
@@ -20278,6 +22179,31 @@
       "code": "SE10601E0103",
       "offer_usd": 28.15,
       "usd": 28.15
+    },
+    {
+      "code": "SGEAS2701",
+      "offer_usd": 18.11,
+      "usd": 18.11
+    },
+    {
+      "code": "SGEAS2724",
+      "offer_usd": 18.11,
+      "usd": 18.11
+    },
+    {
+      "code": "SLEOS2701V",
+      "offer_usd": 10.05,
+      "usd": 10.05
+    },
+    {
+      "code": "SLIBLS2729V",
+      "offer_usd": 14.22,
+      "usd": 14.22
+    },
+    {
+      "code": "SMJS2709IN",
+      "offer_usd": 13.78,
+      "usd": 13.78
     },
     {
       "code": "SMJW2701IN",
@@ -21090,6 +23016,16 @@
       "usd": 184
     },
     {
+      "code": "TKSHOS2730",
+      "offer_usd": 18.26,
+      "usd": 18.26
+    },
+    {
+      "code": "TKSHOW2601",
+      "offer_usd": 20.55,
+      "usd": 20.55
+    },
+    {
       "code": "TKSHOW2724",
       "offer_usd": 18.4,
       "usd": 18.4
@@ -21520,9 +23456,24 @@
       "usd": 511.92
     },
     {
+      "code": "TOLW2601AG",
+      "offer_usd": 16.25,
+      "usd": 16.25
+    },
+    {
+      "code": "TOLW2601TF",
+      "offer_usd": 195,
+      "usd": 195
+    },
+    {
       "code": "TOLW2602FG",
       "offer_usd": 195,
       "usd": 195
+    },
+    {
+      "code": "TOLW2607FG",
+      "offer_usd": 16.25,
+      "usd": 16.25
     },
     {
       "code": "TOLW2701AG",
@@ -21625,6 +23576,11 @@
       "usd": 120.96
     },
     {
+      "code": "TOPES2603OM",
+      "offer_usd": 35.28,
+      "usd": 35.28
+    },
+    {
       "code": "TOPES2732OM",
       "offer_usd": 380.28,
       "usd": 380.28
@@ -21648,6 +23604,16 @@
       "code": "TOPEW2702P",
       "offer_usd": 34.7,
       "usd": 34.7
+    },
+    {
+      "code": "TOPLS2602OM",
+      "offer_usd": 32.84,
+      "usd": 32.84
+    },
+    {
+      "code": "TOPLW2625OM",
+      "offer_usd": 35.28,
+      "usd": 35.28
     },
     {
       "code": "TOPLW2701AC",
@@ -21733,6 +23699,11 @@
       "code": "TOPS2676INJ",
       "offer_usd": 30.71,
       "usd": 30.71
+    },
+    {
+      "code": "TOPS2701TF",
+      "offer_usd": 24.87,
+      "usd": 24.87
     },
     {
       "code": "TOPUW2701AC",
@@ -21835,6 +23806,16 @@
       "usd": 360
     },
     {
+      "code": "TOPW2608IN",
+      "offer_usd": 27.35,
+      "usd": 27.35
+    },
+    {
+      "code": "TOPW2610IN",
+      "offer_usd": 328.2,
+      "usd": 328.2
+    },
+    {
       "code": "TOPW2611TF",
       "offer_usd": 26.33,
       "usd": 26.33
@@ -21843,6 +23824,11 @@
       "code": "TOPW2631INH",
       "offer_usd": 27.35,
       "usd": 27.35
+    },
+    {
+      "code": "TOPW2632TF",
+      "offer_usd": 26.33,
+      "usd": 26.33
     },
     {
       "code": "TOPW2692IN",
@@ -21963,6 +23949,11 @@
       "code": "TOPW2792TF",
       "offer_usd": 29.87,
       "usd": 29.87
+    },
+    {
+      "code": "TORS2705IN",
+      "offer_usd": 29.18,
+      "usd": 29.18
     },
     {
       "code": "TORW2605INH",
@@ -22550,6 +24541,31 @@
       "usd": 25.98
     },
     {
+      "code": "TSELS2621C",
+      "offer_usd": 25.98,
+      "usd": 25.98
+    },
+    {
+      "code": "TSELW2601C",
+      "offer_usd": 25.98,
+      "usd": 25.98
+    },
+    {
+      "code": "TSETS2601AC",
+      "offer_usd": 311.76,
+      "usd": 311.76
+    },
+    {
+      "code": "TSLALW2615OM",
+      "offer_usd": 36.97,
+      "usd": 36.97
+    },
+    {
+      "code": "TSLAMW2603OM",
+      "offer_usd": 41.85,
+      "usd": 41.85
+    },
+    {
       "code": "TSM10W2701P",
       "offer_usd": 221.16,
       "usd": 221.16
@@ -22645,6 +24661,11 @@
       "usd": 282.24
     },
     {
+      "code": "VBLOMLS2702",
+      "offer_usd": 34.78,
+      "usd": 34.78
+    },
+    {
       "code": "VBLOMLW2702",
       "offer_usd": 35.28,
       "usd": 35.28
@@ -22695,6 +24716,11 @@
       "usd": 20.64
     },
     {
+      "code": "VDYNMW2602",
+      "offer_usd": 20.13,
+      "usd": 20.13
+    },
+    {
       "code": "VDYNMW2701",
       "offer_usd": 165.12,
       "usd": 165.12
@@ -22718,6 +24744,11 @@
       "code": "VIMPLW2710",
       "offer_usd": 294.72,
       "usd": 294.72
+    },
+    {
+      "code": "VIMPMLW2605",
+      "offer_usd": 37.97,
+      "usd": 37.97
     },
     {
       "code": "VIMPMLW2702",
