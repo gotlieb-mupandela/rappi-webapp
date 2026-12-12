@@ -25,23 +25,24 @@ export function ComingSoonNotify({ productCode, productName, selectedSize }: Pro
   const [guestEmail, setGuestEmail] = useState("");
   const [saving, setSaving] = useState(false);
   const [ready, setReady] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const dismissKey = `coming-soon-dismissed:${productCode}`;
+  const savedKey = `coming-soon-subscribed:${productCode}`;
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") dismiss();
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      try {
+        sessionStorage.setItem(dismissKey, "1");
+      } catch {
+        // Ignore storage failures.
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
-
-  const dismissKey = `coming-soon-dismissed:${productCode}`;
-  const savedKey = `coming-soon-subscribed:${productCode}`;
+  }, [dismissKey, open]);
 
   useEffect(() => {
     let cancelled = false;
@@ -182,7 +183,7 @@ export function ComingSoonNotify({ productCode, productName, selectedSize }: Pro
         ) : null}
       </div>
 
-      {open && mounted
+      {open && typeof document !== "undefined"
         ? createPortal(
             <div
               className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
