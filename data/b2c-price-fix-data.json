@@ -801,7 +801,7 @@
     {
       "code": "900-027",
       "name": "BOX OF 100 NAILS · 900-027",
-      "pack_nad": 652,
+      "pack_nad": 653,
       "pack_size": null,
       "sell_as": null,
       "expect": "pack-of-100",
@@ -1395,7 +1395,7 @@
     {
       "code": "CALLLW2625",
       "name": "ALLY LADY 2625 BEIGE · CALLLW2625",
-      "pack_nad": 7514,
+      "pack_nad": 5009,
       "pack_size": 12,
       "sell_as": "assortment",
       "source": "B2B Surtido re-probe 2026-09-28 (footwear assortment)"
