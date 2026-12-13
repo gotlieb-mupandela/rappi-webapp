@@ -4,6 +4,7 @@ import test from "node:test";
 import { NextRequest } from "next/server";
 import { POST as changeOrderStatus } from "../app/api/admin/orders/[id]/status/route";
 import { POST as dpoWebhook } from "../app/api/payments/dpo/webhook/route";
+import { POST as createPayment } from "../app/api/payments/dpo/create/route";
 import { updateSession } from "../lib/supabase/middleware";
 import { couponStatus, staffCookieValue, staffFromCookie, staffCookieMaxAge } from "../lib/opening";
 import { resolveActiveDiscount } from "../lib/discount-lookup";
@@ -51,6 +52,40 @@ test("payment notifications require a configured secret and a matching request",
   assert.equal((await dpoWebhook(request())).status, 401);
   process.env.DPO_WEBHOOK_SECRET = "fixture";
   assert.equal((await dpoWebhook(request())).status, 401);
+});
+
+test("a changed total returns the fresh quote before creating a payment link", async (t) => {
+  const calls: string[] = [];
+  t.mock.method(globalThis, "fetch", async (input: RequestInfo | URL) => {
+    const url = new URL(input instanceof Request ? input.url : String(input));
+    calls.push(url.pathname);
+    if (url.pathname === "/auth/v1/user") return Response.json({ id: "buyer" });
+    if (url.pathname === "/rest/v1/rpc/consume_rate_limit") return Response.json(true);
+    if (url.pathname === "/rest/v1/storefront_catalog") {
+      return Response.json([{
+        id: "item", name: "Shirt", code: "EXAMPLE", available: true,
+        price: 245, unit_price: 245, stock_qty: 3, sizes: [{ size: "M", stock: 3 }],
+      }]);
+    }
+    throw new Error("Unexpected database call");
+  });
+  const request = new Request("https://store.test/api/payments/dpo/create", {
+    method: "POST",
+    headers: { Authorization: "Bearer fixture", "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: "Buyer", email: "buyer@example.test", phone: "0810000000",
+      shippingMethod: "pickup", country: "Namibia", reviewedTotal: 215.05,
+      lines: [{ code: "EXAMPLE", size: "M", qty: 1, price: 187 }],
+    }),
+  });
+  const response = await createPayment(request);
+  const data = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(data.code, "quote_changed");
+  assert.equal(data.paymentUrl, undefined);
+  assert.equal(data.quote.items[0].unitPrice, 245);
+  assert.equal(data.quote.total, 281.75);
+  assert.deepEqual(calls, ["/auth/v1/user", "/rest/v1/rpc/consume_rate_limit", "/rest/v1/storefront_catalog"]);
 });
 
 test("opening coupons require valid dates and can only be used during their window", () => {

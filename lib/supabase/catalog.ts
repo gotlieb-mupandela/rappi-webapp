@@ -278,6 +278,23 @@ export async function getFreshCheckoutProducts(codes: string[]): Promise<Map<str
   return map;
 }
 
+// Share the checkout price across the product page and mobile detail API.
+// Only cache display data. Payment creation always reads the database again.
+const displayedPrice = unstable_cache(
+  async (code: string) => {
+    const current = (await getFreshCheckoutProducts([code])).get(code);
+    return current ? { price: current.price, unitPrice: current.unitPrice } : null;
+  },
+  ["product-display-price"],
+  { revalidate: 300, tags: [CATALOG_CACHE_TAG] },
+);
+
+export async function withCheckoutPrice(product: Product): Promise<Product> {
+  if (!isSupabaseConfigured()) return product;
+  const price = await displayedPrice(product.code);
+  return price ? { ...product, ...price } : product;
+}
+
 export async function getStorefrontNav() {
   const catalog = await getCatalog();
   const visible = catalog.filter((p) => p.available !== false && p.code !== DPO_TEST_CODE);

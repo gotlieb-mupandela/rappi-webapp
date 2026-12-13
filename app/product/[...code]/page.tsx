@@ -6,7 +6,7 @@ import { ProductDetail } from "@/components/product-detail";
 import { ProductMoreHeading } from "@/components/product-more-heading";
 import { getProduct, productsByCategory } from "@/lib/products";
 import { offlineCatalog } from "@/lib/offline-catalog";
-import { getCatalogLive } from "@/lib/supabase/catalog";
+import { getCatalogLive, withCheckoutPrice } from "@/lib/supabase/catalog";
 import { withFullResProductImages } from "@/lib/media";
 import { toClientProduct } from "@/lib/listing-core";
 import { withCatalogSizes } from "@/lib/sizes";
@@ -31,7 +31,8 @@ export default async function ProductPage({
   const baked = getProduct(sku, offlineCatalog);
   const found = baked ?? getProduct(sku, await getCatalogLive());
   if (!found || (found.available === false && !isZeroStockVisible(found))) notFound();
-  const product = toClientProduct(withFullResProductImages(withCatalogSizes(found, { live: !baked })));
+  const priced = await withCheckoutPrice(found);
+  const product = toClientProduct(withFullResProductImages(withCatalogSizes(priced, { live: !baked })));
   const related = productsByCategory(product.category, offlineCatalog)
     .filter((p) => p.code !== product.code)
     .slice(0, 4)

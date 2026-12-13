@@ -31,6 +31,7 @@ import { displayName } from "@/lib/auth/session";
 import { useAuth } from "@/lib/stores/auth";
 import { cartCount, cartLineAsProduct, useCart } from "@/lib/stores/cart";
 import type { BlackFridayOffer } from "@/lib/black-friday";
+import type { CheckoutQuote } from "@/lib/checkout-quote";
 import type { Product } from "@/lib/types";
 import { defaultVatCountry, formatVatRate, quoteVat, roundMoney, VAT_COUNTRIES } from "@/lib/vat";
 
@@ -308,6 +309,7 @@ export default function CheckoutPage() {
             country,
             notes,
             shippingMethod: shipping.id,
+            reviewedTotal: layby ? laybySigned?.total : pricedTotal,
             discountCode: layby ? undefined : discountForPayment || undefined,
             layby: layby || undefined,
             acceptLayby: layby ? Boolean(laybySigned) : undefined,
@@ -322,9 +324,9 @@ export default function CheckoutPage() {
           }),
         });
         const raw = await res.text();
-        let data: { paymentUrl?: string; error?: string } = {};
+        let data: { paymentUrl?: string; error?: string; code?: string; quote?: CheckoutQuote } = {};
         try {
-          data = raw ? (JSON.parse(raw) as { paymentUrl?: string; error?: string }) : {};
+          data = raw ? JSON.parse(raw) : {};
         } catch {
           toast.error(t("checkout.failed"));
           return;
@@ -332,6 +334,20 @@ export default function CheckoutPage() {
         if (res.status === 401) {
           toast.error(t("checkout.signInRequired"));
           router.push(loginHref);
+          return;
+        }
+        if (res.status === 409 && data.code === "quote_changed" && data.quote) {
+          const quote = data.quote;
+          const prices = new Map(quote.items.map((item) => [item.code, item.unitPrice]));
+          useCart.setState((cart) => ({
+            lines: cart.lines.map((line) => {
+              const price = prices.get(line.code);
+              return price === undefined || price === line.price ? line : { ...line, price, unitPrice: price };
+            }),
+          }));
+          setQuoted(quote.discount ? quote : null);
+          setLaybySigned(null);
+          toast.error(t("checkout.totalChanged"));
           return;
         }
         const missing = missingProductCodes(data.error);
@@ -602,6 +618,7 @@ export default function CheckoutPage() {
             </p>
           </section>
           <CheckoutLaybyChoice
+            key={subtotal}
             lines={lines.map((line) => ({ code: line.code, size: line.size, qty: line.qty }))}
             method={method}
             country={country}

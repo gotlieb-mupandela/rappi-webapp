@@ -39,6 +39,8 @@ export async function POST(req: Request) {
     notes?: string;
     shippingMethod?: string;
     discountCode?: unknown;
+    /** Optional for older clients. Only used to stop a checkout with a stale total. */
+    reviewedTotal?: unknown;
     lines?: unknown;
     /** Open a layby: pay the 20% deposit today. */
     layby?: unknown;
@@ -139,6 +141,13 @@ export async function POST(req: Request) {
   const amount = plan ? plan.deposit : quote.total;
   if (!Number.isFinite(amount) || amount <= 0) {
     return NextResponse.json({ error: "Cart total must be greater than zero." }, { status: 400 });
+  }
+
+  if (body.reviewedTotal !== undefined && body.reviewedTotal !== quote.total) {
+    return NextResponse.json(
+      { code: "quote_changed", error: "Review the updated total before paying.", quote },
+      { status: 409, headers: { "Cache-Control": "no-store" } },
+    );
   }
 
   const creator = await checkoutCreator(req, [user.email, email]);
