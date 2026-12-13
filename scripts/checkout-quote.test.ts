@@ -19,6 +19,8 @@ import { buildCreateTokenXml, xmlTag } from "../lib/dpo-xml";
 import type { DpoCartLine } from "../lib/dpo-payload";
 import { escapeHtml } from "../lib/html-escape";
 import type { Product } from "../lib/types";
+import hiddenPacks from "../data/hidden-pack-codes.json";
+import droppedProducts from "../data/joma-dropped-codes.json";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -96,6 +98,15 @@ expectThrow(
   () => priceCheckoutLines([{ code: "MISSING", size: "M", qty: 1 }], new Map()),
   "unknown code",
 );
+
+// A stock refresh alone must never make a deliberately hidden item purchasable.
+for (const code of [...hiddenPacks, ...droppedProducts]) {
+  const item = { ...product(code, 10), available: true };
+  expectThrow(
+    () => priceCheckoutLines([{ code, size: "M", qty: 1 }], new Map([[code, item]])),
+    `hidden product ${code}`,
+  );
+}
 
 function catalogWithPrice(price: unknown) {
   const item = product("BAD", 1);

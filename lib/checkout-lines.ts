@@ -2,6 +2,7 @@ import type { DpoCartLine } from "@/lib/dpo-payload";
 import { buyableSizes } from "@/lib/product-stock";
 import { SHIPPING_METHODS } from "@/lib/shipping";
 import type { Product } from "@/lib/types";
+import { isDeliberatelyHidden } from "@/lib/visibility";
 
 export class CartResolveError extends Error {
   constructor(
@@ -119,7 +120,7 @@ export function parseCheckoutLineInput(input: unknown): CheckoutLineRequest[] {
 }
 
 function priceLine(product: Product, size: string, qty: number): DpoCartLine {
-  if (product.available === false) {
+  if (product.available === false || isDeliberatelyHidden(product)) {
     throw new CartResolveError(400, `Product ${product.code} is no longer sold.`);
   }
   const sizeRow = buyableSizes(product).find((option) => option.size === size);

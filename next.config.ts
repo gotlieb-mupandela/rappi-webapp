@@ -1,13 +1,7 @@
 import type { NextConfig } from "next";
 import { securityHeaders } from "./lib/security-headers";
 
-// securityHeaders() (lib/security-headers.ts) sets the static headers here:
-// X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy
-// and HSTS. The Content-Security-Policy is NOT set here — it needs a fresh
-// per-request nonce, so middleware.ts builds it (contentSecurityPolicy) and
-// sends it, still as Content-Security-Policy-Report-Only, with report-uri
-// pointing at /api/csp-report. See lib/content-security-policy.ts for the
-// third-party hosts (Google Identity, Meta Pixel, Supabase, DPO checkout).
+// Static browser protections, including CSP, are defined in lib/security-headers.ts.
 
 /** CDN-only cache for query-driven listing pages: fresh 30 min, then served stale while refreshing (up to 24 h). */
 const PAGE_CDN_CACHE = "max-age=1800, stale-while-revalidate=86400";
@@ -76,6 +70,14 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders(),
       },
+      // Keep URLs containing payment references, sign-in codes or coupons private.
+      ...["/checkout/:path*", "/auth/:path*", "/c/:path*", "/opening/unsubscribe"].map((source) => ({
+        source,
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      })),
       // These pages read ?group= / ?audience= / ?page= on the server, so Next renders
       // them on every visit (no ISR). Their HTML doesn't depend on the visitor
       // (no cookies), so let Vercel's CDN keep each URL for 10 minutes. The CDN

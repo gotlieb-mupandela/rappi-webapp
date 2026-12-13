@@ -38,6 +38,7 @@ export async function GET(req: Request, context: RouteContext) {
     return new NextResponse(Buffer.from(pdf), {
       headers: {
         "Content-Type": "application/pdf",
+        "Cache-Control": "private, no-store",
         "Content-Disposition": `attachment; filename="${invoiceFilename(data.order.id)}"`,
       },
     });

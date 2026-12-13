@@ -23,6 +23,8 @@ export async function POST(req: Request, context: RouteContext) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  const { data: isAdmin } = await supabase.rpc("is_admin");
+  if (!isAdmin) return NextResponse.json({ error: "Not authorized." }, { status: 403 });
 
   const { id } = await context.params;
   let body: { status?: unknown; courier?: unknown; tracking?: unknown };

@@ -1,3 +1,5 @@
+import type { DpoXmlResult } from "./dpo";
+
 /**
  * Who is allowed to read or update a DPO payment.
  * "user" is the default and the strictest mode: a non-empty user id must own the row.
@@ -16,7 +18,21 @@ export type DpoAccessPayment = {
 export type DpoTokenVerification = {
   result: string | null;
   companyRef: string | null;
+  transToken?: string | null;
 };
+
+type PaymentTotal = { amount: number; currency: string };
+type VerifiedTotal = Pick<DpoXmlResult, "transactionAmount" | "transactionCurrency">;
+
+export function dpoPaymentTotalMatches(payment: PaymentTotal, verified: VerifiedTotal): boolean {
+  const currency = verified.transactionCurrency?.trim() ?? "";
+  if (!/^[a-z]{3}$/i.test(currency) || currency.toUpperCase() !== payment.currency.toUpperCase()) return false;
+
+  // The stored amount has two decimal places. Extra digits must all be zero.
+  const amount = verified.transactionAmount?.trim() ?? "";
+  if (!/^\d+(?:\.\d{1,2}0*)?$/.test(amount)) return false;
+  return Number.isFinite(payment.amount) && payment.amount > 0 && Number(amount) === payment.amount;
+}
 
 /**
  * verifyToken transaction results. These mean DPO recognized the token.
@@ -53,7 +69,7 @@ const DPO_MAY_CANCEL = new Set(["900", "901", "903", "904"]);
 
 /**
  * Whether cancel may write status "cancelled".
- * 000 and 001 leave the row unchanged and the page shows the paid result.
+ * 000 and 001 leave the row unchanged. Only a matching total may show as paid.
  * A missing answer, a thrown verify, or a request-failure code (801-804, 902, 950)
  * leaves a pending row pending. Only a clear not-paid or cancelled code may cancel it.
  * A row that is already paid is never cancelled.
@@ -61,10 +77,13 @@ const DPO_MAY_CANCEL = new Set(["900", "901", "903", "904"]);
 export function dpoCancelOutcome(input: {
   localStatus: string;
   verifyResult?: string | null;
+  totalMatches?: boolean;
 }): { writeCancelled: boolean; status: string; confirming: boolean } {
   if (input.localStatus === "paid") return { writeCancelled: false, status: "paid", confirming: false };
   const code = input.verifyResult?.trim() ?? "";
-  if (code === "000" || code === "001") return { writeCancelled: false, status: "paid", confirming: false };
+  if (input.totalMatches && (code === "000" || code === "001")) {
+    return { writeCancelled: false, status: "paid", confirming: false };
+  }
   if (input.localStatus !== "pending") {
     return { writeCancelled: false, status: input.localStatus, confirming: false };
   }
@@ -88,16 +107,21 @@ export function dpoCancelRowUpdate(
  * no cancelled write and no verify_result write.
  */
 export async function decideCancelAfterVerify(input: {
-  localStatus: string;
-  verify: () => Promise<{ result: string | null }>;
+  payment: PaymentTotal & { status: string };
+  verify: () => Promise<(VerifiedTotal & { result: string | null }) | null>;
 }) {
-  let verifyResult: string | null = null;
+  let verified;
   try {
-    verifyResult = (await input.verify()).result ?? null;
+    verified = await input.verify();
   } catch {
-    verifyResult = null;
+    verified = null;
   }
-  const outcome = dpoCancelOutcome({ localStatus: input.localStatus, verifyResult });
+  const verifyResult = verified?.result ?? null;
+  const outcome = dpoCancelOutcome({
+    localStatus: input.payment.status,
+    verifyResult,
+    totalMatches: !!verified && dpoPaymentTotalMatches(input.payment, verified),
+  });
   return { verifyResult, outcome, update: dpoCancelRowUpdate(outcome, verifyResult) };
 }
 
@@ -139,6 +163,13 @@ export function dpoVerificationGrantsAccess(
   return true;
 }
 
+/** DPO may omit echoes. Any it supplies must identify the stored transaction. */
+export function dpoReferencesMatch(payment: DpoAccessPayment, input: DpoAccessInput): boolean {
+  const token = normalizeId(input.transToken);
+  const ref = normalizeId(input.companyRef);
+  return (!token || token === payment.trans_token) && (!ref || ref === payment.company_ref);
+}
+
 export type DpoAccessInput = {
   trusted?: DpoPaymentTrust;
   transToken?: string | null;
@@ -169,23 +200,19 @@ export async function resolveDpoPaymentAccess<
   const companyRef = normalizeId(input.companyRef);
   const userId = normalizeId(input.userId);
 
-  if (trusted === "webhook") {
-    const payment = await deps.loadPayment(transToken, companyRef, false);
-    if (!payment) return null;
-    return { payment, verification: null, transToken };
-  }
+  if (trusted !== "user" && trusted !== "webhook" && trusted !== "dpo-token") return null;
+  if (trusted === "user" && !userId) return null;
+  const tokenOnly = trusted === "dpo-token";
+  if (tokenOnly && !transToken) return null;
+  const payment = await deps.loadPayment(transToken, tokenOnly ? null : companyRef, tokenOnly);
+  if (!payment || !dpoReferencesMatch(payment, { transToken, companyRef })) return null;
+  if (trusted === "user" && payment.user_id !== userId) return null;
 
-  if (trusted === "dpo-token") {
-    if (!transToken) return null;
-    const payment = await deps.loadPayment(transToken, null, true);
-    if (!payment) return null;
+  if (tokenOnly && transToken) {
     const verification = await deps.verifyToken(transToken);
+    if (!dpoReferencesMatch(payment, verification)) return null;
     if (!dpoVerificationGrantsAccess(verification, payment.company_ref)) return null;
     return { payment, verification, transToken };
   }
-
-  if (trusted !== "user" || !userId) return null;
-  const payment = await deps.loadPayment(transToken, companyRef, false);
-  if (!payment || payment.user_id !== userId) return null;
   return { payment, verification: null, transToken };
 }

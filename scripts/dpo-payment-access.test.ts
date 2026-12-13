@@ -12,6 +12,7 @@ import {
   decideCancelAfterVerify,
   dpoCancelOutcome,
   dpoCancelRowUpdate,
+  dpoPaymentTotalMatches,
   dpoVerificationGrantsAccess,
   resolveDpoPaymentAccess,
   trustForCheckoutCaller,
@@ -86,6 +87,20 @@ test("user mismatch denies access", async () => {
   assert.deepEqual(calls.verify, []);
 });
 
+test("a payment reference and token must identify the same checkout in every mode", async () => {
+  for (const trusted of ["user", "webhook", "dpo-token"] as const) {
+    const { calls, deps } = tracker(payment(), verified("000"));
+    const caller = { trusted, userId: "user-1" };
+    for (const fields of [
+      { companyRef: "RSH-OWNED", transToken: "OTHER" },
+      { companyRef: "RSH-OTHER", transToken: "TOKEN-1" },
+    ]) {
+      assert.equal(await resolveDpoPaymentAccess({ ...caller, ...fields }, deps), null, trusted);
+    }
+    assert.deepEqual(calls.verify, []);
+  }
+});
+
 test("undefined, null, and empty user ids fail closed in user mode", async () => {
   const userIds: Array<string | null | undefined> = [undefined, null, "", "   "];
   for (const userId of userIds) {
@@ -158,6 +173,7 @@ test("no signed-in user with only a company reference is denied", async () => {
 
 test("a token DPO does not recognize is denied, including companyRef fallback", async () => {
   const denied: DpoTokenVerification[] = [
+    { ...verified("000"), transToken: "OTHER" },
     verified("801"),
     verified("902"),
     verified("950"),
@@ -224,16 +240,58 @@ test("recognized DPO transaction results grant token access and request errors d
   assert.equal(dpoVerificationGrantsAccess(verified("000", null), "RSH-OWNED"), true);
 });
 
-test("DPO result 000 does not cancel the payment", () => {
-  const outcome = dpoCancelOutcome({ localStatus: "pending", verifyResult: "000" });
-  assert.equal(outcome.writeCancelled, false);
-  assert.equal(outcome.status, "paid");
+const pendingPayment = { status: "pending", amount: 1000, currency: "NAD" };
+const confirmedTotal = { transactionAmount: "1000.00", transactionCurrency: "NAD" };
+
+test("DPO must explicitly confirm the stored currency", () => {
+  for (const transactionCurrency of [null, "", "   ", "USD", "NA"]) {
+    const total = { ...confirmedTotal, transactionCurrency };
+    assert.equal(dpoPaymentTotalMatches(pendingPayment, total), false, String(transactionCurrency));
+  }
+  assert.equal(dpoPaymentTotalMatches(pendingPayment, { ...confirmedTotal, transactionCurrency: "nad" }), true);
+  const usd = { ...pendingPayment, currency: "USD" };
+  assert.equal(dpoPaymentTotalMatches(usd, confirmedTotal), false);
+  assert.equal(dpoPaymentTotalMatches(usd, { ...confirmedTotal, transactionCurrency: "USD" }), true);
 });
 
-test("DPO result 001 does not cancel the payment", () => {
-  const outcome = dpoCancelOutcome({ localStatus: "pending", verifyResult: "001" });
-  assert.equal(outcome.writeCancelled, false);
-  assert.equal(outcome.status, "paid");
+test("DPO must confirm the exact amount, including cents", () => {
+  for (const transactionAmount of [null, "", "999.99", "1000.01", "1000.001", "1e3", "invalid"]) {
+    const total = { ...confirmedTotal, transactionAmount };
+    assert.equal(dpoPaymentTotalMatches(pendingPayment, total), false, String(transactionAmount));
+  }
+  for (const transactionAmount of ["1000", "1000.0", "1000.00", "1000.0000"]) {
+    const total = { ...confirmedTotal, transactionAmount };
+    assert.equal(dpoPaymentTotalMatches(pendingPayment, total), true, transactionAmount);
+  }
+  const fractional = { ...pendingPayment, amount: 19.95 };
+  assert.equal(dpoPaymentTotalMatches(fractional, { ...confirmedTotal, transactionAmount: "19.95" }), true);
+});
+
+test("a success code alone leaves a pending cancel unconfirmed", () => {
+  for (const verifyResult of ["000", "001"]) {
+    const outcome = dpoCancelOutcome({ localStatus: "pending", verifyResult });
+    assert.equal(outcome.status, "pending");
+    assert.equal(outcome.writeCancelled, false);
+    assert.equal(outcome.confirming, true);
+  }
+});
+
+test("a cancel cannot report payment success without a matching amount and currency", async () => {
+  for (const result of ["000", "001"]) {
+    for (const total of [
+      { ...confirmedTotal, transactionCurrency: null },
+      { ...confirmedTotal, transactionCurrency: "USD" },
+      { ...confirmedTotal, transactionAmount: "999.99" },
+    ]) {
+      const decided = await decideCancelAfterVerify({
+        payment: pendingPayment,
+        verify: async () => ({ result, ...total }),
+      });
+      assert.equal(decided.outcome.status, "pending");
+      assert.equal(decided.outcome.confirming, true);
+      assert.equal(decided.update, null);
+    }
+  }
 });
 
 test("a clear not-paid DPO code still cancels a pending payment", () => {
@@ -249,7 +307,7 @@ test("a clear not-paid DPO code still cancels a pending payment", () => {
 test("a verify call that throws does not write cancelled or verify_result", async () => {
   let calls = 0;
   const decided = await decideCancelAfterVerify({
-    localStatus: "pending",
+    payment: pendingPayment,
     verify: async () => {
       calls += 1;
       throw new Error("DPO timed out");
@@ -316,12 +374,15 @@ test("a cancel update that matches 0 rows returns a re-read cancelled or pending
   }
 });
 
-test("000 and 001 stay unpaid in the row and show paid on the page", () => {
-  for (const verifyResult of ["000", "001"]) {
-    const outcome = dpoCancelOutcome({ localStatus: "pending", verifyResult });
+test("verified 000 and 001 stay unpaid in the row and show paid on the cancel page", async () => {
+  for (const result of ["000", "001"]) {
+    const { outcome, update } = await decideCancelAfterVerify({
+      payment: pendingPayment,
+      verify: async () => ({ result, ...confirmedTotal }),
+    });
     assert.equal(outcome.writeCancelled, false);
     assert.equal(outcome.status, "paid");
-    assert.equal(dpoCancelRowUpdate(outcome, verifyResult), null);
+    assert.equal(update, null);
   }
 });
 

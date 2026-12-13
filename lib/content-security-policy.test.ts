@@ -125,14 +125,27 @@ test("img-src allowlist has no wildcards and only the known hosts", () => {
 
 test("CSP is a static header (no nonce) so pages stay cacheable", async () => {
   const csp = securityHeaders({}).filter((h) => h.key.toLowerCase().startsWith("content-security-policy"));
-  assert.equal(csp.length, 1);
+  assert.equal(csp.length, 2);
   assert.equal(csp[0].key, CSP_REPORT_ONLY_HEADER);
   assert.doesNotMatch(csp[0].value, /'nonce-/);
-  assert.equal(securityHeaders({ CSP_ENFORCE: "true" })[0].key, CSP_ENFORCED_HEADER);
+  assert.equal(csp[1].key, CSP_ENFORCED_HEADER);
+  assert.equal(csp[1].value, "base-uri 'self'; object-src 'none'; frame-ancestors 'none'");
+  const full = securityHeaders({ CSP_ENFORCE: "true" }).filter((h) => h.key === CSP_ENFORCED_HEADER);
+  assert.equal(full.length, 1);
+  assert.equal(full[0].value, csp[0].value);
 
   const routes = await nextConfig.headers?.();
   const site = routes?.find((route) => route.source === "/:path*");
   assert.ok(site?.headers?.some((h) => h.key.toLowerCase().startsWith("content-security-policy")));
+});
+
+test("checkout, sign-in and coupon URLs stay out of referrers and shared caches", async () => {
+  const routes = await nextConfig.headers?.();
+  for (const source of ["/checkout/:path*", "/auth/:path*", "/c/:path*", "/opening/unsubscribe"]) {
+    const rule = routes?.find((r) => r.source === source);
+    assert.ok(rule?.headers.some((h) => h.key === "Referrer-Policy" && h.value === "no-referrer"));
+    assert.ok(rule?.headers.some((h) => h.key === "Cache-Control" && h.value.includes("no-store")));
+  }
 });
 
 test("HSTS is one year and does not include subdomains or preload", async () => {

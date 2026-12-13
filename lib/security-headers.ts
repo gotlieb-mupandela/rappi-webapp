@@ -1,4 +1,6 @@
 import {
+  CSP_BASELINE,
+  CSP_ENFORCED_HEADER,
   contentSecurityPolicy,
   cspHeaderName,
   type ContentSecurityPolicyEnv,
@@ -20,12 +22,14 @@ export function securityHeaderEnv(env: Record<string, string | undefined> = proc
  *
  * The Content-Security-Policy is static too (no per-request nonce): a nonce
  * forces every page to render on each visit and disables ISR and CDN caching,
- * which is what kept blowing the Vercel quota. Report-only unless
- * CSP_ENFORCE=true at build time (a redeploy picks up a change).
+ * so enforce the baseline on every build. CSP_ENFORCE=true additionally
+ * enforces the full resource allowlists.
  */
 export function securityHeaders(env: Record<string, string | undefined> = process.env): SecurityHeader[] {
+  const policyHeader = cspHeaderName(env);
   return [
-    { key: cspHeaderName(env), value: contentSecurityPolicy(securityHeaderEnv(env)) },
+    { key: policyHeader, value: contentSecurityPolicy(securityHeaderEnv(env)) },
+    ...(policyHeader === CSP_ENFORCED_HEADER ? [] : [{ key: CSP_ENFORCED_HEADER, value: CSP_BASELINE }]),
     { key: "X-Frame-Options", value: "DENY" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

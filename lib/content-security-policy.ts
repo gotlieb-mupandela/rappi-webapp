@@ -17,13 +17,9 @@ export const CSP_ENFORCED_HEADER = "Content-Security-Policy";
 /** Where the browser POSTs violation reports. Served by app/api/csp-report. */
 export const CSP_REPORT_PATH = "/api/csp-report";
 
-/**
- * Enforcement is a single runtime switch, not a code change: set the env var
- * CSP_ENFORCE=true (e.g. on Vercel) and the policy is sent as the enforcing
- * Content-Security-Policy header; unset or anything else keeps it on
- * Content-Security-Policy-Report-Only. This makes turning the net on — and
- * rolling it straight back — a one-variable flip with no redeploy of code.
- */
+/** Always enforce these directives, even while the resource allowlists are being monitored. */
+export const CSP_BASELINE = "base-uri 'self'; object-src 'none'; frame-ancestors 'none'";
+
 type EnvLike = Record<string, string | undefined>;
 
 export function cspEnforced(env: EnvLike = process.env) {
@@ -102,9 +98,7 @@ export function contentSecurityPolicy(env: ContentSecurityPolicyEnv = {}, nonce?
 
   const directives = [
     "default-src 'self'",
-    "base-uri 'self'",
-    "object-src 'none'",
-    "frame-ancestors 'none'",
+    CSP_BASELINE,
     scriptSrc,
     "style-src 'self' 'unsafe-inline' https://accounts.google.com https://vercel.live",
     // www.facebook.com: the Meta Pixel reports events as /tr image requests.

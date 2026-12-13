@@ -41,6 +41,10 @@ export async function resolveActiveDiscount(raw: unknown): Promise<DiscountRate 
   }
   if (!data) return openingCoupon(admin, code);
 
+  return checkedDiscount(data);
+}
+
+function checkedDiscount(data: { code: string; rate: number }): DiscountRate {
   const rate = Number(data.rate);
   if (!Number.isFinite(rate) || rate <= 0 || rate > 100) throw new DiscountCodeError();
   return { code: data.code, rate };
@@ -59,5 +63,5 @@ async function openingCoupon(admin: ReturnType<typeof createAdminClient>, code: 
     throw new DiscountLookupError();
   }
   if (!data || couponStatus(data) !== "valid") throw new DiscountCodeError();
-  return { code: data.code, rate: Number(data.rate) };
+  return checkedDiscount(data);
 }

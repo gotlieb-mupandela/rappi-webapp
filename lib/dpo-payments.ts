@@ -3,6 +3,8 @@ import {
   DPO_CANCEL_CONFIRMING,
   commitPendingCancel,
   decideCancelAfterVerify,
+  dpoPaymentTotalMatches,
+  dpoReferencesMatch,
   resolveDpoPaymentAccess,
   type DpoPaymentTrust,
 } from "@/lib/dpo-payment-access";
@@ -28,11 +30,6 @@ export type DpoFulfillResult = {
   /** Set when the payment was a layby deposit or instalment. */
   laybyId?: string | null;
 };
-
-function amountsMatch(expected: number, actual: string | null) {
-  if (!actual) return false;
-  return Math.abs(Number(actual) - Number(expected)) < 0.01;
-}
 
 function statusForResult(result: string | null): Payment["status"] {
   switch (result) {
@@ -178,15 +175,12 @@ export async function fulfillDpoPayment(input: {
   }
 
   const verified = access.verification ?? (await verifyToken(token));
+  if (!dpoReferencesMatch(payment, verified)) return PAYMENT_NOT_FOUND;
   const admin = createAdminClient();
   const nextStatus = statusForResult(verified.result);
 
-  if (verified.result === "000" || verified.result === "001") {
-    const currencyOk =
-      !verified.transactionCurrency ||
-      verified.transactionCurrency.toUpperCase() === payment.currency.toUpperCase();
-    const amountOk = amountsMatch(Number(payment.amount), verified.transactionAmount);
-    if (!currencyOk || !amountOk) {
+  if (nextStatus === "paid") {
+    if (!dpoPaymentTotalMatches(payment, verified)) {
       await admin
         .from("payments")
         .update({
@@ -195,7 +189,8 @@ export async function fulfillDpoPayment(input: {
           raw_verify: verified.raw,
           trans_ref: verified.transRef ?? payment.trans_ref,
         })
-        .eq("id", payment.id);
+        .eq("id", payment.id)
+        .neq("status", "paid");
       return {
         ok: false,
         status: "error",
@@ -219,15 +214,15 @@ export async function fulfillDpoPayment(input: {
       .select("*")
       .single();
 
-    const paidPayment = updated ?? { ...payment, status: "paid" as const };
+    if (updated?.status !== "paid") throw new Error("Could not save payment confirmation.");
     try {
-      await sendMetaPurchaseCapi(paidPayment);
+      await sendMetaPurchaseCapi(updated);
     } catch (err) {
       console.error("Meta CAPI Purchase error", err);
     }
 
     return withOrder(
-      paidPayment,
+      updated,
       paidMessage(verified.result, verified.explanation),
       { ok: true, status: "paid" },
     );
@@ -242,7 +237,8 @@ export async function fulfillDpoPayment(input: {
       trans_token: token,
       trans_ref: verified.transRef ?? payment.trans_ref,
     })
-    .eq("id", payment.id);
+    .eq("id", payment.id)
+    .neq("status", "paid");
 
   return {
     ok: false,
@@ -276,12 +272,13 @@ export async function cancelDpoPayment(input: {
   }
 
   const decided = await decideCancelAfterVerify({
-    localStatus: payment.status,
+    payment,
     verify: async () => {
       if (access.verification) return access.verification;
       const token = access.transToken || payment.trans_token;
-      if (!token) return { result: null };
-      return verifyToken(token);
+      if (!token) return null;
+      const verified = await verifyToken(token);
+      return dpoReferencesMatch(payment, verified) ? verified : null;
     },
   });
   if (!decided.update) {

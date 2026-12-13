@@ -42,8 +42,10 @@ export function couponUrl(code: string) {
 
 export function couponStatus(c: Pick<OpeningCoupon, "redeemed_at" | "valid_from" | "valid_until">, now = Date.now()): CouponStatus {
   if (c.redeemed_at) return "used";
-  if (now < Date.parse(c.valid_from)) return "not_active";
-  if (now >= Date.parse(c.valid_until)) return "expired";
+  const from = Date.parse(c.valid_from);
+  const until = Date.parse(c.valid_until);
+  if (!Number.isFinite(from) || !Number.isFinite(until) || from >= until || now < from) return "not_active";
+  if (now >= until) return "expired";
   return "valid";
 }
 
@@ -133,10 +135,15 @@ export function staffCookieValue(staff: string, now = Date.now()) {
 }
 
 export function staffFromCookie(value: string | undefined, now = Date.now()) {
-  if (!value) return null;
-  const [rawWho, exp, sig] = value.split("|");
-  if (!rawWho || !exp || !sig || Number(exp) < now) return null;
-  const who = decodeURIComponent(rawWho);
+  if (!value || !process.env.COUPON_TILL_PIN?.trim()) return null;
+  const [rawWho, exp, sig, extra] = value.split("|");
+  if (!rawWho || !sig || extra !== undefined || !Number.isSafeInteger(Number(exp)) || Number(exp) <= now) return null;
+  let who;
+  try {
+    who = decodeURIComponent(rawWho);
+  } catch {
+    return null;
+  }
   return sameText(sign("till", `${who}|${exp}|${process.env.COUPON_TILL_PIN ?? ""}`), sig) ? who : null;
 }
 
