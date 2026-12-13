@@ -219,7 +219,12 @@ export async function getCatalogLive(): Promise<Product[]> {
   if (liveMemo && Date.now() - liveMemo.at < LIVE_MEMO_TTL_MS) {
     return liveMemo.catalog;
   }
-  return (await loadLiveCatalog()) ?? getOfflineCatalog();
+  try {
+    return (await loadLiveCatalog()) ?? liveMemo?.catalog ?? getOfflineCatalog();
+  } catch (err) {
+    console.error("live catalog failed", err);
+    return liveMemo?.catalog ?? getOfflineCatalog();
+  }
 }
 
 export const getCachedCatalog = cache(getCatalog);

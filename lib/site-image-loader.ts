@@ -18,6 +18,7 @@ export default function siteImageLoader(props: ImageLoaderProps) {
   if (/^(data|blob):/i.test(src)) return src;
   if (/\.svg(\?|#|$)/i.test(src)) return src;
   if (src.startsWith("/") && !src.startsWith("//")) {
+    if (process.env.NODE_ENV === "development") return src;
     return productImageLoader({ ...props, src: `${CANONICAL_SITE_ORIGIN}${src}` });
   }
   return src;

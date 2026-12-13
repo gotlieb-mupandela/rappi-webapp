@@ -13,7 +13,9 @@ import { AUDIENCES, CATEGORIES } from "@/lib/catalog";
 import {
   jomaAccessoriesLinks,
   jomaAudienceLinks,
+  jomaNewCollectionsLinks,
   jomaOfficialKitsLinks,
+  jomaOutletLinks,
 } from "@/lib/joma-nav-links";
 import { useAuth } from "@/lib/stores/auth";
 import { cartCount, useCart } from "@/lib/stores/cart";
@@ -29,7 +31,9 @@ type NavKey =
   | "kids"
   | "shoes"
   | "teamwear"
-  | "accessories";
+  | "accessories"
+  | "outlet"
+  | "newCollections";
 
 type UnderLink = { href: string; label: string };
 
@@ -161,6 +165,7 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
     href: string;
     label: string;
     active: boolean;
+    accent?: boolean;
   }> = [
     { key: "men", href: "/shop/men", label: t("nav.man"), active: activeAudience === "men" },
     { key: "women", href: "/shop/women", label: t("nav.woman"), active: activeAudience === "women" },
@@ -183,6 +188,19 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
       label: t("nav.accessories"),
       active: activeSlug === "balls-bags",
     },
+    {
+      key: "outlet",
+      href: "/promotions",
+      label: t("nav.outlet"),
+      active: pathname === "/promotions",
+    },
+    {
+      key: "newCollections",
+      href: "/new-collections-2027",
+      label: "NEW COLLECTIONS 2027",
+      active: pathname.startsWith("/new-collections-2027"),
+      accent: true,
+    },
   ];
 
   const underLinksByKey: Record<NavKey, UnderLink[]> = {
@@ -198,9 +216,12 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
       { label: "Men", href: "/shop/shoes?audience=men" },
       { label: "Women", href: "/shop/shoes?audience=women" },
       { label: "Kids", href: "/shop/shoes?audience=kids" },
+      { label: "Outlet", href: "/shop/shoes?group=footwear-outlet" },
     ],
     teamwear: jomaOfficialKitsLinks(),
     accessories: JOMA_ACCESSORIES_LINKS,
+    outlet: jomaOutletLinks(),
+    newCollections: jomaNewCollectionsLinks(),
   };
 
   const iconBtn =
@@ -277,7 +298,8 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
                     <Link
                       href={item.href}
                       className={cn(
-                        "block whitespace-nowrap px-2.5 py-2 text-[12px] font-bold uppercase tracking-[0.06em] text-[var(--text)] transition-colors hover:bg-[var(--accent-muted)] xl:px-3",
+                        "block whitespace-nowrap px-2 py-2 text-[12px] font-bold uppercase tracking-[0.06em] transition-colors hover:bg-[var(--accent-muted)] xl:px-2.5",
+                        item.accent ? "text-[var(--danger)]" : "text-[var(--text)]",
                         (item.active || menuOpen) && "bg-[var(--accent-muted)]",
                       )}
                       aria-expanded={menuOpen}
@@ -296,6 +318,7 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
                             key={`${item.key}-${i}-${link.href}-${link.label}`}
                             href={link.href}
                             role="menuitem"
+                            onClick={() => setHoveredNav(null)}
                             className="block px-4 py-2.5 text-[13px] leading-snug text-[var(--text)] transition-colors hover:bg-[var(--accent-muted)]"
                           >
                             {link.label}

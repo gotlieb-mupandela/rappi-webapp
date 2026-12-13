@@ -57,6 +57,7 @@ export function HubTile({
   nameSubcategory,
   nameGroup,
   nameKey,
+  subtitle,
   count,
   href,
   compact = false,
@@ -87,6 +88,7 @@ export function HubTile({
   nameSubcategory?: string;
   nameGroup?: { kind: "shoes" | "kids" | "rugby" | "brama" | "footwear" | "apparel"; key: string };
   nameKey?: string;
+  subtitle?: string;
   count?: number;
   href?: string;
   compact?: boolean;
@@ -152,7 +154,7 @@ export function HubTile({
 
   if (folder) {
     return (
-      <Link
+      <Link prefetch={false}
         href={to}
         className={cn(
           "joma-folder group relative block w-full bg-white",
@@ -212,7 +214,7 @@ export function HubTile({
   }
 
   return (
-    <Link href={to} className={cn("bento-tile group block h-full min-h-0", className)}>
+    <Link prefetch={false} href={to} className={cn("bento-tile group block h-full min-h-0", className)}>
       <div
         className={cn(
           "media-frame relative h-full overflow-hidden rounded-[1rem] sm:rounded-[1.15rem]",
@@ -292,6 +294,16 @@ export function HubTile({
             >
               {label}
             </p>
+            {subtitle ? (
+              <p
+                className={cn(
+                  "mt-1 text-xs font-medium leading-snug sm:text-sm",
+                  light ? "text-[var(--muted)]" : "text-white/90",
+                )}
+              >
+                {subtitle}
+              </p>
+            ) : null}
           </div>
         ) : null}
       </div>

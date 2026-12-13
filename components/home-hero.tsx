@@ -8,19 +8,24 @@ import { hubNav } from "@/lib/i18n/labels";
 import type { Product } from "@/lib/types";
 
 const TEAMWEAR_COVER = "/brand/hub-teampro-2026.webp";
+const RUNNING_COVER = "/brand/hub-running-editorial.jpg";
+const LIFESTYLE_COVER = "/brand/hub-lifestyle-editorial.jpg?v=2";
+const FOOTWEAR_COVER = "/brand/hub-footwear-editorial.jpg?v=2";
+const HYBRID_COVER = "/brand/hub-hybrid-editorial.jpg";
 
 export function HomeHero({
   sportswearCover,
   sportswearProduct,
-  shoesCover,
+  shoesCover = FOOTWEAR_COVER,
   shoesProduct,
-  lifestyleCover,
+  lifestyleCover = LIFESTYLE_COVER,
   lifestyleProduct,
-  runningCover,
+  runningCover = RUNNING_COVER,
   runningProduct,
+  hybridCover = HYBRID_COVER,
   kidsCover,
   kidsProduct,
-  kidsHref = "/shop/kids",
+  kidsHref = "/shop/shoes?group=running",
 }: {
   sportswearCover?: string;
   sportswearProduct?: Product;
@@ -30,6 +35,7 @@ export function HomeHero({
   lifestyleProduct?: Product;
   runningCover?: string;
   runningProduct?: Product;
+  hybridCover?: string;
   kidsCover?: string;
   kidsProduct?: Product;
   kidsHref?: string;
@@ -49,8 +55,8 @@ export function HomeHero({
         <BlackFridayBanner />
         {/*
           Joma-style 2×4 bento:
-          [ teamwear 2 ] [ sport 1 ] [ run 1 ]
-          [ life 1 ] [ shoes 1 ] [ kids 2 ]
+          [ teamwear 2 ] [ sportswear 1 ] [ running 1 ]
+          [ lifestyle 1 ] [ footwear 1 ] [ hybrid 2 ]
           Equal row heights; every tile fills with object-cover.
         */}
         <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-[minmax(12rem,1fr)_minmax(12rem,1fr)] gap-2 sm:gap-2.5 md:grid-cols-4 md:grid-rows-[minmax(14rem,1fr)_minmax(14rem,1fr)] md:gap-3 lg:gap-3.5">
@@ -62,7 +68,7 @@ export function HomeHero({
             size="large"
             fill
             imageFit="cover"
-            imagePosition="object-[center_30%]"
+            imagePosition="object-[center_12%]"
             showLabel
             priority
             className={teamwear.className}
@@ -71,13 +77,14 @@ export function HomeHero({
           <HubTile
             slug="sportswear"
             name={hubNav("sportswear", t)}
-            href="/category/sportswear"
+            href="/shop/men?group=teamwear-pro-2026"
             product={sportswearProduct}
             imageSrc={sportswearCover}
             size="medium"
             fill
             imageFit="cover"
             imagePosition="object-top"
+            priority
             className={sportswear.className}
           />
 
@@ -90,7 +97,8 @@ export function HomeHero({
             size="medium"
             fill
             imageFit="cover"
-            imagePosition="object-[center_20%]"
+            imagePosition="object-[center_18%]"
+            priority
             className={running.className}
           />
 
@@ -103,14 +111,14 @@ export function HomeHero({
             size="medium"
             fill
             imageFit="cover"
-            imagePosition="object-center"
+            imagePosition="object-[center_18%]"
             className={lifestyle.className}
           />
 
           <HubTile
             slug="shoes"
             nameHub="shoes"
-            href="/category/shoes"
+            href="/shop/shoes"
             product={shoesProduct}
             imageSrc={shoesCover}
             size="medium"
@@ -121,15 +129,16 @@ export function HomeHero({
           />
 
           <HubTile
-            slug="kids"
-            nameAudience="kids"
+            slug="hybrid-performance"
+            name="RAPPI PERFORMANCE & HYBRID"
+            subtitle="When every second counts, gear makes all the difference."
             href={kidsHref}
             product={kidsProduct}
-            imageSrc={kidsCover}
+            imageSrc={kidsCover ?? hybridCover}
             size="large"
             fill
-            tone={kids.tone}
-            labelPosition="center"
+            tone="dark"
+            labelPosition="bottom"
             imageFit="cover"
             imagePosition="object-center"
             className={kids.className}

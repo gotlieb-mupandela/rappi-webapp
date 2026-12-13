@@ -82,8 +82,17 @@ export function jomaAccessoriesLinks(): JomaAudienceLink[] {
 
 export function jomaOfficialKitsLinks(): JomaAudienceLink[] {
   return [
+    { label: "OFFICIAL TEAM COLLECTIONS", href: "/teamwear?view=kits" },
     { label: "COMMITTEES AND FEDERATIONS", href: "/teamwear?view=kits&group=kits-federations" },
     { label: "SPECIAL EDITIONS", href: "/teamwear?view=kits&group=kits-special" },
+  ];
+}
+
+export function jomaNewCollectionsLinks(): JomaAudienceLink[] {
+  return [
+    { label: "Footwear FW27", href: "/new-collections-2027?tab=footwear" },
+    { label: "Textiles FW27", href: "/new-collections-2027?tab=textiles" },
+    { label: "Teamwear 2027", href: "/new-collections-2027?tab=teamwear" },
   ];
 }
 
