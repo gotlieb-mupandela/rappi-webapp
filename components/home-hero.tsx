@@ -75,8 +75,8 @@ export function HomeHero({
           />
 
           <HubTile
-            slug="sportswear"
-            name={hubNav("sportswear", t)}
+            slug="teamwear-pro"
+            name={t("home.tileTeamwearPro")}
             href="/shop/men?group=teamwear-pro-2026"
             product={sportswearProduct}
             imageSrc={sportswearCover}
@@ -103,9 +103,9 @@ export function HomeHero({
           />
 
           <HubTile
-            slug="lifestyle"
-            nameHub="lifestyle"
-            href="/category/lifestyle"
+            slug="ss27-retail"
+            name={t("home.tileSs27Retail")}
+            href="/ss27-retail"
             product={lifestyleProduct}
             imageSrc={lifestyleCover}
             size="medium"

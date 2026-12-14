@@ -30,7 +30,16 @@ def norm(v):
     v=re.sub(r'[^a-z0-9]+',' ',v).strip()
     return ''.join(w[:-1] if w.endswith('s') else w for w in v.split())
 JUNK=re.compile(r'available until|n\.o\.s|last season|special offers|^\d{8}_|\.(jpg|png)$|\|',re.I)
-rows=json.load(open(TILES))
+# Our folders the portal renamed in place (same slot, same products): key -> new portal name.
+RENAMES={"jp-f4e2178672":"Lille","jp-2684f1deb2":"Combi premium","jp-6a696e3092":"Combi premium","jp-bcdee82e4f":"Combi premium",
+"jp-916ee19d09":"Fitness / Gym","jp-772af1d537":"Fitness / Gym","resort":"Travel","w-resort":"Travel",
+"jp-5b72efa5d7":"Olimpiada","jp-55646be11b":"Sudaderas","jp-e1cfebfe5c":"Inter JP Financial FS","jp-b809acf752":"Inter JP Financial FS 26/27",
+"k1214b-tracksuits":"Tracksuit & Set"}
+# Never fuzzy-pair these (an older season is not the new one).
+NO_FUZZY={"jp-e2eef8a985"}
+# Labels the owner chose on purpose; the portal name is not applied.
+KEEP_LABEL={"flow"}
+rows=json.load(open(TILES,encoding='utf-8'))
 kids=collections.OrderedDict(); img={}
 for r in rows:
     p=html.unescape(r['path']); l=html.unescape(r['label']).strip()
@@ -44,8 +53,8 @@ for r in rows:
     if norm(l) not in [norm(x) for x in lst]: lst.append(l)
     u=r.get('image_url','')
     if u.startswith('http') and 'no-image' not in u: img.setdefault(pk+(norm(l),),u)
-ours=json.load(open(OURS))
-ourimg=json.load(open(os.path.join(ROOT,'data/joma-tile-images.json')))
+ours=json.load(open(OURS,encoding='utf-8'))
+ourimg=json.load(open(os.path.join(ROOT,'data/joma-tile-images.json'),encoding='utf-8'))
 ROOTS=[('Man',['Home','Man']),('Woman',['Home','Woman']),('Children',['Home','Children']),('Footwear',['Home','Footwear','MAN']),('FootwearWoman',['Home','Footwear','WOMAN']),
 ('FootwearJunior',['Home','Footwear','Junior']),('Accessories',['Home','Accessories']),('Outlet',['Home','Outlet']),('OfficialKits',['Home','Official Kits'])]
 import difflib
@@ -63,10 +72,13 @@ def walk(nodes,ppath,our_path,pkey):
     matched=[]; used=set()
     pairs={}
     for n in nodes:
-        k=norm(n['label'])
-        if k in pn: pairs[n['key']]=pn.index(k); used.add(pn.index(k))
+        r=RENAMES.get(n['key'])
+        if r and norm(r) in pn and pn.index(norm(r)) not in used: pairs[n['key']]=pn.index(norm(r)); used.add(pn.index(norm(r)))
     for n in nodes:
-        if n['key'] in pairs or n['key'] in DOUBT: continue
+        k=norm(n['label'])
+        if n['key'] not in pairs and k in pn and pn.index(k) not in used: pairs[n['key']]=pn.index(k); used.add(pn.index(k))
+    for n in nodes:
+        if n['key'] in pairs or n['key'] in DOUBT or n['key'] in NO_FUZZY: continue
         for i,l in enumerate(portal):
             if i not in used and close(n['label'].lower(),l.lower()):
                 pairs[n['key']]=i; used.add(i); rep['fuzzy_pairs'].append(f"{n['label']} ~ {l}"); break
@@ -75,7 +87,7 @@ def walk(nodes,ppath,our_path,pkey):
         if n['key'] in pairs:
             i=pairs[n['key']]; matched.append((i,n)); k=pn[i]
             pl=portal[i]
-            if pl.strip().lower()!=n['label'].strip().lower(): rep['name_diff'].append(f"{' > '.join(our_path+[n['label']])} -> portal '{pl}'"); label_fix[n['key']]=display_label(pl)
+            if display_label(pl.strip())!=n['label'].strip() and n['key'] not in KEEP_LABEL: rep['name_diff'].append(f"{' > '.join(our_path+[n['label']])} -> portal '{pl}'"); label_fix[n['key']]=display_label(pl)
             pimg=img.get(pk+(k,))
             if pimg:
                 struct_img[n['key']]=pimg
@@ -106,19 +118,21 @@ for k in ['missing_with_products','missing_no_products','fuzzy_pairs','missing',
 # landing tiles vs portal root children
 LP={'men':('Man',['Home','Man']),'women':('Woman',['Home','Woman']),'kids':('Children',['Home','Children']),'footwear':('Footwear',['Home','Footwear']),
 'accessories':('Accessories',['Home','Accessories']),'outlet':('Outlet',['Home','Outlet']),'official-kits':('OfficialKits',['Home','Official Kits']),'teams':('Teams',['Home','Man','Teamwear'])}
+# Landing tiles the portal renamed in place: our tile label -> portal name.
+LANDING_RENAMES={"RESORT":"Travel","12-14 YEAR OLD BOY":"12-14 year boy","12-14 YEAR OLD GIRL":"12-14 year girl"}
 landing={}
 for page,(name,pp) in LP.items():
     portal=kids.get(tuple(norm(x) for x in pp),[]); pn=[norm(x) for x in portal]
     rows=[]
     for lab in ours['landing'][name]:
-        k=norm(lab)
+        k=norm(LANDING_RENAMES.get(lab,lab))
         if k in pn:
             i=pn.index(k); rows.append((i,lab,portal[i]))
             if portal[i]!=lab and portal[i].lower()!=lab.lower(): rep['landing_name_diff'].append(f"{page}: {lab} -> {portal[i]}")
         else: rows.append((999,lab,None)); rep['landing_extra'].append(f"{page}: {lab}")
     seq=[r[0] for r in rows if r[0]<999]
     if seq!=sorted(seq): rep['landing_wrong_order'].append(page)
-    landing[page]={'order':[r[1] for r in sorted(rows,key=lambda r:r[0])],'labels':{r[1]:display_label(r[2]) for r in rows if r[2] and r[2].lower()!=r[1].lower()}}
+    landing[page]={'order':[r[1] for r in sorted(rows,key=lambda r:r[0])],'labels':{r[1]:display_label(r[2]) for r in rows if r[2] and display_label(r[2])!=r[1]}}
 FIX['landing']=landing
 FIX['images']={k:v for k,v in sorted(FIX['images'].items())}
 json.dump(FIX,open(os.path.join(ROOT,'data/joma-portal-structure.json'),'w'),indent=1,ensure_ascii=False)

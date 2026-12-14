@@ -197,7 +197,7 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
     {
       key: "newCollections",
       href: "/new-collections-2027",
-      label: "NEW COLLECTIONS 2027",
+      label: "New collections 2027",
       active: pathname.startsWith("/new-collections-2027"),
       accent: true,
     },
@@ -209,13 +209,13 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
     kids: [
       { label: "1-4 years", href: "/shop/kids?group=kids-1-4" },
       { label: "6-10 years", href: "/shop/kids?group=kids-6-10" },
-      { label: "12-14 year old boy", href: "/shop/kids?group=kids-12-14-boy" },
-      { label: "12-14 year old girl", href: "/shop/kids?group=kids-12-14-girl" },
+      { label: "12-14 year boy", href: "/shop/kids?group=kids-12-14-boy" },
+      { label: "12-14 year girl", href: "/shop/kids?group=kids-12-14-girl" },
     ],
     shoes: [
-      { label: "Men", href: "/shop/shoes?audience=men" },
-      { label: "Women", href: "/shop/shoes?audience=women" },
-      { label: "Kids", href: "/shop/shoes?audience=kids" },
+      { label: "Man", href: "/shop/shoes?audience=men" },
+      { label: "Woman", href: "/shop/shoes?audience=women" },
+      { label: "Junior", href: "/shop/shoes?audience=kids" },
       { label: "Outlet", href: "/shop/shoes?group=footwear-outlet" },
     ],
     teamwear: jomaOfficialKitsLinks(),

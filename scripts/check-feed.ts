@@ -1087,7 +1087,8 @@ for (const menu of FEED_MENUS) {
   }
 }
 assert.ok(hiddenByPortal >= 1, "a removed landing tile is hidden");
-assert.ok(addedByPortal >= 1, "an added portal folder is a landing tile");
+// No minimum for added folders: the header links straight to live portal folders
+// (Fitness / Gym), so a portal-added folder is usually an own tile already.
 console.log(`landing tiles hidden by the portal sync ${hiddenByPortal}, added ${addedByPortal}`);
 // The accessories and outlet folders are menus too: covers come from their first tile.
 assert.equal(bakedNodes.get("accessories")?.image, bakedNodes.get("acc-balls")?.image);

@@ -172,19 +172,18 @@
    "twv-combi-premium"
   ],
   "tw-handball": [
-   "twh-phoenix-iii",
    "twh-winner-iv",
    "twh-championship-viii",
    "twh-dinamo-ii",
    "twh-dinamo",
    "twh-hispa-v",
+   "twh-phoenix-iii",
    "twh-teamwork",
    "twh-championship-vii",
    "twh-olimpiada",
    "twh-strong",
    "jp-6a696e3092",
-   "twh-accessories",
-   "twh-combi-premium"
+   "twh-accessories"
   ],
   "tw-coach": [
    "coach-pasarela",
@@ -699,8 +698,8 @@
    "k14-tw-jackets-winner-ii",
    "k14-tw-jackets-campus-iii",
    "k14-tw-jackets-supernova-iii",
-   "k14-tw-jackets-combi-premium",
    "k14-tw-jackets-winner",
+   "k14-tw-jackets-combi-premium",
    "k14-tw-jackets-academy-iv",
    "k14-tw-jackets-combi",
    "k14-tw-jackets-cairo-ii",
@@ -1710,6 +1709,7 @@
   "outlet-price-1099-1599": [],
   "outlet-price-from-1599": [],
   "root:Outlet": [
+   "outlet-promotions",
    "outlet-footwear",
    "outlet-sweatshirt-jacket",
    "jp-8dd93a2ea5",
@@ -1726,9 +1726,7 @@
    "outlet-price-699-799",
    "outlet-price-799-1099",
    "outlet-price-1099-1599",
-   "outlet-price-from-1599",
-   "outlet-promotions",
-   "outlet-apparel-byear"
+   "outlet-price-from-1599"
   ],
   "kit-fed-rfea": [],
   "kit-fed-coe": [],
@@ -1823,21 +1821,21 @@
   ]
  },
  "labels": {
-  "training-polyester": "POLYESTER",
-  "poly-picasho-city": "PICACHO CITY",
-  "poly-campus-street": "CAMPUS STRET",
-  "training-cotton": "COTTON",
-  "raincoats-windbreakers": "RAINCOATS/WINDBREAKERS",
-  "tw-football": "SOCCER / FUTSAL",
-  "tw-pants-corto": "SHORTS",
-  "tw-medias": "SOCKS",
-  "twb-kansas-set": "KANSAS SET",
-  "twb-aro": "ARO(REVERSIBLE)",
-  "tw-coach": "COACH",
-  "coach-confort-classic": "COMFORT CLASSIC",
-  "tw-arbitro": "REFEREE",
-  "tw-keeper": "GOALIE",
-  "tp-volleyball": "VOLLEY",
+  "training-polyester": "Polyester",
+  "poly-picasho-city": "Picacho City",
+  "poly-campus-street": "Campus Street",
+  "training-cotton": "Cotton",
+  "raincoats-windbreakers": "Raincoats/Windbreakers",
+  "tw-football": "Soccer / Futsal",
+  "tw-pants-corto": "Shorts",
+  "tw-medias": "Socks",
+  "twb-kansas-set": "Kansas Set",
+  "twb-aro": "Aro(reversible)",
+  "tw-coach": "Coach",
+  "coach-confort-classic": "Confort classic",
+  "tw-arbitro": "Referee",
+  "tw-keeper": "Goalie",
+  "tp-volleyball": "Volley",
   "rt-teamwear-collections": "Teamwer collections",
   "rt-tw-picasho-city": "PICACHO CITY",
   "rt-tw-basicos": "BASICS",
@@ -1846,16 +1844,16 @@
   "ls-basicos": "Basics",
   "brama-intimi": "Intimate",
   "athletes-combat": "Athletes / Combat",
-  "wtw-polyester": "POLYESTER",
-  "wtw-cotton": "COTTON",
-  "wouter-chubasqueros": "RAINCOATS",
-  "wtw-football": "SOCCER/FUTSAL",
-  "wtw-pants-corto": "SHORT",
-  "wtw-medias": "SOCKS",
-  "wb-pants-corto": "SHORT",
-  "wtw-keeper": "GOALKEEPER",
-  "wtw-arbitro": "REFEREE",
-  "wtw-coach": "COACH",
+  "wtw-polyester": "Polyester",
+  "wtw-cotton": "Cotton",
+  "wouter-chubasqueros": "Raincoats",
+  "wtw-football": "Soccer/Futsal",
+  "wtw-pants-corto": "Short",
+  "wtw-medias": "Socks",
+  "wb-pants-corto": "Short",
+  "wtw-keeper": "Goalkeeper",
+  "wtw-arbitro": "Referee",
+  "wtw-coach": "Coach",
   "running-trail-woman": "Running/Trail",
   "w-cycling": "Cycling/Triathlon",
   "wrk-tw-basicos": "BASICS",
@@ -1865,19 +1863,19 @@
   "wbrama-intimi": "Intimate",
   "w-athletes-combat": "Athletes / Combat",
   "kids-1-4": "1-4 years",
-  "k14-tw-tshirts": "T-SHIRTS & SETS",
-  "k14-tw-tracksuit": "TRACK-SUIT",
+  "k14-tw-tshirts": "T-shirts & sets",
+  "k14-tw-tracksuit": "Track-suit",
   "k14-tw-pants-pants-cortos": "Shorts",
   "k14-tw-pants-pants-largos": "Long pants",
-  "k14-outerwear-chubasqueros": "RAINCOATS",
-  "k14-outerwear-anoracks-jackets": "ANORAKS/JACKETS",
+  "k14-outerwear-chubasqueros": "Raincoats",
+  "k14-outerwear-anoracks-jackets": "Anoraks/Jackets",
   "k14-pants-pants-cortos": "Shorts",
   "k14-pants-pants-largos": "Long pants",
   "kids-6-10": "6-10 years",
   "k610-tw-tshirts": "T-shirts & sets",
   "k610-tw-tracksuit": "Track-suit",
-  "k610-pants-tights-pants-corto": "SHORTS",
-  "kids-12-14-boy": "12-14 year old boy",
+  "k610-pants-tights-pants-corto": "Shorts",
+  "kids-12-14-boy": "12-14 year boy",
   "k1214b-tw-training-tshirts": "T-shirts & sets",
   "k1214b-tw-training-tracksuit": "Track-suit",
   "k1214b-tw-running-elite-x": "Elite X",
@@ -1886,25 +1884,25 @@
   "k1214b-tw-football-tshirts": "T-shirts & Sets",
   "k1214b-tw-football-pants-corto": "Shorts",
   "k1214b-tw-football-medias": "Socks",
-  "k1214b-tw-portero": "GOALIE",
-  "k1214b-tw-volleyball": "VOLLEY",
+  "k1214b-tw-portero": "Goalie",
+  "k1214b-tw-volleyball": "Volley",
   "k1214b-tw-volleyball-shorts": "Short",
   "k1214b-tw-outerwear-chubasqueros-windbreakers": "Raincoats/Windbreakers",
-  "k1214b-outerwear-chubasqueros-windbreakers": "RAINCOATS/WINDBREAKERS",
-  "k1214b-pants-pants-corto": "SHORTS",
-  "kids-12-14-girl": "12-14 year old girl",
+  "k1214b-outerwear-chubasqueros-windbreakers": "Raincoats/Windbreakers",
+  "k1214b-pants-pants-corto": "Shorts",
+  "kids-12-14-girl": "12-14 year girl",
   "k1214g-tw-training-tshirts": "T-shirts & Sets",
   "k1214g-tw-training-jackets": "Jackets, sweatshirts & tracksuits",
   "k1214g-tw-training-pants-pants-cortos": "Shorts",
   "k1214g-tw-training-pants-pants-largos": "Long pants",
-  "k1214g-tw-portera": "PORTRESS",
-  "k1214g-tw-outwear": "OUTERWEAR",
+  "k1214g-tw-portera": "Portress",
+  "k1214g-tw-outwear": "Outerwear",
   "k1214g-tw-outwear-chubasqueros": "Raincoats",
-  "k1214g-racket": "RACKETS SPORTS",
-  "k1214g-racket-basicos": "RACKET BASICS",
-  "k1214g-racket-tracksuit-and-jackets": "TRACKSUITS & JACKETS",
-  "k1214g-racket-skirts-and-pants": "SKIRTS & TROUSERS",
-  "k1214g-outerwear-chubasqueros": "RAINCOATS",
+  "k1214g-racket": "Rackets sports",
+  "k1214g-racket-basicos": "Racket basics",
+  "k1214g-racket-tracksuit-and-jackets": "Tracksuits & Jackets",
+  "k1214g-racket-skirts-and-pants": "Skirts & Trousers",
+  "k1214g-outerwear-chubasqueros": "Raincoats",
   "se-padel": "Padel",
   "football-surfaces": "Soccer",
   "football-fg": "Semi-dry and hard terrain",
@@ -1915,30 +1913,107 @@
   "flow": "Flow",
   "sandals": "Comfort Sandals",
   "wf-se-padel": "Padel",
-  "wf-football-surfaces": "SOCCER",
+  "wf-football-surfaces": "Soccer",
   "wf-football-fg": "Semi-dry and hard terrain",
   "wf-football-ag": "Artificial grass",
   "wf-football-sg": "Soft ground",
-  "wf-padel-shoes": "PADEL",
-  "wf-comfort": "COMFORT",
-  "wf-sandals": "COMFORT SANDALS",
-  "kids-football": "SOCCER",
-  "kids-comfort": "COMFORT",
-  "kids-colegial": "SCHOOLBOY",
-  "acc-gloves-portero": "GOALKEEPER GLOVES",
-  "acc-medias": "SOCKS",
-  "acc-teamwear": "TEAMWEAR ACCESSORIES",
-  "acc-running": "RUNNING ACCESSORIES",
-  "acc-racket": "RACKET ACCESSORIES",
-  "acc-outdoor": "OUTDOOR ACCESSORIES",
-  "acc-fitness-gym": "FITNESS / GYM ACCESSORIES",
-  "acc-tiendas": "ACCESSORIES STORES",
+  "wf-padel-shoes": "Padel",
+  "wf-comfort": "Comfort",
+  "wf-sandals": "Comfort Sandals",
+  "kids-football": "Soccer",
+  "kids-comfort": "Comfort",
+  "kids-colegial": "Schoolboy",
+  "acc-gloves-portero": "Goalkeeper gloves",
+  "acc-medias": "Socks",
+  "acc-teamwear": "Teamwear accessories",
+  "acc-running": "Running accessories",
+  "acc-racket": "Racket Accessories",
+  "acc-outdoor": "Outdoor accessories",
+  "acc-fitness-gym": "Fitness / Gym Accessories",
+  "acc-tiendas": "Accessories stores",
   "acc-teamwear-catalogue": "TEAMWEAR CATALOGUE 2025",
-  "outlet-tracksuit": "TRACK-SUIT",
-  "kits-federations": "COMMITTEES AND FEDERATIONS",
+  "outlet-tracksuit": "Track-suit",
+  "kits-federations": "Committees and Federations",
   "kit-fed-rfea": "RFEA",
   "kit-fed-coe": "COE",
-  "kit-sp-padel": "PADEL"
+  "kit-sp-padel": "Padel",
+  "jp-f4e2178672": "Lille",
+  "twfb-inter-classic": "Inter classic",
+  "twfb-combi-premium": "Combi premium",
+  "jp-2684f1deb2": "Combi premium",
+  "jp-6a696e3092": "Combi premium",
+  "jp-916ee19d09": "Fitness / Gym",
+  "resort": "Travel",
+  "jp-5b72efa5d7": "Olimpiada",
+  "jp-55646be11b": "Sudaderas",
+  "jp-10d4502ee0": "Jersey",
+  "jp-e5260bfa55": "Short",
+  "jp-c75de074a6": "Socks",
+  "jp-6899980be7": "Dinamo II",
+  "jp-bcdee82e4f": "Combi premium",
+  "jp-772af1d537": "Fitness / Gym",
+  "w-resort": "Travel",
+  "k14-tw-jackets": "Jackets & sweatshirts",
+  "jp-0820150721": "T-shirts & polo shirts",
+  "k610-tw-jackets": "Jackets & sweatshirts",
+  "jp-0b5c4d3ed8": "Long trousers",
+  "jp-5a6e964c5c": "Cotton long trousers",
+  "k1214b-tw-training-jackets": "Jackets & sweatshirts",
+  "jp-6abbd6cae7": "Wardrobe essentials",
+  "k1214b-tracksuits": "Tracksuit & Set",
+  "jp-4c26442626": "Long trousers",
+  "jp-65089139cf": "Cotton long trousers",
+  "jp-ca243b7845": "Outlet",
+  "jp-4c1acc01e4": "T-shirts & Polo Shirts",
+  "jp-8bb04e33a5": "Trousers & Leggings",
+  "wf-trail-running": "Trail running",
+  "jp-9278477793": "Racket Sports",
+  "jp-4efa9de538": "Fashion",
+  "jp-8dd93a2ea5": "Swimwear",
+  "jp-9ec1469982": "Official team collections",
+  "jp-af573976c7": "Getafe",
+  "jp-6e32e6263e": "Getafe 26/27",
+  "jp-020789a5f9": "Swansea 26/27",
+  "jp-6e73b4cc68": "Norwich 26/27",
+  "jp-b93bb410a8": "Villareal",
+  "jp-f74b17cf6b": "Villarreal 26/27",
+  "jp-e1cfebfe5c": "Inter JP Financial FS",
+  "jp-b809acf752": "Inter JP Financial FS 26/27",
+  "jp-011bb5b7c6": "Hellas Verona",
+  "jp-4e59e74e99": "Hellas Verona 26/27",
+  "jp-1137a8f9fa": "Hoffenheim",
+  "jp-d388bb3f8a": "Anderlecht",
+  "jp-1b4b09cf9d": "Unicaja Málaga",
+  "jp-697cca878e": "Unicaja Málaga 26/27",
+  "jp-356ef0b97c": "Torino outlet",
+  "jp-248a7c186c": "Torino 26/27",
+  "jp-ca37bf0b68": "Pescara Calcio Outlet",
+  "jp-087e8fc75a": "Pescara Calcio 26/27",
+  "jp-e7cb4a6b94": "Leganés",
+  "jp-842901cf96": "Joventut de Badalona",
+  "jp-398448fd8b": "Joventut de Badalona 26/27",
+  "jp-85ad2ae115": "Brentford 26/27",
+  "jp-560e2fd828": "TSV 1860 Munchen 25/26",
+  "jp-ff5e632990": "TSV 1860 Munchen 26/27",
+  "jp-68f0e42c4f": "El Pozo Murcia",
+  "jp-daae6c648d": "Lorient 25/26",
+  "jp-3d7dac92d2": "Lorient 26/27",
+  "jp-65e111ba9f": "FC Juarez",
+  "jp-13940718bd": "FC Juarez 26/27",
+  "jp-ad252f117c": "ACF Fiorentina 26/27",
+  "jp-ec727387b6": "Real Sociedad 26/27",
+  "jp-561330da6e": "Texas Ranchers",
+  "jp-5ca8e632d8": "Las Vegas Lights",
+  "jp-8cbc8d4ca8": "Perugia Calcio 26/27",
+  "jp-1f645cc0e9": "Trabzonspor 26/27",
+  "jp-235f5c67cb": "Romanian Football Federation 2025",
+  "jp-52d5f4276a": "COE Winter Olympics",
+  "jp-be82ac987c": "Spanish Rugby Federation",
+  "jp-54d59eb49d": "Spanish Handball Federation",
+  "jp-ede674d753": "Honduran Football Federation",
+  "jp-eb8f55ff01": "Spanish Futsal Federation",
+  "jp-b81ce006e6": "Ediciones especiales SS27",
+  "jp-ab53e10c19": "Fútbol Retro Mundial 2026"
  },
  "images": {
   "acc-balls": "https://v1.joma-sport.net/files/0001/h1bk2b91212b127y123ydhe783737371/web.system/links/20260129_115549_balones-gris_collection.jpg",
@@ -3224,19 +3299,29 @@
     "CYCLING",
     "RACKET SPORTS",
     "HIKING / OUTDOOR",
+    "FITNESS / GYM",
     "Águila Line",
     "LIFESTYLE",
     "RESORT",
     "BEACHWEAR",
     "UNDERWEAR / BRAMA",
     "ATHLETES / COMBAT",
-    "ELITE CLUB",
-    "FITNESS / GYM"
+    "ELITE CLUB"
    ],
    "labels": {
+    "TEAMWEAR": "Teamwear",
+    "TEAMWEAR PRO 2026": "Teamwear Pro 2026",
     "RUNNING / TRAILRUNNING": "Running / Trail",
     "CYCLING": "Cycling / Triathlon",
-    "ATHLETES / COMBAT": "Athletes / Combat"
+    "RACKET SPORTS": "Racket sports",
+    "HIKING / OUTDOOR": "Hiking / Outdoor",
+    "FITNESS / GYM": "Fitness / Gym",
+    "LIFESTYLE": "Lifestyle",
+    "RESORT": "Travel",
+    "BEACHWEAR": "Beachwear",
+    "UNDERWEAR / BRAMA": "Underwear / Brama",
+    "ATHLETES / COMBAT": "Athletes / Combat",
+    "ELITE CLUB": "Elite club"
    }
   },
   "women": {
@@ -3246,6 +3331,7 @@
     "RUNNING / TRAILRUNNING",
     "CYCLING",
     "RACKET SPORTS",
+    "FITNESS / GYM",
     "HIKING / OUTDOOR",
     "LIFESTYLE",
     "Águila Line",
@@ -3253,15 +3339,22 @@
     "BEACHWEAR",
     "UNDERWEAR / BRAMA",
     "ATHLETES / COMBAT",
-    "ELITE CLUB",
-    "FITNESS / GYM"
+    "ELITE CLUB"
    ],
    "labels": {
+    "TEAMWEAR": "Teamwear",
+    "TEAMWEAR PRO 2026": "Teamwear Pro 2026",
     "RUNNING / TRAILRUNNING": "Running/Trail",
     "CYCLING": "Cycling/Triathlon",
+    "RACKET SPORTS": "Racket sports",
+    "FITNESS / GYM": "Fitness / Gym",
     "HIKING / OUTDOOR": "Hiking/Outdoor",
+    "LIFESTYLE": "Lifestyle",
+    "RESORT": "Travel",
+    "BEACHWEAR": "Beachwear",
     "UNDERWEAR / BRAMA": "Underwear/Brama",
-    "ATHLETES / COMBAT": "Athletes / Combat"
+    "ATHLETES / COMBAT": "Athletes / Combat",
+    "ELITE CLUB": "Elite club"
    }
   },
   "kids": {
@@ -3271,7 +3364,12 @@
     "12-14 YEAR OLD BOY",
     "12-14 YEAR OLD GIRL"
    ],
-   "labels": {}
+   "labels": {
+    "1-4 YEARS": "1-4 years",
+    "6-10 YEARS": "6-10 years",
+    "12-14 YEAR OLD BOY": "12-14 year boy",
+    "12-14 YEAR OLD GIRL": "12-14 year girl"
+   }
   },
   "footwear": {
    "order": [
@@ -3281,9 +3379,10 @@
     "OUTLET"
    ],
    "labels": {
-    "MEN": "MAN",
-    "WOMEN": "WOMAN",
-    "KIDS": "JUNIOR"
+    "MEN": "Man",
+    "WOMEN": "Woman",
+    "KIDS": "Junior",
+    "OUTLET": "Outlet"
    }
   },
   "accessories": {
@@ -3304,25 +3403,25 @@
     "Teamwear Catalogue"
    ],
    "labels": {
-    "Gloves portero": "GOALKEEPER GLOVES",
-    "Medias": "SOCKS",
-    "Accessories teamwear": "TEAMWEAR ACCESSORIES",
-    "Accessories running": "RUNNING ACCESSORIES",
-    "Accessories of Racket": "RACKET ACCESSORIES",
-    "Accessories Outdoor": "OUTDOOR ACCESSORIES",
-    "Accessories Fitness / Gym": "FITNESS / GYM ACCESSORIES",
-    "Accessories tiendas": "ACCESSORIES STORES",
-    "Teamwear Catalogue": "TEAMWEAR CATALOGUE 2025"
+    "Gloves portero": "Goalkeeper gloves",
+    "Medias": "Socks",
+    "Accessories teamwear": "Teamwear accessories",
+    "Accessories running": "Running accessories",
+    "Accessories of Racket": "Racket Accessories",
+    "Accessories Outdoor": "Outdoor accessories",
+    "Accessories Fitness / Gym": "Fitness / Gym Accessories",
+    "Accessories tiendas": "Accessories stores"
    }
   },
   "outlet": {
    "order": [
+    "PROMOTIONS",
     "FOOTWEAR",
     "SWEATSHIRT / JACKET",
     "T-shirt / Top",
     "PANTS / SHORTS",
     "ANORAK",
-    "Tracksuit",
+    "TRACK-SUIT",
     "JUNIOR",
     "1.99 - 2.99",
     "2.99 - 3.99",
@@ -3333,20 +3432,28 @@
     "7.99 - 10.99",
     "10.99 - 15.99",
     "FROM 15.99",
-    "PROMOTIONS",
     "Apparel by year"
    ],
    "labels": {
-    "Tracksuit": "TRACK-SUIT"
+    "PROMOTIONS": "Promotions",
+    "FOOTWEAR": "Footwear",
+    "SWEATSHIRT / JACKET": "Sweatshirt / Jacket",
+    "PANTS / SHORTS": "Pants / Shorts",
+    "ANORAK": "Anorak",
+    "TRACK-SUIT": "Track-suit",
+    "JUNIOR": "Junior",
+    "FROM 15.99": "From 15.99"
    }
   },
   "official-kits": {
    "order": [
     "COMMITTEES AND FEDERATIONS",
-    "SPECIAL EDITIONS",
-    "SPONSOR REPLICAS"
+    "SPECIAL EDITIONS"
    ],
-   "labels": {}
+   "labels": {
+    "COMMITTEES AND FEDERATIONS": "Committees and Federations",
+    "SPECIAL EDITIONS": "Special Editions"
+   }
   },
   "teams": {
    "order": [
@@ -3365,14 +3472,29 @@
     "SWIMMING",
     "PANTS"
    ],
-   "labels": {}
+   "labels": {
+    "POLYESTER": "Polyester",
+    "COTTON": "Cotton",
+    "OUTERWEAR": "Outerwear",
+    "SOCCER / FUTSAL": "Soccer / Futsal",
+    "BASKETBALL": "Basketball",
+    "RUGBY": "Rugby",
+    "VOLLEYBALL": "Volleyball",
+    "HANDBALL": "Handball",
+    "COACH": "Coach",
+    "REFEREE": "Referee",
+    "GOALIE": "Goalie",
+    "CRICKET": "Cricket",
+    "SWIMMING": "Swimming",
+    "PANTS": "Pants"
+   }
   }
  },
  "added": {
   "training-cotton": [
    {
     "key": "jp-f4e2178672",
-    "label": "NANTES",
+    "label": "Lille",
     "children": []
    }
   ],
@@ -3393,14 +3515,14 @@
   "tw-volleyball": [
    {
     "key": "jp-2684f1deb2",
-    "label": "PREMIUM COMBO",
+    "label": "Combi premium",
     "children": []
    }
   ],
   "tw-handball": [
    {
     "key": "jp-6a696e3092",
-    "label": "PREMIUM COMBO",
+    "label": "Combi premium",
     "children": []
    }
   ],
@@ -3522,7 +3644,7 @@
   "root:Man": [
    {
     "key": "jp-916ee19d09",
-    "label": "Indoor",
+    "label": "Fitness / Gym",
     "children": [
      {
       "key": "jp-1425d38552",
@@ -3578,12 +3700,12 @@
   "wtw-cotton": [
    {
     "key": "jp-5b72efa5d7",
-    "label": "OLIMPIADA COTTON",
+    "label": "Olimpiada",
     "children": []
    },
    {
     "key": "jp-55646be11b",
-    "label": "MONTANA",
+    "label": "Sudaderas",
     "children": []
    }
   ],
@@ -3597,7 +3719,7 @@
   "wtw-football": [
    {
     "key": "jp-10d4502ee0",
-    "label": "JERSEY",
+    "label": "Jersey",
     "children": [
      {
       "key": "jp-cc11813a82",
@@ -3685,24 +3807,24 @@
   "wtw-rugby": [
    {
     "key": "jp-e5260bfa55",
-    "label": "SHORT",
+    "label": "Short",
     "children": []
    },
    {
     "key": "jp-c75de074a6",
-    "label": "SOCKS",
+    "label": "Socks",
     "children": []
    }
   ],
   "wtw-volleyball": [
    {
     "key": "jp-6899980be7",
-    "label": "DINAMO II",
+    "label": "Dinamo II",
     "children": []
    },
    {
     "key": "jp-bcdee82e4f",
-    "label": "PREMIUM COMBO",
+    "label": "Combi premium",
     "children": []
    }
   ],
@@ -3794,7 +3916,7 @@
   "root:Woman": [
    {
     "key": "jp-772af1d537",
-    "label": "Indoor",
+    "label": "Fitness / Gym",
     "children": [
      {
       "key": "jp-7d89103cad",
@@ -3874,7 +3996,7 @@
   "kids-1-4": [
    {
     "key": "jp-0820150721",
-    "label": "T-SHIRTS & POLO SHIRTS",
+    "label": "T-shirts & polo shirts",
     "children": []
    }
   ],
@@ -3895,24 +4017,24 @@
   "k1214b-racket": [
    {
     "key": "jp-6abbd6cae7",
-    "label": "WARDROBE ESSENTIALS",
+    "label": "Wardrobe essentials",
     "children": []
    }
   ],
   "k1214b-pants": [
    {
     "key": "jp-4c26442626",
-    "label": "LONG TROUSERS",
+    "label": "Long trousers",
     "children": []
    },
    {
     "key": "jp-65089139cf",
-    "label": "COTTON LONG TROUSERS",
+    "label": "Cotton long trousers",
     "children": []
    },
    {
     "key": "jp-ca243b7845",
-    "label": "OUTLET",
+    "label": "Outlet",
     "children": []
    }
   ],
@@ -3957,12 +4079,12 @@
   "kids-12-14-girl": [
    {
     "key": "jp-4c1acc01e4",
-    "label": "T-SHIRTS & POLO SHIRTS",
+    "label": "T-shirts & Polo Shirts",
     "children": []
    },
    {
     "key": "jp-8bb04e33a5",
-    "label": "TROUSERS & LEGGINGS",
+    "label": "Trousers & Leggings",
     "children": [
      {
       "key": "jp-e4ec17b6ec",
@@ -4004,51 +4126,51 @@
   "root:FootwearJunior": [
    {
     "key": "jp-9278477793",
-    "label": "RACKET SPORTS",
+    "label": "Racket Sports",
     "children": []
    },
    {
     "key": "jp-4efa9de538",
-    "label": "FASHION",
+    "label": "Fashion",
     "children": []
    }
   ],
   "root:Outlet": [
    {
     "key": "jp-8dd93a2ea5",
-    "label": "SWIMWEAR",
+    "label": "Swimwear",
     "children": []
    }
   ],
   "kits-federations": [
    {
     "key": "jp-235f5c67cb",
-    "label": "ROMANIAN FOOTBALL FEDERATION 2025",
+    "label": "Romanian Football Federation 2025",
     "children": []
    },
    {
     "key": "jp-52d5f4276a",
-    "label": "COE WINTER OLYMPICS",
+    "label": "COE Winter Olympics",
     "children": []
    },
    {
     "key": "jp-be82ac987c",
-    "label": "SPANISH RUGBY FEDERATION",
+    "label": "Spanish Rugby Federation",
     "children": []
    },
    {
     "key": "jp-54d59eb49d",
-    "label": "SPANISH HANDBALL FEDERATION",
+    "label": "Spanish Handball Federation",
     "children": []
    },
    {
     "key": "jp-ede674d753",
-    "label": "HONDURAN FOOTBALL FEDERATION",
+    "label": "Honduran Football Federation",
     "children": []
    },
    {
     "key": "jp-eb8f55ff01",
-    "label": "SPANISH FUTSAL FEDERATION",
+    "label": "Spanish Futsal Federation",
     "children": []
    },
    {
@@ -4060,63 +4182,63 @@
   "kits-special": [
    {
     "key": "jp-b81ce006e6",
-    "label": "EDICIONES ESPECIALES SS27",
+    "label": "Ediciones especiales SS27",
     "children": []
    },
    {
     "key": "jp-ab53e10c19",
-    "label": "FÚTBOL RETRO MUNDIAL 2026",
+    "label": "Fútbol Retro Mundial 2026",
     "children": []
    }
   ],
   "root:OfficialKits": [
    {
     "key": "jp-9ec1469982",
-    "label": "OFFICIAL TEAM COLLECTIONS",
+    "label": "Official team collections",
     "children": [
      {
       "key": "jp-af573976c7",
-      "label": "GETAFE",
+      "label": "Getafe",
       "children": []
      },
      {
       "key": "jp-6e32e6263e",
-      "label": "GETAFE 26/27",
+      "label": "Getafe 26/27",
       "children": []
      },
      {
       "key": "jp-020789a5f9",
-      "label": "SWANSEA 26/27",
+      "label": "Swansea 26/27",
       "children": []
      },
      {
       "key": "jp-6e73b4cc68",
-      "label": "NORWICH 26/27",
+      "label": "Norwich 26/27",
       "children": []
      },
      {
       "key": "jp-b93bb410a8",
-      "label": "VILLAREAL",
+      "label": "Villareal",
       "children": []
      },
      {
       "key": "jp-f74b17cf6b",
-      "label": "VILLARREAL 26/27",
+      "label": "Villarreal 26/27",
       "children": []
      },
      {
       "key": "jp-e1cfebfe5c",
-      "label": "INTER MOVISTAR",
+      "label": "Inter JP Financial FS",
       "children": []
      },
      {
       "key": "jp-b809acf752",
-      "label": "INTER MOVISTAR 26/27",
+      "label": "Inter JP Financial FS 26/27",
       "children": []
      },
      {
       "key": "jp-011bb5b7c6",
-      "label": "HELLAS VERONA",
+      "label": "Hellas Verona",
       "children": []
      },
      {
@@ -4126,52 +4248,52 @@
      },
      {
       "key": "jp-4e59e74e99",
-      "label": "HELLAS VERONA 26/27",
+      "label": "Hellas Verona 26/27",
       "children": []
      },
      {
       "key": "jp-1137a8f9fa",
-      "label": "HOFFENHEIM",
+      "label": "Hoffenheim",
       "children": []
      },
      {
       "key": "jp-d388bb3f8a",
-      "label": "ANDERLECHT",
+      "label": "Anderlecht",
       "children": []
      },
      {
       "key": "jp-697cca878e",
-      "label": "UNICAJA MÁLAGA 26/27",
+      "label": "Unicaja Málaga 26/27",
       "children": []
      },
      {
       "key": "jp-248a7c186c",
-      "label": "TORINO 26/27",
+      "label": "Torino 26/27",
       "children": []
      },
      {
       "key": "jp-ca37bf0b68",
-      "label": "PESCARA CALCIO OUTLET",
+      "label": "Pescara Calcio Outlet",
       "children": []
      },
      {
       "key": "jp-087e8fc75a",
-      "label": "PESCARA CALCIO 26/27",
+      "label": "Pescara Calcio 26/27",
       "children": []
      },
      {
       "key": "jp-e7cb4a6b94",
-      "label": "LEGANÉS",
+      "label": "Leganés",
       "children": []
      },
      {
       "key": "jp-842901cf96",
-      "label": "JOVENTUT DE BADALONA",
+      "label": "Joventut de Badalona",
       "children": []
      },
      {
       "key": "jp-398448fd8b",
-      "label": "JOVENTUT DE BADALONA 26/27",
+      "label": "Joventut de Badalona 26/27",
       "children": []
      },
      {
@@ -4181,37 +4303,37 @@
      },
      {
       "key": "jp-85ad2ae115",
-      "label": "BRENTFORD 26/27",
+      "label": "Brentford 26/27",
       "children": []
      },
      {
       "key": "jp-560e2fd828",
-      "label": "TSV 1860 MUNCHEN 25/26",
+      "label": "TSV 1860 Munchen 25/26",
       "children": []
      },
      {
       "key": "jp-ff5e632990",
-      "label": "TSV 1860 MUNCHEN 26/27",
+      "label": "TSV 1860 Munchen 26/27",
       "children": []
      },
      {
       "key": "jp-68f0e42c4f",
-      "label": "EL POZO MURCIA",
+      "label": "El Pozo Murcia",
       "children": []
      },
      {
       "key": "jp-daae6c648d",
-      "label": "LORIENT 25/26",
+      "label": "Lorient 25/26",
       "children": []
      },
      {
       "key": "jp-3d7dac92d2",
-      "label": "LORIENT 26/27",
+      "label": "Lorient 26/27",
       "children": []
      },
      {
       "key": "jp-65e111ba9f",
-      "label": "FC JUAREZ",
+      "label": "FC Juarez",
       "children": []
      },
      {
@@ -4221,17 +4343,17 @@
      },
      {
       "key": "jp-13940718bd",
-      "label": "FC JUAREZ 26/27",
+      "label": "FC Juarez 26/27",
       "children": []
      },
      {
       "key": "jp-ad252f117c",
-      "label": "ACF FIORENTINA 26/27",
+      "label": "ACF Fiorentina 26/27",
       "children": []
      },
      {
       "key": "jp-ec727387b6",
-      "label": "REAL SOCIEDAD 26/27",
+      "label": "Real Sociedad 26/27",
       "children": []
      },
      {
@@ -4241,22 +4363,22 @@
      },
      {
       "key": "jp-561330da6e",
-      "label": "TEXAS RANCHERS",
+      "label": "Texas Ranchers",
       "children": []
      },
      {
       "key": "jp-5ca8e632d8",
-      "label": "LAS VEGAS LIGHTS",
+      "label": "Las Vegas Lights",
       "children": []
      },
      {
       "key": "jp-8cbc8d4ca8",
-      "label": "PERUGIA CALCIO 26/27",
+      "label": "Perugia Calcio 26/27",
       "children": []
      },
      {
       "key": "jp-1f645cc0e9",
-      "label": "TRABZONSPOR 26/27",
+      "label": "Trabzonspor 26/27",
       "children": []
      }
     ]
@@ -4277,12 +4399,12 @@
   "k610-pants-tights": [
    {
     "key": "jp-0b5c4d3ed8",
-    "label": "LONG TROUSERS",
+    "label": "Long trousers",
     "children": []
    },
    {
     "key": "jp-5a6e964c5c",
-    "label": "COTTON LONG TROUSERS",
+    "label": "Cotton long trousers",
     "children": []
    }
   ],
@@ -4303,12 +4425,12 @@
   "jp-9ec1469982": [
    {
     "key": "jp-1b4b09cf9d",
-    "label": "UNICAJA MÁLAGA",
+    "label": "Unicaja Málaga",
     "children": []
    },
    {
     "key": "jp-356ef0b97c",
-    "label": "TORINO OUTLET",
+    "label": "Torino outlet",
     "children": []
    }
   ]
