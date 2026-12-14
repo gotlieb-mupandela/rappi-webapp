@@ -205,6 +205,32 @@ function wordIn(text: string, w: string) {
   return new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(text);
 }
 
+/** Product code with case and separators dropped: "100009.100", "100009-100" and "100009100" are the same. */
+export function normalizeCode(code: string) {
+  return code.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+/**
+ * The query, normalized, when it looks like a product code (or the start of one):
+ * at least 5 letters/digits including a digit, and every word has a digit
+ * ("100009 100", "TEAM/14", "a141800"). Plain words ("team 14", "torino") return null.
+ */
+export function codeQuery(query: string): string | null {
+  const raw = query.trim().toLowerCase();
+  if (!/^[a-z0-9.\/\s_-]+$/.test(raw)) return null;
+  const parts = raw.split(/\s+/).filter(Boolean);
+  if (parts.length > 1 && !parts.every((w) => /\d/.test(w))) return null;
+  const code = normalizeCode(raw);
+  return code.length >= 5 && /\d/.test(code) ? code : null;
+}
+
+/** Products whose code equals the query, else products whose code starts with it. */
+export function matchCodes<T extends { code: string }>(list: T[], code: string): T[] {
+  const exact = list.filter((p) => normalizeCode(p.code) === code);
+  if (exact.length) return exact;
+  return list.filter((p) => normalizeCode(p.code).startsWith(code));
+}
+
 const stockOf = (p: ListingItem) => p.sizes?.reduce((s, z) => s + Math.max(0, z.stock ?? 0), 0) ?? 0;
 
 export function smartSearch(
@@ -216,8 +242,9 @@ export function smartSearch(
   const raw = query.trim().toLowerCase();
   if (!raw) return { items: list, note: null };
 
-  // An exact product code goes straight to that product.
-  const byCode = list.filter((p) => p.code.toLowerCase() === raw);
+  // A product code (any case, with or without "." "/" "-") goes straight to those products.
+  const code = codeQuery(raw);
+  const byCode = code ? matchCodes(list, code) : [];
   if (byCode.length) return { items: byCode, note: null };
 
   const idx = indexFor(catalogForIndex, hay);

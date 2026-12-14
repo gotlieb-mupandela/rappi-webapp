@@ -23,7 +23,8 @@ import {
   type ListingQuery,
   type ListingResult,
 } from "@/lib/listing-types";
-import { smartSearch, type SearchNote } from "@/lib/search-engine";
+import { codeQuery, matchCodes, smartSearch, type SearchNote } from "@/lib/search-engine";
+import { isZeroStockVisible } from "@/lib/visibility";
 import { versionProductImages } from "@/lib/image-cache";
 import { productLineLabel } from "@/lib/joma-item";
 import { canonicalSlug } from "@/lib/slug-aliases";
@@ -120,14 +121,34 @@ export function filterListing(
   const jomaGroup = group && isJomaBrowseFolder(group) ? group : "";
 
   let list: ListingItem[];
+  // Sold-out products a code search may return: they have a product page ("Sold out").
+  let soldOutHits: Set<ListingItem> | null = null;
   if (q) {
-    let scoped = catalog.filter(
-      (p) => (p as { available?: boolean }).available !== false && hasUsableProductImage(p as Product),
-    );
-    if (scopedCat && scopedCat !== "all") scoped = scoped.filter((p) => listingInHub(p, scopedCat));
-    const found = searchListingWithNote(scoped, q, catalog);
-    list = found.items;
-    if (opts?.meta) opts.meta.searchNote = found.note;
+    const code = codeQuery(q);
+    // A code search finds every product with a page, sold out or without photos:
+    // the shopper is asking for that exact item.
+    let codeHits = code
+      ? matchCodes(
+          catalog.filter((p) => p.available !== false || isZeroStockVisible(p)),
+          code,
+        )
+      : [];
+    if (scopedCat && scopedCat !== "all") codeHits = codeHits.filter((p) => listingInHub(p, scopedCat));
+    if (codeHits.length) {
+      list = [...codeHits].sort(
+        (a, b) => Number(b.available !== false) - Number(a.available !== false),
+      );
+      soldOutHits = new Set(list.filter((p) => p.available === false));
+      if (opts?.meta) opts.meta.searchNote = null;
+    } else {
+      let scoped = catalog.filter(
+        (p) => (p as { available?: boolean }).available !== false && hasUsableProductImage(p as Product),
+      );
+      if (scopedCat && scopedCat !== "all") scoped = scoped.filter((p) => listingInHub(p, scopedCat));
+      const found = searchListingWithNote(scoped, q, catalog);
+      list = found.items;
+      if (opts?.meta) opts.meta.searchNote = found.note;
+    }
   } else if (jomaGroup) {
     list = catalog.filter((p) => productHasImage(p) && listingInFolder(p, jomaGroup));
     // Women's footwear folders (wf-*) show the portal's Footwear > WOMAN list as is,
@@ -150,7 +171,9 @@ export function filterListing(
   }
   // Unavailable rows and the checkout test SKU stay out of totals, pages, and facets.
   list = list.filter(
-    (p) => p.code !== DPO_TEST_CODE && (p as { available?: boolean }).available !== false,
+    (p) =>
+      p.code !== DPO_TEST_CODE &&
+      ((p as { available?: boolean }).available !== false || Boolean(soldOutHits?.has(p))),
   );
 
   if (opts?.badges?.length) {

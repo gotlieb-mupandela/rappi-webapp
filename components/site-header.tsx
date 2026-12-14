@@ -332,8 +332,9 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
             </ul>
           </nav>
 
-          <div className="relative z-10 ml-auto flex items-center" onMouseEnter={() => setHoveredNav(null)}>
-            <div className="relative" ref={searchRef}>
+          <div className="z-10 ml-auto flex items-center sm:relative" onMouseEnter={() => setHoveredNav(null)}>
+            {/* Phones: the search panel spans the header row, not the icon (it overflowed the left edge). */}
+            <div className="sm:relative" ref={searchRef}>
               <button
                 type="button"
                 className={iconBtn}
@@ -351,7 +352,7 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
               {searchOpen ? (
                 <form
                   onSubmit={onSearch}
-                  className="absolute right-0 top-full z-20 mt-2 w-[min(20rem,calc(100vw-2rem))] border border-black/10 bg-white p-3 shadow-sm"
+                  className="absolute inset-x-0 top-full z-20 border-b border-black/10 bg-white px-4 py-3 shadow-[0_8px_16px_rgba(0,0,0,0.06)] sm:inset-x-auto sm:right-0 sm:mt-2 sm:w-80 sm:rounded-2xl sm:border sm:p-3"
                 >
                   <div className="relative">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
@@ -359,8 +360,14 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
                       value={q}
                       onChange={(e) => setQ(e.target.value)}
                       placeholder={t("nav.searchPlaceholder")}
-                      className="h-10 border-black/15 bg-white pl-10 text-neutral-900"
+                      className="h-11 border-black/15 bg-white pl-10 text-base text-neutral-900 sm:h-10 sm:text-sm"
                       aria-label={t("nav.searchAria")}
+                      type="search"
+                      enterKeyHint="search"
+                      autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
                       autoFocus
                     />
                   </div>
@@ -466,7 +473,14 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
                     placeholder={t("nav.searchPlaceholderLong")}
-                    className="h-11 border-black/15 bg-white text-neutral-900"
+                    className="h-11 border-black/15 bg-white text-base text-neutral-900"
+                    aria-label={t("nav.searchAria")}
+                    type="search"
+                    enterKeyHint="search"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
                   />
                 </form>
                 <ul className="grid gap-1">

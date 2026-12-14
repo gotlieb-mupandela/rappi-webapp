@@ -78,3 +78,30 @@ test("nonsense does not crash", () => {
   assert.equal(r.total, 0);
   assert.equal(search("").total, 0);
 });
+
+test("every product with a page is found by its code in any format", async () => {
+  const { isZeroStockVisible } = await import("../lib/visibility");
+  const pageable = catalog.filter((p) => p.available !== false || isZeroStockVisible(p));
+  const soldOut = pageable.find((p) => p.available === false && /\./.test(p.code));
+  const inStock = pageable.find((p) => p.available !== false && /\./.test(p.code));
+  const slash = pageable.find((p) => p.code.includes("/"));
+  for (const p of [soldOut, inStock, slash]) {
+    assert.ok(p);
+    const plain = p.code.replace(/[./]/g, "");
+    for (const q of [p.code, p.code.toLowerCase(), plain, p.code.replace(/[./]/g, "-"), p.code.replace(/[./]/g, " ")]) {
+      const r = search(q);
+      assert.equal(r.products[0]?.code, p.code, `"${q}" -> ${r.products.map((x) => x.code).join(",")}`);
+    }
+  }
+});
+
+test("a code prefix lists every colour of that style", () => {
+  const r = search("101291");
+  assert.ok(r.total >= 2, `total ${r.total}`);
+  assert.ok(r.products.every((p) => p.code.startsWith("101291")), r.products.map((p) => p.code).join(","));
+});
+
+test('word searches with numbers stay word searches ("team 14")', () => {
+  const r = search("team 14");
+  assert.ok(r.products.some((p) => p.code === "TEAM/14"), r.products.map((p) => p.code).join(","));
+});
