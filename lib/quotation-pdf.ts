@@ -16,6 +16,8 @@ export type QuotationPdfItem = {
   qty: number;
   unitPrice: number;
   lineTotal: number;
+  /** Requested but sold out: listed for the customer, not priced into the total. */
+  soldOut?: boolean;
 };
 
 export type QuotationPdfData = {
@@ -36,6 +38,7 @@ const RULE = rgb(0.82, 0.82, 0.82);
 const HEADER_BG = rgb(1, 1, 1);
 const LIME = rgb(0.37, 1, 0.22);
 const FREE_GREEN = rgb(0.18, 0.54, 0.07);
+const SOLD_OUT_RED = rgb(0.75, 0.13, 0.18);
 const LOGO_FILE = path.join(process.cwd(), "public", "brand", "logo-pdf.png");
 const LOGO_NATIVE_WIDTH = 1416;
 const LOGO_NATIVE_HEIGHT = 895;
@@ -144,9 +147,12 @@ export async function buildQuotationPdf(data: QuotationPdfData): Promise<Uint8Ar
     embedBrandLogo(doc),
   ]);
   const offer = documentOffer(
-    data.items.map((item) => ({ code: item.code, qty: item.qty, unitPrice: item.unitPrice })),
+    data.items
+      .filter((item) => !item.soldOut)
+      .map((item) => ({ code: item.code, qty: item.qty, unitPrice: item.unitPrice })),
     data.createdAt,
   );
+  const hasSoldOut = data.items.some((item) => item.soldOut);
   const photos = await embedItemPhotos(doc, [
     ...data.items.map((item) => item.code),
     ...offer.gifts.map((gift) => gift.code),
@@ -168,6 +174,7 @@ export async function buildQuotationPdf(data: QuotationPdfData): Promise<Uint8Ar
   const notes = [
     "Amounts are in Namibian dollars (N$).",
     `Includes ${totals.vatRate}% Namibian VAT and N$${totals.delivery} delivery within Namibia.`,
+    ...(hasSoldOut ? ["Items marked SOLD OUT are not available right now and are not included in the total."] : []),
     "This quotation does not reserve stock.",
     `Valid for ${QUOTATION_VALID_DAYS} days, until ${formatInvoiceDate(quotationValidUntil(data.createdAt))}.`,
     "This is not a tax invoice.",
@@ -250,6 +257,7 @@ export async function buildQuotationPdf(data: QuotationPdfData): Promise<Uint8Ar
 
   for (const item of data.items) {
     const nameLines = wrap(item.name, regular, 9, nameWidth);
+    if (item.soldOut) nameLines.push("Sold out - not included in total");
     const sizeLines = wrap(item.sizeLabel, regular, 8, sizeWidth);
     const photo = photos.get(item.code);
     const rowHeight = Math.max(
@@ -261,14 +269,22 @@ export async function buildQuotationPdf(data: QuotationPdfData): Promise<Uint8Ar
     const current = page!;
     if (photo) drawItemPhoto(current, photo, cols.photo, y + 9);
     current.drawText(pdfSafe(item.code), { x: cols.code, y, size: 8, font: regular, color: INK });
-    drawRight(current, String(item.qty), regular, 9, cols.qty + 18, y);
-    drawRight(current, formatInvoiceMoney(item.unitPrice), regular, 9, cols.unit + 36, y);
-    drawRight(current, formatInvoiceMoney(item.lineTotal), regular, 9, cols.amount, y);
+    drawRight(current, String(item.qty), regular, 9, cols.qty + 18, y, item.soldOut ? MUTED : INK);
+    drawRight(current, formatInvoiceMoney(item.unitPrice), regular, 9, cols.unit + 36, y, item.soldOut ? MUTED : INK);
+    if (item.soldOut) drawRight(current, "SOLD OUT", bold, 9, cols.amount, y, SOLD_OUT_RED);
+    else drawRight(current, formatInvoiceMoney(item.lineTotal), regular, 9, cols.amount, y);
     let nameY = y;
-    for (const line of nameLines) {
-      current.drawText(line, { x: cols.name, y: nameY, size: 9, font: regular, color: INK });
+    nameLines.forEach((line, index) => {
+      const note = item.soldOut && index === nameLines.length - 1;
+      current.drawText(line, {
+        x: cols.name,
+        y: nameY,
+        size: note ? 8 : 9,
+        font: note ? bold : regular,
+        color: note ? SOLD_OUT_RED : item.soldOut ? MUTED : INK,
+      });
       nameY -= 11;
-    }
+    });
     let sizeY = y;
     for (const line of sizeLines) {
       current.drawText(line, { x: cols.size, y: sizeY, size: 8, font: regular, color: INK });

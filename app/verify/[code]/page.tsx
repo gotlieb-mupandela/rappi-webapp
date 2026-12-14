@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-type Line = { code: string; label: string; detail: string; amount: number };
+type Line = { code: string; label: string; detail: string; amount: number; soldOut?: boolean };
 type Fact = { label: string; value: string };
 type Verified = {
   title: string;
@@ -95,7 +95,9 @@ async function loadQuote(id: string): Promise<Verified | null> {
   const validUntil = quotationValidUntil(quote.created_at);
   const expired = Date.now() > new Date(validUntil).getTime();
   const offer = documentOffer(
-    items.map((item) => ({ code: item.code, qty: item.qty, unitPrice: item.unitPrice })),
+    items
+      .filter((item) => !item.soldOut)
+      .map((item) => ({ code: item.code, qty: item.qty, unitPrice: item.unitPrice })),
     quote.created_at,
   );
   const totals = quotationTotals(Number(quote.subtotal), offer.discountTotal);
@@ -114,6 +116,7 @@ async function loadQuote(id: string): Promise<Verified | null> {
       label: item.name,
       detail: `${item.sizeLabel} × ${item.qty}`,
       amount: item.lineTotal,
+      soldOut: item.soldOut,
     })),
     extras: [
       { label: "Subtotal", amount: totals.subtotal },
@@ -201,11 +204,18 @@ export default async function VerifyDocumentPage({ params }: { params: Promise<{
               sizes="64px"
               className="size-16 flex-none rounded-xl ring-1 ring-inset ring-black/5"
             />
-            <span className="min-w-0 flex-1">
+            <span className={`min-w-0 flex-1 ${line.soldOut ? "text-[var(--muted)]" : ""}`}>
               {line.label}
               <span className="text-[var(--muted)]"> · {line.detail}</span>
+              {line.soldOut ? (
+                <span className="block text-xs font-semibold text-[var(--danger)]">Sold out · not included in total</span>
+              ) : null}
             </span>
-            <span className="whitespace-nowrap">{formatChargeNad(line.amount)}</span>
+            {line.soldOut ? (
+              <span className="whitespace-nowrap text-xs font-bold uppercase text-[var(--danger)]">Sold out</span>
+            ) : (
+              <span className="whitespace-nowrap">{formatChargeNad(line.amount)}</span>
+            )}
           </li>
         ))}
         {doc.extras.map((extra) => (

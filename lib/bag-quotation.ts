@@ -3,6 +3,7 @@ import "server-only";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { surtidoSizeText } from "@/lib/assortment";
 import {
+  CartResolveError,
   mergeCheckoutLineRequests,
   parseCheckoutLineInput,
   priceCheckoutLines,
@@ -12,6 +13,9 @@ import type { QuotationPdfData, QuotationPdfItem } from "@/lib/quotation-pdf";
 import { sizeDisplayLabel } from "@/lib/product-stock";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getFreshCheckoutProducts } from "@/lib/supabase/catalog";
+import { getProductByCode } from "@/lib/offline-catalog";
+import type { Product } from "@/lib/types";
+import { isDeliberatelyHidden } from "@/lib/visibility";
 import { roundMoney } from "@/lib/vat";
 
 const QUOTE_ID = /^Q-[0-9]{6}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/;
@@ -85,7 +89,7 @@ export function readQuotationItems(value: Json): QuotationPdfItem[] | null {
   for (const raw of value) {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
     const row = raw as Record<string, Json | undefined>;
-    const { code, name, sizeLabel, qty, unitPrice, lineTotal } = row;
+    const { code, name, sizeLabel, qty, unitPrice, lineTotal, soldOut } = row;
     if (
       typeof code !== "string" ||
       typeof name !== "string" ||
@@ -97,7 +101,9 @@ export function readQuotationItems(value: Json): QuotationPdfItem[] | null {
       return null;
     }
     if (!code || !name || !(qty > 0) || !(unitPrice > 0)) return null;
-    items.push({ code, name, sizeLabel, qty, unitPrice, lineTotal });
+    if (soldOut !== undefined && typeof soldOut !== "boolean") return null;
+    if (soldOut && lineTotal !== 0) return null;
+    items.push({ code, name, sizeLabel, qty, unitPrice, lineTotal, ...(soldOut ? { soldOut: true } : {}) });
   }
   return items;
 }
@@ -141,12 +147,30 @@ async function loadQuote(id: string, token: string, email?: string): Promise<Iss
   return { ok: true, id: data.id, token, created: false, data: built };
 }
 
+/**
+ * A requested line nobody can buy right now: the product is sold out, or that size is.
+ * It goes on the quotation as SOLD OUT (not priced) instead of failing the whole quote.
+ */
+function soldOutLine(product: Product | undefined, size: string): boolean {
+  if (!product || isDeliberatelyHidden(product) || !(Number(product.price) > 0)) return false;
+  const row = product.sizes?.find((option) => option.size === size);
+  if (!row) return false;
+  return product.available === false || !(row.stock > 0);
+}
+
 async function priceBag(lines: unknown, email?: string) {
   const parsed = parseCheckoutLineInput(lines);
   const merged = mergeCheckoutLineRequests(parsed);
   const products = await getFreshCheckoutProducts(merged.map((line) => line.code));
-  const priced = priceCheckoutLines(merged, products);
-  const items: QuotationPdfItem[] = priced.map((line) => {
+  // The live catalog view leaves out sold-out rows; the baked catalog still has them.
+  const lookup = (code: string) => products.get(code) ?? getProductByCode(code);
+  const soldOutKeys = new Set(
+    merged.filter((line) => soldOutLine(lookup(line.code), line.size)).map((line) => `${line.code}\u0000${line.size}`),
+  );
+  const sellable = merged.filter((line) => !soldOutKeys.has(`${line.code}\u0000${line.size}`));
+  if (!sellable.length) throw new CartResolveError(400, "Everything in this bag is sold out.");
+  const priced = priceCheckoutLines(sellable, products);
+  const pricedItems: QuotationPdfItem[] = priced.map((line) => {
     const product = products.get(line.code);
     const sizeLabel = product
       ? surtidoSizeText(product, line.size) ?? sizeDisplayLabel(line.size)
@@ -160,8 +184,23 @@ async function priceBag(lines: unknown, email?: string) {
       lineTotal: roundMoney(line.price * line.qty),
     };
   });
-  const subtotal = roundMoney(items.reduce((sum, item) => sum + item.lineTotal, 0));
-  const itemCount = items.reduce((sum, item) => sum + item.qty, 0);
+  const soldOutItems: QuotationPdfItem[] = merged
+    .filter((line) => soldOutKeys.has(`${line.code}\u0000${line.size}`))
+    .map((line) => {
+      const product = lookup(line.code)!;
+      return {
+        code: clip(product.code, 40),
+        name: clip(product.displayName || product.name, 180),
+        sizeLabel: clip(surtidoSizeText(product, line.size) ?? sizeDisplayLabel(line.size), 80),
+        qty: line.qty,
+        unitPrice: Number(product.price),
+        lineTotal: 0,
+        soldOut: true,
+      };
+    });
+  const items = [...pricedItems, ...soldOutItems];
+  const subtotal = roundMoney(pricedItems.reduce((sum, item) => sum + item.lineTotal, 0));
+  const itemCount = pricedItems.reduce((sum, item) => sum + item.qty, 0);
   return { items, subtotal, itemCount, email: email ?? null };
 }
 
