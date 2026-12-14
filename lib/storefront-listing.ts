@@ -18,7 +18,9 @@ const getCachedListing = unstable_cache(
     query: ListingQuery,
     opts?: ListingFilterOpts,
   ): Promise<ListingResult> => buildListing(await getCatalog(), query, opts),
-  ["storefront-listing-v1"],
+  // The data cache outlives deploys; key it by commit so a search or listing fix
+  // shows straight away instead of serving results built by the old code.
+  ["storefront-listing-v2", process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.CF_PAGES_COMMIT_SHA ?? "dev"],
   { revalidate: 1800, tags: [CATALOG_CACHE_TAG] },
 );
 
