@@ -24,11 +24,14 @@ function lookupImage(code: string) {
 /** Product photo for an order line. Falls back to a quiet plate with a package icon. */
 export function OrderThumb({
   code,
+  src: knownSrc,
   alt,
   sizes = "120px",
   className,
 }: {
   code: string | undefined;
+  /** Photo already known on the server; skips the lookup (also works for sold-out items). */
+  src?: string | null;
   alt: string;
   sizes?: string;
   className?: string;
@@ -37,7 +40,7 @@ export function OrderThumb({
   const [failed, setFailed] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!code) return;
+    if (!code || knownSrc) return;
     let live = true;
     void lookupImage(code).then((src) => {
       if (live) setState({ code, src });
@@ -45,9 +48,9 @@ export function OrderThumb({
     return () => {
       live = false;
     };
-  }, [code]);
+  }, [code, knownSrc]);
 
-  const src = state && state.code === code ? state.src : null;
+  const src = knownSrc || (state && state.code === code ? state.src : null);
   const usable = src && failed !== src;
 
   return (

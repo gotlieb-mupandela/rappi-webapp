@@ -6,6 +6,8 @@ import { readQuotationItems } from "@/lib/bag-quotation";
 import { documentOffer } from "@/lib/black-friday-documents";
 import { parseDocumentVerifyCode } from "@/lib/document-verify";
 import { formatChargeNad } from "@/lib/format";
+import { cardImageUrl } from "@/lib/media";
+import { getProductByCode } from "@/lib/offline-catalog";
 import { formatInvoiceDate } from "@/lib/invoice-pdf";
 import { quotationValidUntil } from "@/lib/quotation-pdf";
 import { quotationTotals } from "@/lib/quotation-totals";
@@ -129,6 +131,12 @@ async function loadQuote(id: string): Promise<Verified | null> {
   };
 }
 
+/** Photo from the baked catalog, which still has sold-out products. */
+function lineImage(code: string) {
+  const product = getProductByCode(code);
+  return product ? cardImageUrl(product) : null;
+}
+
 const TONE: Record<Verified["status"]["tone"], string> = {
   ok: "bg-[var(--ok-muted)] text-[var(--accent-bright)]",
   warn: "bg-[rgba(232,163,23,0.16)] text-[var(--warn)]",
@@ -201,6 +209,7 @@ export default async function VerifyDocumentPage({ params }: { params: Promise<{
           <li key={i} className="flex items-center gap-3 border-b border-[var(--border)] py-2.5">
             <OrderThumb
               code={line.code}
+              src={lineImage(line.code)}
               alt={line.label}
               sizes="64px"
               className="size-16 flex-none rounded-xl ring-1 ring-inset ring-black/5"
