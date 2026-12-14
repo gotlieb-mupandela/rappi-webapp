@@ -1230,7 +1230,7 @@ const audienceExpected: Record<string, { required: string[]; optional?: string[]
 };
 for (const [slug, expected] of Object.entries(audienceExpected)) {
   const tiles = audienceTiles(siteCatalog, { categorySlug: slug });
-  const keys = tiles.map((tile) => tile.key);
+  const keys: string[] = tiles.map((tile) => tile.key);
   for (const key of expected.required) assert.ok(keys.includes(key), `${slug} missing ${key} audience`);
   const allowed = new Set([...expected.required, ...(expected.optional ?? [])]);
   for (const key of keys) assert.ok(allowed.has(key), `${slug} has unexpected ${key} audience`);
