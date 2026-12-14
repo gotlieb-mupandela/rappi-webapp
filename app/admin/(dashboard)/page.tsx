@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Boxes, Hourglass, PackageCheck, TriangleAlert, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate, formatPrice } from "@/lib/format";
+import { formatChargeNad, formatDate, formatPrice } from "@/lib/format";
 
 export const metadata = { title: "Admin" };
 
@@ -38,6 +38,8 @@ export default async function AdminDashboardPage() {
     { count: lowStock },
     { data: ordersByStatus },
     { data: recentOrders },
+    { data: payoutRequests },
+    { data: creatorStats },
   ] = await Promise.all([
     supabase.from("products").select("*", { count: "exact", head: true }),
     supabase
@@ -51,7 +53,23 @@ export default async function AdminDashboardPage() {
       .select("id, email, full_name, total, discount_code, discount_amount, status, created_at")
       .order("created_at", { ascending: false })
       .limit(8),
+    supabase
+      .from("creator_payout_requests")
+      .select("id, creator_id, amount, created_at")
+      .eq("status", "open")
+      .order("created_at"),
+    supabase.rpc("creator_stats"),
   ]);
+
+  const requestCreatorIds = [...new Set((payoutRequests ?? []).map((r) => r.creator_id))];
+  const { data: requestCreators } = requestCreatorIds.length
+    ? await supabase.from("creators").select("id, name").in("id", requestCreatorIds)
+    : { data: [] as { id: string; name: string }[] };
+  const creatorName = new Map((requestCreators ?? []).map((c) => [c.id, c.name]));
+  const creatorTotals = (creatorStats ?? []).reduce(
+    (t, row) => ({ owed: t.owed + Number(row.approved), pending: t.pending + Number(row.pending) }),
+    { owed: 0, pending: 0 },
+  );
 
   const statusCounts = { reserved: 0, preparing: 0, shipped: 0, delivered: 0, cancelled: 0 };
   for (const row of ordersByStatus ?? []) {
@@ -132,6 +150,44 @@ export default async function AdminDashboardPage() {
           );
         })}
       </div>
+
+      <section className={`${CARD} p-5 sm:p-7`}>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-[19px] font-semibold tracking-[-0.025em]">Creator payouts</h2>
+            <p className="mt-1 text-[13px] text-[#727772]">
+              {formatChargeNad(creatorTotals.owed)} owed now · {formatChargeNad(creatorTotals.pending)} pending (returns window)
+            </p>
+          </div>
+          <Link
+            href="/admin/creators"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#f1f2ef] px-4 text-[13px] font-semibold text-black transition-colors hover:bg-[#e8eae6]"
+          >
+            Creators
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Link>
+        </div>
+        {payoutRequests?.length ? (
+          <ul className="divide-y divide-black/[0.06]">
+            {payoutRequests.map((r) => (
+              <li key={r.id}>
+                <Link
+                  href={`/admin/creators/${r.creator_id}`}
+                  className="flex items-center justify-between gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-[#f7f8f5]"
+                >
+                  <span>
+                    <span className="block text-[15px] font-semibold">{creatorName.get(r.creator_id) ?? "Creator"}</span>
+                    <span className="block text-[13px] text-[#727772]">Asked to be paid · {formatDate(r.created_at)}</span>
+                  </span>
+                  <span className="text-[17px] font-semibold tabular-nums">{formatChargeNad(Number(r.amount))}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-[20px] bg-[#f7f8f5] px-4 py-5 text-center text-[14px] text-[#727772]">No payout requests.</p>
+        )}
+      </section>
 
       <section className={`${CARD} p-5 sm:p-7`}>
         <div className="mb-5 flex items-center justify-between gap-4">

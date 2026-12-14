@@ -187,11 +187,13 @@ export type Database = {
           base_amount: number
           created_at: string
           creator_id: string
+          discount_code: string | null
           id: string
           order_id: string
           payment_id: string | null
           payout_id: string | null
           rate: number
+          source: string
           void_reason: string | null
           voided_at: string | null
           voided_by: string | null
@@ -201,11 +203,13 @@ export type Database = {
           base_amount: number
           created_at?: string
           creator_id: string
+          discount_code?: string | null
           id?: string
           order_id: string
           payment_id?: string | null
           payout_id?: string | null
           rate: number
+          source?: string
           void_reason?: string | null
           voided_at?: string | null
           voided_by?: string | null
@@ -215,11 +219,13 @@ export type Database = {
           base_amount?: number
           created_at?: string
           creator_id?: string
+          discount_code?: string | null
           id?: string
           order_id?: string
           payment_id?: string | null
           payout_id?: string | null
           rate?: number
+          source?: string
           void_reason?: string | null
           voided_at?: string | null
           voided_by?: string | null
@@ -241,6 +247,45 @@ export type Database = {
           created_at?: string
           creator_id?: string
           slug?: string
+        }
+        Relationships: []
+      }
+      creator_payout_requests: {
+        Row: {
+          amount: number
+          created_at: string
+          creator_id: string
+          decline_reason: string | null
+          id: string
+          payout_details: string
+          payout_id: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          status: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          creator_id: string
+          decline_reason?: string | null
+          id?: string
+          payout_details: string
+          payout_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          creator_id?: string
+          decline_reason?: string | null
+          id?: string
+          payout_details?: string
+          payout_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
         }
         Relationships: []
       }
@@ -276,6 +321,8 @@ export type Database = {
           active: boolean
           code: string
           created_at: string
+          creator_id: string | null
+          creator_rate: number | null
           id: string
           rate: number
           updated_at: string
@@ -284,6 +331,8 @@ export type Database = {
           active?: boolean
           code: string
           created_at?: string
+          creator_id?: string | null
+          creator_rate?: number | null
           id?: string
           rate: number
           updated_at?: string
@@ -292,6 +341,8 @@ export type Database = {
           active?: boolean
           code?: string
           created_at?: string
+          creator_id?: string | null
+          creator_rate?: number | null
           id?: string
           rate?: number
           updated_at?: string
@@ -1361,6 +1412,8 @@ export type Database = {
           created_at: string | null
           creator_id: string | null
           customer_name: string | null
+          discount_amount: number | null
+          discount_code: string | null
           id: string | null
           is_layby: boolean | null
           order_id: string | null
@@ -1368,6 +1421,7 @@ export type Database = {
           payment_id: string | null
           payout_id: string | null
           rate: number | null
+          source: string | null
           status: string | null
           void_reason: string | null
           voided_at: string | null
@@ -1533,6 +1587,28 @@ export type Database = {
           code: string
           used_count: number
         }[]
+      }
+      discount_code_stats: {
+        Args: Record<string, never>
+        Returns: {
+          code: string
+          commission: number
+          commission_owed: number
+          commission_paid: number
+          commission_pending: number
+          sales: number
+          uses: number
+          uses_30d: number
+        }[]
+      }
+      request_my_creator_payout: {
+        Args: { p_payout_details: string }
+        Returns: Database["public"]["Tables"]["creator_payout_requests"]["Row"]
+      }
+      cancel_my_creator_payout_request: { Args: Record<string, never>; Returns: undefined }
+      creator_decline_payout_request: {
+        Args: { p_reason: string; p_request_id: string }
+        Returns: undefined
       }
       place_order: {
         Args: {

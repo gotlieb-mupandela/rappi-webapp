@@ -8,7 +8,7 @@ import { AccountFrame } from "@/components/account-frame";
 import { CARD, PageHeader, SkeletonCard, SoftPill } from "@/components/account-ui";
 import { Sparkline, creatorEarnings } from "@/components/creator-bits";
 import { useLocale } from "@/components/locale-provider";
-import { useCreatorDashboard } from "@/lib/creator-dashboard";
+import { useCreatorDashboard, type CreatorDashboard } from "@/lib/creator-dashboard";
 import {
   CREATOR_COOKIE_DAYS,
   CREATOR_DEFAULT_RATE,
@@ -75,6 +75,10 @@ export default function CreatorDashboardPage() {
   // Only rendered once the dashboard has loaded in the browser, so window is available.
   const link = data ? creatorLink(browserOrigin(), data.slug) : "";
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  // Older database: no codes yet.
+  const codes = data?.codes ?? [];
+  const codeUses = codes.reduce((n, c) => n + Number(c.uses), 0);
+  const codeUses30d = codes.reduce((n, c) => n + Number(c.uses30d), 0);
   const trend =
     earnings && earnings.previous > 0
       ? Math.round(((earnings.current - earnings.previous) / earnings.previous) * 100)
@@ -124,6 +128,10 @@ export default function CreatorDashboardPage() {
               <p className="rounded-[20px] bg-[#fff1d6] px-5 py-4 text-sm leading-6 text-[#8a5a00]">{t("creator.paused")}</p>
             ) : null}
 
+            <div className={cn("grid grid-cols-1 gap-5", codes.length ? "xl:grid-cols-2" : "")}>
+            {codes.map((c) => (
+              <CodeCard key={c.code} code={c} canShare={canShare} />
+            ))}
             <section className={cn(CARD, "p-6 sm:p-8")}>
               <h2 className="text-[13px] font-medium text-[#727772]">{t("creator.yourLink")}</h2>
               <p className="mt-2 break-all rounded-[15px] bg-[#f4f5f2] px-4 py-3.5 text-[17px] font-semibold tracking-[-0.015em] text-black">
@@ -165,6 +173,7 @@ export default function CreatorDashboardPage() {
                 {t("creator.productHint", { example: `${link}?to=/product/…` })}
               </p>
             </section>
+            </div>
 
             <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
               <section className={cn(CARD, "flex flex-col overflow-hidden p-6 sm:p-8 xl:col-span-7")}>
@@ -188,13 +197,14 @@ export default function CreatorDashboardPage() {
                   ) : null}
                 </div>
                 <Sparkline values={earnings.series} bleed="2rem" />
-                <dl className="mt-auto grid grid-cols-3 border-t border-black/[0.07] pt-4">
+                <dl className={cn("mt-auto grid border-t border-black/[0.07] pt-4", codes.length ? "grid-cols-2 gap-y-4 sm:grid-cols-4" : "grid-cols-3")}>
                   {[
+                    ...(codes.length ? [[t("creator.codeUses"), String(codeUses), t("creator.codeUses30d", { n: codeUses30d })]] : []),
                     [t("creator.clicks"), String(data.clicks), t("creator.clicks30d", { n: data.clicks30d })],
                     [t("creator.orders"), String(data.orders), ""],
                     [t("dash.creatorCommission"), `${Number(data.rate)}%`, ""],
                   ].map(([label, value, hint], i) => (
-                    <div key={label} className={cn("min-w-0", i > 0 && "border-l border-black/[0.07] pl-4")}>
+                    <div key={label} className={cn("min-w-0", i > 0 && "border-l border-black/[0.07] pl-4", codes.length && i === 2 && "max-sm:border-l-0 max-sm:pl-0")}>
                       <dt className="truncate text-[12.5px] text-[#727772]">{label}</dt>
                       <dd className="text-xl font-semibold tracking-[-0.03em] tabular-nums">{value}</dd>
                       {hint ? <p className="truncate text-xs text-[#a4a9a3]">{hint}</p> : null}
@@ -224,6 +234,7 @@ export default function CreatorDashboardPage() {
                     </b>
                   </div>
                 ))}
+                <PayoutRequestBlock data={data} onDone={() => setVersion((v) => v + 1)} day={day} />
               </section>
 
               <section className={cn(CARD, "p-6 sm:p-8", data.payouts.length ? "xl:col-span-7" : "xl:col-span-12")}>
@@ -235,9 +246,24 @@ export default function CreatorDashboardPage() {
                     {data.sales.map((s, i) => (
                       <li key={`${s.created_at}-${i}`} className="flex items-center gap-3 py-3.5 text-sm">
                         <span className="min-w-0 flex-1">
-                          <span className="block font-medium text-black">{day(s.created_at)}</span>
+                          <span className="flex flex-wrap items-center gap-1.5 font-medium text-black">
+                            {day(s.created_at)}
+                            {s.source ? (
+                              <span
+                                className={cn(
+                                  "inline-flex h-5 items-center rounded-full px-2 text-[11px] font-bold",
+                                  s.source === "code" ? "bg-[#e8f6df] text-[#1f5a0b]" : "bg-[#eceeea] text-[#3a3e3a]",
+                                )}
+                              >
+                                {s.source === "code" ? t("creator.viaCode", { code: s.discount_code ?? "" }) : t("creator.viaLink")}
+                              </span>
+                            ) : null}
+                          </span>
                           <span className="block text-[13px] text-[#727772]">
                             {t("creator.colSale")} {formatChargeNad(Number(s.base_amount))}
+                            {s.source === "code" && Number(s.discount_amount) > 0
+                              ? ` · ${t("creator.customerSaved", { amount: formatChargeNad(Number(s.discount_amount)) })}`
+                              : ""}
                             {s.is_layby ? ` · ${t("creator.layby")}` : ""}
                           </span>
                         </span>
@@ -438,5 +464,170 @@ function LinkNameForm({
         ) : null}
       </div>
     </form>
+  );
+}
+
+/** One of the creator's discount codes: big code, copy, share. */
+function CodeCard({ code, canShare }: { code: CreatorDashboard["codes"][number]; canShare: boolean }) {
+  const { t } = useLocale();
+  const pct = Number(code.discount);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code.code);
+      toast.success(t("creator.codeCopied"));
+    } catch {
+      toast.error(code.code);
+    }
+  }
+
+  async function share() {
+    try {
+      await navigator.share({
+        title: "Rappi Sports Hub",
+        text: t("creator.codeShareText", { code: code.code, pct }),
+        url: browserOrigin(),
+      });
+    } catch {
+      // Closed the share sheet.
+    }
+  }
+
+  return (
+    <section className={cn(CARD, "p-6 sm:p-8")}>
+      <h2 className="text-[13px] font-medium text-[#727772]">{t("creator.yourCode")}</h2>
+      <div
+        className={cn(
+          "mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[18px] px-5 py-4",
+          code.active ? "bg-[#0e140e] text-white" : "bg-[#eceeea] text-[#a4a9a3]",
+        )}
+      >
+        <b className="text-[26px] font-bold tracking-[0.08em]">{code.code}</b>
+        <span className={cn("text-[13px] font-semibold", code.active ? "text-[#b9e59c]" : "")}>{t("creator.codeOff", { pct })}</span>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button type="button" onClick={() => void copy()} className={BTN_DARK}>
+          <Copy className="h-4 w-4" aria-hidden />
+          {t("creator.copyCode")}
+        </button>
+        {canShare ? (
+          <button type="button" onClick={() => void share()} className={BTN_SOFT}>
+            <Share2 className="h-4 w-4" aria-hidden />
+            {t("creator.share")}
+          </button>
+        ) : null}
+      </div>
+      <p className="mt-5 text-sm leading-6 text-[#727772]">
+        {code.active ? t("creator.codeHint", { code: code.code, pct, rate: Number(code.rate) }) : t("creator.codeSwitchedOff")}
+      </p>
+    </section>
+  );
+}
+
+/** Ask to be paid what is owed, or see the open request. */
+function PayoutRequestBlock({
+  data,
+  onDone,
+  day,
+}: {
+  data: CreatorDashboard;
+  onDone: () => void;
+  day: (iso: string | null) => string;
+}) {
+  const { t } = useLocale();
+  const [open, setOpen] = useState(false);
+  const [details, setDetails] = useState(data.payoutDetails ?? "");
+  const [busy, setBusy] = useState(false);
+  const request = data.request ?? null;
+  const owed = Number(data.approved);
+
+  async function send(e: FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await fetch("/api/creator/payout-request", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ payoutDetails: details }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        toast.error(body.error || t("creator.requestFailed"));
+        if (res.status === 409) onDone();
+        return;
+      }
+      toast.success(t("creator.requestSent"));
+      setOpen(false);
+      onDone();
+    } catch {
+      toast.error(t("creator.requestFailed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function cancel() {
+    setBusy(true);
+    const res = await fetch("/api/creator/payout-request", { method: "DELETE" }).catch(() => null);
+    setBusy(false);
+    if (res?.ok) {
+      toast.success(t("creator.requestCancelled"));
+      onDone();
+    } else {
+      toast.error(t("creator.requestFailed"));
+    }
+  }
+
+  if (request?.status === "open") {
+    return (
+      <div className="py-5">
+        <p className="rounded-[15px] bg-[#fff1d6] px-4 py-3 text-sm leading-6 text-[#8a5a00]">
+          {t("creator.requestOpen", { amount: formatChargeNad(Number(request.amount)), date: day(request.created_at) })}
+        </p>
+        <button type="button" onClick={() => void cancel()} disabled={busy} className="mt-2 text-[13px] text-[#727772] underline">
+          {t("creator.cancelRequest")}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="py-5">
+      {request?.status === "declined" ? (
+        <p className="mb-3 rounded-[15px] bg-[#eceeea] px-4 py-3 text-sm leading-6 text-[#3a3e3a]">
+          {t("creator.requestDeclined")}
+          {request.decline_reason ? ` ${request.decline_reason}` : ""}
+        </p>
+      ) : null}
+      {!open ? (
+        <button type="button" disabled={owed <= 0} onClick={() => setOpen(true)} className={cn(BTN_DARK, "disabled:opacity-40")}>
+          {t("creator.requestPayout")}
+        </button>
+      ) : (
+        <form onSubmit={send}>
+          <label className="block">
+            <span className="text-[13px] font-medium text-[#727772]">{t("creator.payoutDetails")}</span>
+            <textarea
+              value={details}
+              onChange={(e) => setDetails(e.target.value.slice(0, 500))}
+              rows={3}
+              required
+              minLength={6}
+              placeholder={t("creator.payoutDetailsHint")}
+              className="mt-1.5 w-full rounded-[15px] bg-[#f4f5f2] px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]/70"
+            />
+          </label>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="submit" disabled={busy || details.trim().length < 6} className={cn(BTN_DARK, "disabled:opacity-40")}>
+              {busy ? t("creator.sending") : t("creator.sendRequest", { amount: formatChargeNad(owed) })}
+            </button>
+            <button type="button" onClick={() => setOpen(false)} className={BTN_SOFT}>
+              {t("creator.cancel")}
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }

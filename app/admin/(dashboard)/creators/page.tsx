@@ -22,10 +22,13 @@ import { createClient } from "@/lib/supabase/client";
 
 type Creator = Database["public"]["Tables"]["creators"]["Row"];
 type Stats = Database["public"]["Functions"]["creator_stats"]["Returns"][number];
+type PayoutRequest = Database["public"]["Tables"]["creator_payout_requests"]["Row"];
 
 export default function AdminCreatorsPage() {
   const [creators, setCreators] = useState<Creator[]>([]);
   const [stats, setStats] = useState<Map<string, Stats>>(new Map());
+  const [requests, setRequests] = useState<PayoutRequest[]>([]);
+  const [codes, setCodes] = useState<Map<string, string[]>>(new Map());
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -35,12 +38,21 @@ export default function AdminCreatorsPage() {
 
   const load = useCallback(async () => {
     const sb = createClient();
-    const [{ data, error }, { data: s, error: statsError }] = await Promise.all([
+    const [{ data, error }, { data: s, error: statsError }, req, dc] = await Promise.all([
       sb.from("creators").select("*").order("name"),
       sb.rpc("creator_stats"),
+      sb.from("creator_payout_requests").select("*").eq("status", "open").order("created_at"),
+      sb.from("discount_codes").select("code, creator_id").not("creator_id", "is", null).order("code"),
     ]);
     if (error) toast.error(error.message);
     if (statsError) toast.error(statsError.message);
+    setRequests(req.data ?? []);
+    const byCreator = new Map<string, string[]>();
+    for (const row of dc.data ?? []) {
+      if (!row.creator_id) continue;
+      byCreator.set(row.creator_id, [...(byCreator.get(row.creator_id) ?? []), row.code]);
+    }
+    setCodes(byCreator);
     setCreators(data ?? []);
     setStats(new Map((s ?? []).map((row) => [row.creator_id, row])));
     setLoading(false);
@@ -103,7 +115,8 @@ export default function AdminCreatorsPage() {
     <div>
       <h1 className="font-[family-name:var(--font-oswald)] text-3xl uppercase sm:text-4xl">Creators</h1>
       <p className="mt-2 max-w-3xl text-sm text-[var(--muted)]">
-        Each creator gets a link like <code>/r/name</code>. A shopper who taps it is remembered for{" "}
+        Each creator gets a link like <code>/r/name</code>, and you can give them discount codes in{" "}
+        <Link href="/admin/discounts" className="underline">Discounts</Link> (a creator&rsquo;s code beats another creator&rsquo;s link). A shopper who taps it is remembered for{" "}
         {CREATOR_COOKIE_DAYS} days (the last link tapped wins), and the creator earns their commission on
         the products in any order they pay for, after discounts, without delivery or VAT. Commissions
         stay pending for {CREATOR_HOLD_DAYS} days (the returns window), and laybys until they are fully
@@ -112,6 +125,33 @@ export default function AdminCreatorsPage() {
         can add someone below. Either way they see their link and earnings there when signed in with
         that email. Switch anyone off or change their rate on their page.
       </p>
+
+      {requests.length ? (
+        <section className="mt-6 rounded-xl border border-[#f0d9a6] bg-[#fff8e8] p-4">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-[#8a5a00]">
+            Payout requests ({requests.length})
+          </h2>
+          <ul className="mt-2 divide-y divide-[#f0d9a6] text-sm">
+            {requests.map((r) => {
+              const c = creators.find((x) => x.id === r.creator_id);
+              return (
+                <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span>
+                    <Link href={`/admin/creators/${r.creator_id}`} className="font-semibold underline">
+                      {c?.name ?? "Creator"}
+                    </Link>
+                    <span className="text-[var(--muted)]">
+                      {" "}
+                      · asked {new Date(r.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                    </span>
+                  </span>
+                  <span className="font-semibold tabular-nums">{formatChargeNad(Number(r.amount))}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
 
       <div className="mt-6 flex flex-wrap gap-3 text-sm">
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
@@ -136,7 +176,7 @@ export default function AdminCreatorsPage() {
                 <th className="px-4 py-3 text-right font-medium">Orders</th>
                 <th className="px-4 py-3 text-right font-medium">Clicks (30d)</th>
                 <th className="px-4 py-3 text-right font-medium">Rate</th>
-                <th className="px-4 py-3 font-medium">Link</th>
+                <th className="px-4 py-3 font-medium">Link / codes</th>
               </tr>
             </thead>
             <tbody>
@@ -171,6 +211,12 @@ export default function AdminCreatorsPage() {
                       >
                         /r/{c.slug}
                       </button>
+                      {codes.get(c.id)?.length ? (
+                        <div className="mt-0.5 text-xs font-semibold">{codes.get(c.id)!.join(", ")}</div>
+                      ) : null}
+                      {requests.some((r) => r.creator_id === c.id) ? (
+                        <div className="mt-0.5 text-xs font-semibold text-[#8a5a00]">Asked to be paid</div>
+                      ) : null}
                     </td>
                   </tr>
                 );

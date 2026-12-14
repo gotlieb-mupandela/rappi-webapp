@@ -17,6 +17,8 @@ type Creator = Database["public"]["Tables"]["creators"]["Row"];
 type Commission = Database["public"]["Views"]["creator_commission_details"]["Row"];
 type Payout = Database["public"]["Tables"]["creator_payouts"]["Row"];
 type Stats = Database["public"]["Functions"]["creator_stats"]["Returns"][number];
+type PayoutRequest = Database["public"]["Tables"]["creator_payout_requests"]["Row"];
+type Code = Pick<Database["public"]["Tables"]["discount_codes"]["Row"], "code" | "rate" | "creator_rate" | "active">;
 
 const day = (iso: string | null) =>
   iso
@@ -38,18 +40,24 @@ export default function AdminCreatorPage() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [rows, setRows] = useState<Commission[]>([]);
   const [payouts, setPayouts] = useState<Payout[]>([]);
+  const [requests, setRequests] = useState<PayoutRequest[]>([]);
+  const [codes, setCodes] = useState<Code[]>([]);
   const [reference, setReference] = useState("");
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     const sb = createClient();
-    const [c, s, list, p] = await Promise.all([
+    const [c, s, list, p, req, dc] = await Promise.all([
       sb.from("creators").select("*").eq("id", id).maybeSingle(),
       sb.rpc("creator_stats"),
       sb.from("creator_commission_details").select("*").eq("creator_id", id).order("created_at", { ascending: false }),
       sb.from("creator_payouts").select("*").eq("creator_id", id).order("created_at", { ascending: false }),
+      sb.from("creator_payout_requests").select("*").eq("creator_id", id).order("created_at", { ascending: false }).limit(10),
+      sb.from("discount_codes").select("code, rate, creator_rate, active").eq("creator_id", id).order("code"),
     ]);
-    for (const r of [c, s, list, p]) if (r.error) toast.error(r.error.message);
+    for (const r of [c, s, list, p, req, dc]) if (r.error) toast.error(r.error.message);
+    setRequests(req.data ?? []);
+    setCodes(dc.data ?? []);
     setCreator(c.data ?? null);
     setForm(c.data ?? null);
     setStats((s.data ?? []).find((row) => row.creator_id === id) ?? null);
@@ -74,6 +82,7 @@ export default function AdminCreatorPage() {
   }
 
   const owed = Number(stats?.approved ?? 0);
+  const openRequest = requests.find((r) => r.status === "open") ?? null;
   const link = creatorLink(browserOrigin(), creator.slug);
 
   async function save() {
@@ -132,6 +141,23 @@ export default function AdminCreatorPage() {
     toast.success("Payout recorded");
     setReference("");
     void load();
+  }
+
+  async function decline() {
+    if (!openRequest) return;
+    const reason = prompt("Why decline this payout request? The creator sees this.", "");
+    if (reason === null) return;
+    setBusy(true);
+    const { error } = await createClient().rpc("creator_decline_payout_request", {
+      p_request_id: openRequest.id,
+      p_reason: reason,
+    });
+    setBusy(false);
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Request declined");
+      void load();
+    }
   }
 
   async function setVoid(row: Commission, value: boolean) {
@@ -207,8 +233,20 @@ export default function AdminCreatorPage() {
       <section className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
         <h2 className="text-sm font-bold uppercase tracking-wider">Owed now: {formatChargeNad(owed)}</h2>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          Send the money first (details below), then record it here. All owed commissions are marked paid.
+          Send the money first (details below), then record it here. All owed commissions are marked paid, and an open
+          payout request closes as paid.
         </p>
+        {openRequest ? (
+          <div className="mt-3 rounded-lg bg-[#fff8e8] p-3 text-sm">
+            <p className="font-semibold text-[#8a5a00]">
+              Asked to be paid {formatChargeNad(Number(openRequest.amount))} on {day(openRequest.created_at)}
+            </p>
+            <p className="mt-1 whitespace-pre-wrap">{openRequest.payout_details}</p>
+            <button type="button" onClick={() => void decline()} disabled={busy} className="mt-2 text-xs text-[var(--danger)] underline">
+              Decline request
+            </button>
+          </div>
+        ) : null}
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           <Input
             value={reference}
@@ -220,6 +258,25 @@ export default function AdminCreatorPage() {
             Record payout of {formatChargeNad(owed)}
           </Button>
         </div>
+      </section>
+
+      <section className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+        <h2 className="text-sm font-bold uppercase tracking-wider">Discount codes</h2>
+        {codes.length ? (
+          <ul className="mt-2 flex flex-wrap gap-2 text-sm">
+            {codes.map((dc) => (
+              <li key={dc.code} className={cn("rounded-lg bg-[var(--hover)] px-3 py-1.5", !dc.active && "opacity-50")}>
+                <b>{dc.code}</b> · {Number(dc.rate)}% off · earns {Number(dc.creator_rate ?? creator.rate)}%
+                {!dc.active ? " · off" : ""}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-1 text-sm text-[var(--muted)]">None yet.</p>
+        )}
+        <Link href="/admin/discounts" className="mt-2 inline-block text-xs underline">
+          Manage codes in Discounts
+        </Link>
       </section>
 
       <section className="mt-6 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
@@ -246,6 +303,9 @@ export default function AdminCreatorPage() {
                         {r.order_id}
                       </Link>
                       {r.is_layby ? <span className="ml-1 text-xs text-[var(--muted)]">layby</span> : null}
+                      <span className="ml-1 rounded bg-[var(--hover)] px-1.5 py-0.5 text-xs">
+                        {r.source === "code" ? `Code ${r.discount_code ?? ""}` : "Link"}
+                      </span>
                       <div className="text-xs text-[var(--muted)]">{r.customer_name}</div>
                     </td>
                     <td className="px-4 py-2 text-right tabular-nums">{formatChargeNad(Number(r.base_amount))}</td>
@@ -334,7 +394,7 @@ export default function AdminCreatorPage() {
             <span className="block text-xs text-[var(--muted)]">Applies to new sales. Earlier sales keep their rate.</span>
           </label>
           <label className="space-y-1.5 md:col-span-2">
-            <Label>Payout details (bank or mobile money, only staff see this)</Label>
+            <Label>Payout details (bank or mobile money; the creator can update these when they ask to be paid)</Label>
             <textarea
               value={form.payout_details ?? ""}
               onChange={(e) => setForm({ ...form, payout_details: e.target.value })}

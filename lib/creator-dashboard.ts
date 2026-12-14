@@ -11,6 +11,7 @@ export type CreatorDashboard = {
   slug: string;
   rate: number;
   active: boolean;
+  payoutDetails: string | null;
   clicks: number;
   clicks30d: number;
   orders: number;
@@ -24,7 +25,30 @@ export type CreatorDashboard = {
     status: CreatorCommissionStatus;
     available_at: string | null;
     is_layby: boolean;
+    source: "link" | "code";
+    discount_code: string | null;
+    discount_amount: number | null;
   }[];
+  codes: {
+    code: string;
+    /** Percent off for shoppers. */
+    discount: number;
+    /** Percent the creator earns. */
+    rate: number;
+    active: boolean;
+    uses: number;
+    uses30d: number;
+    sales: number;
+    earned: number;
+  }[];
+  /** Latest payout request that was not cancelled. */
+  request: {
+    created_at: string;
+    amount: number;
+    status: "open" | "paid" | "declined";
+    resolved_at: string | null;
+    decline_reason: string | null;
+  } | null;
   payouts: { created_at: string; amount: number; reference: string | null }[];
 };
 
