@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { OrderThumb } from "@/components/order-thumb";
 import { readQuotationItems } from "@/lib/bag-quotation";
 import { parseDocumentVerifyCode } from "@/lib/document-verify";
 import { formatChargeNad } from "@/lib/format";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-type Line = { label: string; detail: string; amount: number };
+type Line = { code: string; label: string; detail: string; amount: number };
 type Fact = { label: string; value: string };
 type Verified = {
   title: string;
@@ -66,6 +67,7 @@ async function loadOrder(id: string): Promise<Verified | null> {
       tone: cancelled ? "danger" : isPaid ? "ok" : "warn",
     },
     lines: (items ?? []).map((item) => ({
+      code: item.code,
       label: item.name,
       detail: `${item.size} × ${item.qty}`,
       amount: Number(item.unit_price) * item.qty,
@@ -101,6 +103,7 @@ async function loadQuote(id: string): Promise<Verified | null> {
       ? { text: "Expired · prices may have changed", tone: "warn" }
       : { text: "Valid quotation", tone: "ok" },
     lines: items.map((item) => ({
+      code: item.code,
       label: item.name,
       detail: `${item.sizeLabel} × ${item.qty}`,
       amount: item.lineTotal,
@@ -179,8 +182,14 @@ export default async function VerifyDocumentPage({ params }: { params: Promise<{
       <h2 className="mt-7 text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Items</h2>
       <ul className="mt-2 text-sm">
         {doc.lines.map((line, i) => (
-          <li key={i} className="flex justify-between gap-4 border-b border-[var(--border)] py-2">
-            <span>
+          <li key={i} className="flex items-center gap-3 border-b border-[var(--border)] py-2.5">
+            <OrderThumb
+              code={line.code}
+              alt={line.label}
+              sizes="64px"
+              className="size-16 flex-none rounded-xl ring-1 ring-inset ring-black/5"
+            />
+            <span className="min-w-0 flex-1">
               {line.label}
               <span className="text-[var(--muted)]"> · {line.detail}</span>
             </span>
