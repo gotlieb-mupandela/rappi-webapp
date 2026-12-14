@@ -5,6 +5,7 @@ import { documentOffer } from "@/lib/black-friday-documents";
 import { formatInvoiceDate, formatInvoiceMoney, invoiceSeller } from "@/lib/invoice-pdf";
 import { PDF_PHOTO_COLUMN, PDF_PHOTO_SIZE, drawItemPhoto, embedItemPhotos } from "@/lib/pdf-item-photos";
 import { VERIFY_BOX_HEIGHT, drawVerifyBox } from "@/lib/pdf-verify-box";
+import { quotationTotals } from "@/lib/quotation-totals";
 
 export const QUOTATION_VALID_DAYS = 14;
 
@@ -151,6 +152,7 @@ export async function buildQuotationPdf(data: QuotationPdfData): Promise<Uint8Ar
     ...offer.gifts.map((gift) => gift.code),
   ]);
   const photoColumn = photos.size ? PDF_PHOTO_COLUMN : 0;
+  const totals = quotationTotals(data.subtotal, offer.discountTotal);
 
   const cols = {
     photo: MARGIN,
@@ -165,7 +167,7 @@ export async function buildQuotationPdf(data: QuotationPdfData): Promise<Uint8Ar
   const sizeWidth = cols.qty - cols.size - 16;
   const notes = [
     "Amounts are in Namibian dollars (N$).",
-    "VAT and delivery are not included. They are calculated at checkout.",
+    `Includes ${totals.vatRate}% Namibian VAT and N$${totals.delivery} delivery within Namibia.`,
     "This quotation does not reserve stock.",
     `Valid for ${QUOTATION_VALID_DAYS} days, until ${formatInvoiceDate(quotationValidUntil(data.createdAt))}.`,
     "This is not a tax invoice.",
@@ -296,8 +298,8 @@ export async function buildQuotationPdf(data: QuotationPdfData): Promise<Uint8Ar
   }
 
   const noteLines = notes.flatMap((note) => wrap(note, regular, 9, PAGE_WIDTH - MARGIN * 2));
-  const dealRows = offer.discounts.length ? offer.discounts.length * 16 + 22 : 0;
-  ensureSpace(52 + dealRows + noteLines.length * 12 + VERIFY_BOX_HEIGHT + 16);
+  const dealRows = offer.discounts.length ? offer.discounts.length * 16 : 0;
+  ensureSpace(48 + 3 * 16 + 22 + dealRows + noteLines.length * 12 + VERIFY_BOX_HEIGHT + 16);
   const totalsPage = page!;
   totalsPage.drawLine({
     start: { x: MARGIN, y },
@@ -306,23 +308,27 @@ export async function buildQuotationPdf(data: QuotationPdfData): Promise<Uint8Ar
     color: RULE,
   });
   y -= 22;
-  const totalsX = PAGE_WIDTH - MARGIN - (offer.discounts.length ? 300 : 160);
-  if (offer.discounts.length) {
-    totalsPage.drawText("Subtotal", { x: totalsX, y, size: 10, font: regular, color: MUTED });
-    drawRight(totalsPage, formatInvoiceMoney(data.subtotal), regular, 10, PAGE_WIDTH - MARGIN, y);
+  const totalsX = PAGE_WIDTH - MARGIN - (offer.discounts.length ? 300 : 220);
+  const row = (label: string, amount: string, color = MUTED) => {
+    totalsPage.drawText(pdfSafe(label), { x: totalsX, y, size: 9.5, font: regular, color });
+    drawRight(totalsPage, amount, regular, 10, PAGE_WIDTH - MARGIN, y, color === MUTED ? INK : color);
     y -= 16;
-    for (const deal of offer.discounts) {
-      totalsPage.drawText(pdfSafe(`Black Friday: ${deal.label}`), { x: totalsX, y, size: 9, font: regular, color: FREE_GREEN });
-      drawRight(totalsPage, `-${formatInvoiceMoney(deal.amount)}`, regular, 10, PAGE_WIDTH - MARGIN, y, FREE_GREEN);
-      y -= 16;
-    }
-    y -= 6;
-    totalsPage.drawText("Total after deals", { x: totalsX, y, size: 12, font: bold, color: INK });
-    drawRight(totalsPage, formatInvoiceMoney(data.subtotal - offer.discountTotal), bold, 12, PAGE_WIDTH - MARGIN, y);
-  } else {
-    totalsPage.drawText("Subtotal", { x: totalsX, y, size: 12, font: bold, color: INK });
-    drawRight(totalsPage, formatInvoiceMoney(data.subtotal), bold, 12, PAGE_WIDTH - MARGIN, y);
+  };
+  row("Subtotal", formatInvoiceMoney(totals.subtotal));
+  for (const deal of offer.discounts) {
+    row(`Black Friday: ${deal.label}`, `-${formatInvoiceMoney(deal.amount)}`, FREE_GREEN);
   }
+  row("Delivery (Namibia)", formatInvoiceMoney(totals.delivery));
+  row(`VAT ${totals.vatRate}%`, formatInvoiceMoney(totals.vat));
+  y -= 6;
+  totalsPage.drawLine({
+    start: { x: totalsX, y: y + 12 },
+    end: { x: PAGE_WIDTH - MARGIN, y: y + 12 },
+    thickness: 0.6,
+    color: RULE,
+  });
+  totalsPage.drawText("Total (incl. VAT)", { x: totalsX, y, size: 12, font: bold, color: INK });
+  drawRight(totalsPage, formatInvoiceMoney(totals.total), bold, 12, PAGE_WIDTH - MARGIN, y);
   y -= 22;
   for (const line of noteLines) {
     totalsPage.drawText(line, { x: MARGIN, y, size: 9, font: regular, color: MUTED });

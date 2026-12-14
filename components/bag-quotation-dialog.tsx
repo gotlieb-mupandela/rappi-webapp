@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { surtidoSizeLabel } from "@/lib/assortment";
 import { sizeDisplayLabel } from "@/lib/product-stock";
+import { quotationTotals } from "@/lib/quotation-totals";
 import { useAuth } from "@/lib/stores/auth";
 import { cartCount, cartLineAsProduct } from "@/lib/stores/cart";
 import type { CartLine } from "@/lib/types";
@@ -234,6 +235,11 @@ export function BagQuotationDialog({
               <span className="mx-2 text-[var(--border-strong)]">·</span>
               {t("cart.subtotal", { amount: format(subtotal) })}
             </p>
+            {count ? (
+              <p className="mt-1 text-sm font-semibold text-ink">
+                {t("cart.quotationTotal", { amount: format(quotationTotals(subtotal).total) })}
+              </p>
+            ) : null}
           </div>
           <button
             type="button"

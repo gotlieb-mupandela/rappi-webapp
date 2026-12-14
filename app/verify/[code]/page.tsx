@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { OrderThumb } from "@/components/order-thumb";
 import { readQuotationItems } from "@/lib/bag-quotation";
+import { documentOffer } from "@/lib/black-friday-documents";
 import { parseDocumentVerifyCode } from "@/lib/document-verify";
 import { formatChargeNad } from "@/lib/format";
 import { formatInvoiceDate } from "@/lib/invoice-pdf";
 import { quotationValidUntil } from "@/lib/quotation-pdf";
+import { quotationTotals } from "@/lib/quotation-totals";
 import { contactEmail } from "@/lib/site-contact";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -92,6 +94,11 @@ async function loadQuote(id: string): Promise<Verified | null> {
   const items = readQuotationItems(quote.items) ?? [];
   const validUntil = quotationValidUntil(quote.created_at);
   const expired = Date.now() > new Date(validUntil).getTime();
+  const offer = documentOffer(
+    items.map((item) => ({ code: item.code, qty: item.qty, unitPrice: item.unitPrice })),
+    quote.created_at,
+  );
+  const totals = quotationTotals(Number(quote.subtotal), offer.discountTotal);
   return {
     title: "Quotation",
     facts: [
@@ -108,8 +115,13 @@ async function loadQuote(id: string): Promise<Verified | null> {
       detail: `${item.sizeLabel} × ${item.qty}`,
       amount: item.lineTotal,
     })),
-    extras: [],
-    total: { label: "Subtotal (excl. VAT and delivery)", amount: Number(quote.subtotal) },
+    extras: [
+      { label: "Subtotal", amount: totals.subtotal },
+      ...offer.discounts.map((deal) => ({ label: `Black Friday: ${deal.label}`, amount: -deal.amount })),
+      { label: "Delivery (Namibia)", amount: totals.delivery },
+      { label: `VAT (${totals.vatRate}%)`, amount: totals.vat },
+    ],
+    total: { label: "Total (incl. VAT and delivery)", amount: totals.total },
   };
 }
 

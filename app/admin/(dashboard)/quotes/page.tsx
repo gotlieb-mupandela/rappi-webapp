@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { quotationTotals } from "@/lib/quotation-totals";
 import { formatDate, formatPrice } from "@/lib/format";
 
 export const metadata = { title: "Quotes · Admin" };
@@ -54,7 +55,7 @@ export default async function AdminQuotesPage() {
                   <p className="mt-2 text-sm text-[var(--muted)]">
                     {quote.item_count} {quote.item_count === 1 ? "piece" : "pieces"}
                     <span className="mx-2">·</span>
-                    {formatPrice(Number(quote.subtotal))}
+                    {formatPrice(quotationTotals(Number(quote.subtotal)).total)}
                   </p>
                 </article>
               ))
@@ -68,7 +69,7 @@ export default async function AdminQuotesPage() {
                   <th className="px-4 py-3">Quote</th>
                   <th className="px-4 py-3">Contact</th>
                   <th className="px-4 py-3">Pieces</th>
-                  <th className="px-4 py-3">Subtotal</th>
+                  <th className="px-4 py-3">Total incl. VAT + delivery</th>
                 </tr>
               </thead>
               <tbody>
@@ -90,7 +91,7 @@ export default async function AdminQuotesPage() {
                         ) : null}
                       </td>
                       <td className="px-4 py-3">{quote.item_count}</td>
-                      <td className="px-4 py-3">{formatPrice(Number(quote.subtotal))}</td>
+                      <td className="px-4 py-3">{formatPrice(quotationTotals(Number(quote.subtotal)).total)}</td>
                     </tr>
                   ))
                 )}

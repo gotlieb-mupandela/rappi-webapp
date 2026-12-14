@@ -4,12 +4,19 @@ import { escapeHtml } from "@/lib/html-escape";
 import { formatInvoiceMoney, invoiceSeller } from "@/lib/invoice-pdf";
 import type { QuotationPdfData } from "@/lib/quotation-pdf";
 import { QUOTATION_VALID_DAYS, quotationFilename } from "@/lib/quotation-pdf";
+import { documentOffer } from "@/lib/black-friday-documents";
+import { quotationTotals } from "@/lib/quotation-totals";
 import { brandLogoUrl, sendPdfEmail } from "@/lib/resend-pdf";
 
 export async function sendQuotationEmail(data: QuotationPdfData, pdf: Uint8Array, to: string) {
   const seller = invoiceSeller();
   const logo = escapeHtml(brandLogoUrl());
   const name = escapeHtml(seller.legalName);
+  const offer = documentOffer(
+    data.items.map((item) => ({ code: item.code, qty: item.qty, unitPrice: item.unitPrice })),
+    data.createdAt,
+  );
+  const totals = quotationTotals(data.subtotal, offer.discountTotal);
   await sendPdfEmail({
     to,
     subject: `Quotation ${data.id} - ${seller.legalName}`,
@@ -21,8 +28,8 @@ export async function sendQuotationEmail(data: QuotationPdfData, pdf: Uint8Array
       `<img src="${logo}" alt="${name}" width="160" style="display:block;height:auto" />`,
       `</div>`,
       `<p>Your quotation <strong>${escapeHtml(data.id)}</strong> is attached.</p>`,
-      `<p>Merchandise subtotal: <strong>${escapeHtml(formatInvoiceMoney(data.subtotal))}</strong></p>`,
-      `<p>Valid for ${QUOTATION_VALID_DAYS} days. This quotation does not reserve stock. VAT and delivery are added at checkout. This is not a tax invoice.</p>`,
+      `<p>Total: <strong>${escapeHtml(formatInvoiceMoney(totals.total))}</strong>, including ${totals.vatRate}% VAT (${escapeHtml(formatInvoiceMoney(totals.vat))}) and delivery within Namibia (${escapeHtml(formatInvoiceMoney(totals.delivery))}).</p>`,
+      `<p>Valid for ${QUOTATION_VALID_DAYS} days. This quotation does not reserve stock. This is not a tax invoice.</p>`,
       `<p>${name}</p>`,
       `</div>`,
     ].join(""),

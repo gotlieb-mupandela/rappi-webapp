@@ -321,6 +321,7 @@ export const en = {
     qty: "Qty",
     line: "Line",
     subtotal: "Subtotal {amount}",
+    quotationTotal: "Total {amount} incl. VAT and delivery",
     productNotFound: "Product not found.",
     sizeNotInStock: "That size is not in stock.",
     soldOut: "Sold out.",
@@ -333,7 +334,7 @@ export const en = {
     quotationTitle: "Your quotation",
     quotationIntro: "A PDF of the pieces in this bag, at current catalog prices.",
     quotationNote:
-      "The PDF is in Namibian dollars (N$). Valid for 14 days. It does not reserve stock. VAT and delivery are added at checkout. This is not a tax invoice.",
+      "The PDF is in Namibian dollars (N$) and includes 15% VAT and N$150 delivery within Namibia. Valid for 14 days. It does not reserve stock. This is not a tax invoice.",
     downloadQuotation: "Download PDF",
     emailQuotation: "Email quotation",
     quotationEmail: "Email",
@@ -1799,6 +1800,7 @@ export const fr: Messages = {
     qty: "Qté",
     line: "Ligne",
     subtotal: "Sous-total {amount}",
+    quotationTotal: "Total {amount} TVA et livraison incluses",
     productNotFound: "Produit introuvable.",
     sizeNotInStock: "Cette taille n’est pas en stock.",
     soldOut: "Épuisé.",
@@ -1811,7 +1813,7 @@ export const fr: Messages = {
     quotationTitle: "Votre devis",
     quotationIntro: "Un PDF des articles de ce panier, aux prix actuels du catalogue.",
     quotationNote:
-      "Le PDF est en dollars namibiens (N$). Valable 14 jours. Il ne réserve pas le stock. La TVA et la livraison sont ajoutées au paiement. Ce n’est pas une facture.",
+      "Le PDF est en dollars namibiens (N$) et inclut la TVA de 15 % et la livraison en Namibie (N$150). Valable 14 jours. Il ne réserve pas le stock. Ce n’est pas une facture.",
     downloadQuotation: "Télécharger le PDF",
     emailQuotation: "Envoyer le devis",
     quotationEmail: "E-mail",
