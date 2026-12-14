@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/database.types";
 
-/** Admin-only sign-in check; middleware.ts only routes /admin here. */
+/** Admin-only sign-in check; proxy.ts only routes /admin here. */
 export async function updateSession(request: NextRequest) {
   const newResponse = () => NextResponse.next({ request });
 

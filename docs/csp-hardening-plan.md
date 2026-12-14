@@ -14,7 +14,7 @@ runtime XSS mitigation, by (1) enforcing it and (2) removing `'unsafe-inline'` f
 
 **The core blocker:** `next.config.ts` `headers()` runs at build/config time and
 produces one constant header. A nonce must be unique per request, so nonce-based CSP
-**must be emitted from middleware** (`middleware.ts` already exists and runs per-request).
+**must be emitted from middleware** (`proxy.ts` already exists and runs per-request).
 Next.js then auto-propagates that nonce to the framework's own inline bootstrap/hydration
 scripts when it finds a `nonce-...` in the request's CSP header.
 
@@ -61,7 +61,7 @@ Add a collector so you can watch violations while still in Report-Only.
 1. In `lib/content-security-policy.ts`, add a variant that takes a `nonce` argument and
    emits the `script-src` shape above. Keep `contentSecurityPolicyReportOnly()` for the test
    or update the test to the new output.
-2. In `middleware.ts`:
+2. In `proxy.ts`:
    - Generate a nonce per request: `const nonce = crypto.randomUUID()` (or base64 of 16
      random bytes). The Edge runtime has Web Crypto.
    - Build the CSP string with that nonce.
@@ -70,7 +70,7 @@ Add a collector so you can watch violations while still in Report-Only.
      `NextResponse.next({ request: { headers: requestHeaders } })`.
    - Set the CSP header on the **response** (still as `Content-Security-Policy-Report-Only`
      for this phase).
-   - Important: the current `middleware.ts` early-returns `NextResponse.next()` for all
+   - Important: the current `proxy.ts` early-returns `NextResponse.next()` for all
      non-`/admin` routes, and `updateSession()` builds its own responses. The CSP header +
      nonce request-header must be attached on **every** branch (storefront, admin-login,
      admin redirect, and the `updateSession` pass-through). Centralize it so no return path
@@ -112,7 +112,7 @@ additions. Test the signed-in app flows against the enforced policy before shipp
 
 | File | Change |
 |---|---|
-| `middleware.ts` | Generate nonce, set `x-nonce` request header, attach CSP on every return path, widen `matcher` |
+| `proxy.ts` | Generate nonce, set `x-nonce` request header, attach CSP on every return path, widen `matcher` |
 | `lib/content-security-policy.ts` | Add nonce-aware builder; `script-src` with `'nonce-'` + `'strict-dynamic'`; add `report-uri`/`report-to` |
 | `lib/security-headers.ts` | Swap header name to enforced in Phase 2; decide whether headers live here or in middleware |
 | `next.config.ts` | Remove the CSP entry from `headers()` (avoid double-emit) |

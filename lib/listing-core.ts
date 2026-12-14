@@ -26,6 +26,7 @@ import {
 import { smartSearch, type SearchNote } from "@/lib/search-engine";
 import { versionProductImages } from "@/lib/image-cache";
 import { productLineLabel } from "@/lib/joma-item";
+import { canonicalSlug } from "@/lib/slug-aliases";
 import type { Product } from "@/lib/types";
 
 export {
@@ -98,7 +99,8 @@ function productHasImage(p: ListingItem) {
 }
 
 function listingInFolder(product: ListingItem, key: string) {
-  return Boolean(product.folders?.includes(key));
+  const want = canonicalSlug(key);
+  return Boolean(product.folders?.some((folder) => canonicalSlug(folder) === want));
 }
 
 export function filterListing(
@@ -110,8 +112,8 @@ export function filterListing(
   if (opts?.requireQuery && !q) return [];
 
   const scopedCat = opts?.categorySlug || query.cat;
-  const sub = query.sub && query.sub !== "all" ? query.sub : "";
-  const group = query.group && query.group !== "all" ? query.group : "";
+  const sub = query.sub && query.sub !== "all" ? canonicalSlug(query.sub) : "";
+  const group = query.group && query.group !== "all" ? canonicalSlug(query.group) : "";
   const size = query.size && query.size !== "all" ? query.size : "";
   const audience = query.audience && query.audience !== "all" ? query.audience : "";
   const max = query.max ? Number(query.max) : NaN;
@@ -157,7 +159,7 @@ export function filterListing(
   }
 
   const filtered = list.filter((p) => {
-    if (sub && p.subcategory !== sub) return false;
+    if (sub && canonicalSlug(p.subcategory) !== sub) return false;
     if (group) {
       if (jomaGroup) {
         if (!listingInFolder(p, jomaGroup)) return false;
@@ -202,7 +204,10 @@ function facetAudiences(list: ListingItem[]): ListingFacet[] {
 
 function facetSubs(list: ListingItem[]): ListingFacet[] {
   const counts = new Map<string, number>();
-  for (const p of list) counts.set(p.subcategory, (counts.get(p.subcategory) ?? 0) + 1);
+  for (const p of list) {
+    const slug = canonicalSlug(p.subcategory);
+    counts.set(slug, (counts.get(slug) ?? 0) + 1);
+  }
   return [...counts.entries()]
     .filter(([slug]) => !HIDDEN_TYPE_FOLDERS.has(slug))
     .map(([slug, count]) => ({
@@ -308,7 +313,7 @@ export function toClientProduct<T extends Product & { cardImage?: string | null 
       line: typeof line === "string" ? line : productLineLabel(item),
     }),
     category: fields.category,
-    subcategory: fields.subcategory,
+    subcategory: canonicalSlug(fields.subcategory),
     cardImage: "cardImage" in product ? (existing ?? null) : cardImageUrl(product),
     assortment: clientAssortment(product),
   } as Omit<T, "item" | "sheetCategory" | "cardImage"> & {
@@ -336,7 +341,7 @@ export function buildListing(
   const beforeAudience = audience
     ? filterListing(catalog, { ...query, audience: undefined }, withMeta)
     : null;
-  const groupKey = query.group && query.group !== "all" ? query.group : "";
+  const groupKey = query.group && query.group !== "all" ? canonicalSlug(query.group) : "";
   const filtered = beforeAudience
     ? beforeAudience.filter((p) => matchesAudienceInFolder(p, audience, groupKey))
     : filterListing(catalog, query, withMeta);

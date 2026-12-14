@@ -39,6 +39,7 @@
     "check:gallery-source": "npx tsx --test scripts/check-gallery-source.ts",
     "check:no-supplier-fields": "npx tsx scripts/check-no-supplier-fields.ts",
     "check:admin-search": "npx tsx scripts/check-admin-search.ts",
+    "check:slug-aliases": "npx tsx --require ./scripts/check-feed-register.cjs scripts/check-slug-aliases.ts",
     "bake:catalog": "npx tsx scripts/bake-catalog.ts",
     "sync:joma": "node scripts/sync-joma-catalog.mjs",
     "sync:stock-db": "node scripts/sync-stock-db.mjs",

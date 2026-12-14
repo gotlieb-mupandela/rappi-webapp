@@ -8,7 +8,7 @@
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
 import nextConfig from "../next.config";
-import { config as middlewareConfig, middleware } from "../middleware";
+import { config as proxyConfig, proxy } from "../proxy";
 import { buildListing, filterListing, listingHref, parseListingQuery } from "../lib/listing-core";
 import { jomaFolderByKey } from "../lib/joma-tree";
 import type { ListingItem } from "../lib/listing-types";
@@ -143,7 +143,7 @@ function expectedParts(target: string) {
 
 async function assertMiddlewareTarget(from: string, target: string, hostHeader: string) {
   const requestUrl = new URL(from, "https://shop.example");
-  const response = await middleware(
+  const response = await proxy(
     new NextRequest(requestUrl, { headers: { host: hostHeader } }),
   );
   assert.equal(response.status, 308, from);
@@ -161,17 +161,17 @@ async function assertMiddlewareTarget(from: string, target: string, hostHeader: 
 
 async function main() {
   // Middleware only runs on matcher paths, so every redirect source must be listed there.
-  const matched = new Set(middlewareConfig.matcher);
+  const matched = new Set(proxyConfig.matcher);
   for (const [from] of slugRedirectEntries()) {
     const path = from.split("?")[0];
-    assert.ok(matched.has(path), `middleware.ts matcher is missing ${path}`);
+    assert.ok(matched.has(path), `proxy.ts matcher is missing ${path}`);
   }
 
   for (const [from, target] of slugRedirectEntries()) {
     await assertMiddlewareTarget(from, target, "evil.example");
     await assertMiddlewareTarget(from, target, "shop.example");
     const poisoned = from.includes("?") ? `${from}&next=https://evil.example` : `${from}?next=https://evil.example`;
-    const poisonedResponse = await middleware(
+    const poisonedResponse = await proxy(
       new NextRequest(new URL(poisoned, "https://evil.example"), {
         headers: { host: "evil.example" },
       }),

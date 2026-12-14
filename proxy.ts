@@ -4,11 +4,11 @@ import { updateSession } from "@/lib/supabase/middleware";
 
 /**
  * Runs only where it has work to do (see matcher): the admin sign-in check and
- * the retired-slug 308s. Every other request skips middleware entirely, so it
- * costs no Edge invocation and the page can be served from the ISR / CDN cache.
+ * the retired-slug 308s. Every other request skips the proxy entirely, so it
+ * costs no proxy invocation and the page can be served from the ISR / CDN cache.
  * The CSP and other security headers are static, from next.config.ts.
  */
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const target = fixedSlugRedirect(request.nextUrl.pathname, request.nextUrl.searchParams);
   if (target) {
     const url = request.nextUrl.clone();
