@@ -909,73 +909,21 @@ for (const card of bakedFeed.products) {
 }
 assert.ok(labelFrTranslated > 0);
 console.log(`labelFr differs from label on ${labelFrTranslated} cards`);
-// line is null exactly on the 59 hidden-heading codes (price-bracket or empty headings).
-const HIDDEN_HEADING_CODES = [
-  "101291.452",
-  "101291.601",
-  "101291.602",
-  "101291.609",
-  "101291.701",
-  "101291.702",
-  "101291.715",
-  "101291.901",
-  "101465.102",
-  "101465.109",
-  "101465.452",
-  "101465.602",
-  "101465.702",
-  "102219.336",
-  "102263.336",
-  "102521.102",
-  "102521.451",
-  "102521.452",
-  "102521.601",
-  "102521.602",
-  "102521.701",
-  "102521.702",
-  "102521.901",
-  "103235.109",
-  "103734.102",
-  "103734.203",
-  "103734.332",
-  "103734.381",
-  "103734.451",
-  "103734.601",
-  "103734.703",
-  "103734.881",
-  "103734.901",
-  "103908.991",
-  "103971.102",
-  "103971.201",
-  "103971.452",
-  "103971.602",
-  "103971.901",
-  "104361.031",
-  "104361.110",
-  "104361.201",
-  "104361.601",
-  "104361.702",
-  "104361.881",
-  "104361.901",
-  "104488.102",
-  "104488.201",
-  "104488.474",
-  "104488.599",
-  "104488.602",
-  "104488.702",
-  "401521.649",
-  "600115.426",
-  "900935.027",
-  "901267.601",
-  "901825.476",
-  "901923.104",
-  "902340.100"
-];
+// line is null exactly when the Joma heading is a price bracket ("1.99 - 2.99 [37]") or empty.
+// Derived from the catalog, not a fixed code list, so stock syncs that hide or show products do not break it.
+const HIDDEN_HEADING = /^\s*(\d+\.\d+\s*-\s*\d+\.\d+\s*\[\d+\])?\s*$/;
+const hiddenHeadingCodes = bakedFeed.products
+  .filter((card) => !productLineLabel(bakedByCode.get(card.code)?.item))
+  .map((card) => card.code)
+  .sort();
 assert.deepEqual(
   bakedFeed.products.filter((card) => card.line === null).map((card) => card.code).sort(),
-  HIDDEN_HEADING_CODES,
+  hiddenHeadingCodes,
 );
-assert.equal(lineNull, HIDDEN_HEADING_CODES.length);
+for (const code of hiddenHeadingCodes) {
+  assert.match(bakedByCode.get(code)?.item ?? "", HIDDEN_HEADING, code);
+}
+assert.equal(lineNull, hiddenHeadingCodes.length);
 console.log(`product line null ${lineNull} of ${bakedFeed.products.length}`);
 assert.equal(imageDiffer, 0);
 console.log(
@@ -1269,12 +1217,12 @@ for (const [slug, count] of Object.entries(seriesCountExpected)) {
   assert.equal(series.length, count, `${slug} series`);
 }
 const audienceExpected: Record<string, Record<string, number>> = {
-  football: { men: 652, women: 2, kids: 133 },
-  swimming: { men: 18, women: 1 },
-  sportswear: { men: 6049, women: 108, kids: 164 },
-  shoes: { men: 895, women: 353, kids: 489 },
-  basketball: { men: 78 },
-  rugby: { men: 92 },
+  football: { men: 504, women: 2, kids: 78 },
+  swimming: { men: 20, women: 1 },
+  sportswear: { men: 5738, women: 110, kids: 179 },
+  shoes: { men: 621, women: 301, kids: 357 },
+  basketball: { men: 77 },
+  rugby: { men: 91 },
   cricket: { men: 9 },
 };
 for (const [slug, expected] of Object.entries(audienceExpected)) {

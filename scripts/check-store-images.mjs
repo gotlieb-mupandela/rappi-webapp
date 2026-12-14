@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Fails when a baked gallery drifts from the public store gallery.
 // Plain node, no deps. Rules:
-//  1. A product listed in data/store-image-indexes.json must have images equal to the
-//     store URL list in ascending index order, and imageUrl equal to images[0].
+//  1. A product listed in data/store-image-indexes.json must have images starting with the
+//     store URL list in ascending index order, optionally followed by Joma BD__ lifestyle
+//     shots of the same code, and imageUrl equal to images[0].
 //  2. No sellable product (available !== false) may have a logo-only gallery (/brand/rappi-logo).
 //  3. No on-store product may have a v1.joma-sport.net URL (dead B2B host). Products not on
 //     the store keep their v1 photos until Gotlieb decides (they are counted as "held", not failed).
@@ -27,8 +28,17 @@ for (const p of products) {
   const want = indexes[p.code];
   if (want) {
     checked++;
-    const urls = want.map((n) => `${DW_BASE}/${p.code}_${n}.jpg`);
-    if (images.length !== urls.length || images.some((u, i) => u !== urls[i])) {
+    // Most store files are <code>_<n>.jpg; some codes with "/" use "_" (711/101 -> 711_101_1.jpg).
+    const storeList = (file) => want.map((n) => `${DW_BASE}/${file}_${n}.jpg`);
+    const file = images[0] === storeList(p.code)[0] ? p.code : p.code.replaceAll("/", "_");
+    const urls = storeList(file);
+    // Joma lifestyle shots (BD__<file>_<n>.jpg) may follow the product photos.
+    const lifestyle = (u) => u.startsWith(`${DW_BASE}/BD__${file}_`) && /_\d+\.jpg$/.test(u);
+    if (
+      images.length < urls.length ||
+      urls.some((u, i) => images[i] !== u) ||
+      !images.slice(urls.length).every(lifestyle)
+    ) {
       fails.push(`${p.code} gallery is not the store list in store order`);
     } else if ((p.imageUrl ?? "") !== urls[0]) {
       fails.push(`${p.code} imageUrl is not the first store photo`);

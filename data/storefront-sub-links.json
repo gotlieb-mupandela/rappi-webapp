@@ -13,7 +13,7 @@
     "group": "shirts",
     "label": "T-Shirts",
     "href": "/shop/sportswear?sub=tees&group=shirts",
-    "count": 2629
+    "count": 2638
   },
   {
     "hub": "sportswear",
@@ -93,7 +93,7 @@
     "group": null,
     "label": "Jackets",
     "href": "/shop/sportswear?sub=jackets",
-    "count": 1130
+    "count": 1131
   },
   {
     "hub": "sportswear",
@@ -165,7 +165,7 @@
     "group": "equipment",
     "label": "Rackets",
     "href": "/shop/sportswear?sub=rackets&group=equipment",
-    "count": 34
+    "count": 2
   },
   {
     "hub": "sportswear",
@@ -741,7 +741,7 @@
     "group": "shoes",
     "label": "Pádel",
     "href": "/shop/padel?sub=padel-shoes&group=shoes",
-    "count": 225
+    "count": 254
   },
   {
     "hub": "padel",
@@ -929,14 +929,6 @@
   },
   {
     "hub": "shoes",
-    "sub": "tees",
-    "group": "shirts",
-    "label": "T-Shirts",
-    "href": "/shop/shoes?sub=tees&group=shirts",
-    "count": 9
-  },
-  {
-    "hub": "shoes",
     "sub": "football-fg",
     "group": "shoes",
     "label": "Terreno semiseco and duro",
@@ -1037,7 +1029,7 @@
     "group": "shoes",
     "label": "Pádel",
     "href": "/shop/shoes?sub=padel-shoes&group=shoes",
-    "count": 225
+    "count": 254
   },
   {
     "hub": "shoes",
@@ -1125,7 +1117,7 @@
     "group": "shoes",
     "label": "Kids shoes",
     "href": "/shop/shoes?sub=kids-shoes&group=shoes",
-    "count": 722
+    "count": 730
   },
   {
     "hub": "shoes",
@@ -1134,14 +1126,6 @@
     "label": "Shoes",
     "href": "/shop/shoes?sub=shoes",
     "count": 8
-  },
-  {
-    "hub": "shoes",
-    "sub": "rackets",
-    "group": "equipment",
-    "label": "Rackets",
-    "href": "/shop/shoes?sub=rackets&group=equipment",
-    "count": 6
   },
   {
     "hub": "balls-bags",

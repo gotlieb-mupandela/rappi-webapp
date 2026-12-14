@@ -190,7 +190,7 @@ function storedFlags(p, recorded, policy) {
 }
 
 // ---- site wording (mirrors badgeChoice / titleChoice) -----------------------
-function info(p, recorded) {
+function info(p) {
   const n = p.packSize ?? null;
   if (p.sellAs === "multipack") return { kind: "multipack", packSize: n > 1 ? n : null, fallback: "Multipack" };
   if (p.sellAs === "assortment") return { kind: "assortment", packSize: n > 1 ? n : null };
@@ -254,7 +254,7 @@ export function jomaAssortmentRule(input = {}, ...rest) {
   if (!p) return null;
   const stored = storedFlags(p, recorded, policy);
   const row = { ...p, sellAs: stored?.sellAs ?? null, packSize: stored?.packSize ?? null };
-  const i = info(row, recorded);
+  const i = info(row);
   if (!i) return null;
   const { badge, titleSuffix } = wording(row, i, recorded);
   return {

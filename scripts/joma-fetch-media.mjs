@@ -22,7 +22,6 @@ dns.setDefaultResultOrder("ipv4first");
 
 export const DW_BASE = "https://www.joma-sport.com/on/demandware.static/-/Sites-joma-masterCatalog/default/images/medium";
 const UA = "Mozilla/5.0 (compatible; RappiCatalog/1.0)";
-const CONCURRENCY = 3;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function decode(t) {

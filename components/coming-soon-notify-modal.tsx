@@ -65,6 +65,8 @@ export function ComingSoonNotify({ productCode, productName, selectedSize }: Pro
 
     const existingLocal = savedInSession();
     if (existingLocal) {
+      // sessionStorage is client-only, so it is read after mount to avoid a hydration mismatch.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSubscribedEmail(existingLocal);
       setReady(true);
       return;

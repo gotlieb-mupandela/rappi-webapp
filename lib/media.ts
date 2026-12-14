@@ -43,6 +43,10 @@ function catalogPhotoPath(url: string | undefined | null): string | null {
   return null;
 }
 
+export function isJomaPlaceholderImage(url: string | undefined | null) {
+  return typeof url === "string" && /joma-sport\.net\/.*\/default_large\.jpe?g$/i.test(url);
+}
+
 function isGalleryUrl(url: string | undefined | null) {
   return isRemoteUrl(url) || isCatalogPhoto(url);
 }
@@ -56,6 +60,8 @@ export function hasUsableProductImage(product: {
     (url): url is string => Boolean(url),
   );
   return urls.some((url) => {
+    // Joma's "no photo" stand-in (a blank box with an X), not a product photo.
+    if (isJomaPlaceholderImage(url)) return false;
     if (/^https?:\/\//i.test(url)) return true;
     // Real local assets only — ignore invented `/products/{id}/…` placeholders
     // that 404 and used to surface silhouette fallbacks.

@@ -445,17 +445,11 @@ for (const m of meta) {
   if (!childrenOf.has(m.parent)) childrenOf.set(m.parent, []);
   childrenOf.get(m.parent).push(m.key);
 }
-const rootOf = (k) => chainOf(k).pop();
 const subtree = (k, out = []) => {
   out.push(k);
   for (const c of childrenOf.get(k) || []) subtree(c, out);
   return out;
 };
-const FOOT_MAN = new Set(meta.filter((m) => !m.parent && !m.key.startsWith("wf-") && !m.key.startsWith("kids-") && FOOT_ROOTS_HINT(m.key)).map((m) => m.key));
-function FOOT_ROOTS_HINT(key) {
-  // Man footwear roots are the keys the Woman footwear tree clones with "wf-".
-  return meta.some((m) => m.key === `wf-${key}`) || key === "jp-9b2937fd25" || key === "footwear-outlet";
-}
 const FOOTWEAR_SPORT = [
   [/^(football|soccer)$/, "football-surfaces"],
   [/^futsal$/, "futsal"],

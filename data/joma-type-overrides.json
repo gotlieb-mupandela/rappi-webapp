@@ -26,6 +26,9 @@
  "900703.700": {
   "subcategory": "tops"
  },
+ "901861.100": {
+  "subcategory": "jackets"
+ },
  "901861.717": {
   "subcategory": "jackets"
  },
@@ -1597,5 +1600,189 @@
  "WSCHOW2533V": {
   "category": "shoes",
   "subcategory": "kids-shoes"
+ },
+ "JSLAMW2703OM": {
+  "category": "shoes",
+  "subcategory": "kids-shoes"
+ },
+ "JSLAMW2725OM": {
+  "category": "shoes",
+  "subcategory": "kids-shoes"
+ },
+ "JSLAMW2702OM": {
+  "category": "shoes",
+  "subcategory": "kids-shoes"
+ },
+ "JSLAMW2719OM": {
+  "category": "shoes",
+  "subcategory": "kids-shoes"
+ },
+ "JSLAMW2733OM": {
+  "category": "shoes",
+  "subcategory": "kids-shoes"
+ },
+ "JSLAMW2732OM": {
+  "category": "shoes",
+  "subcategory": "kids-shoes"
+ },
+ "JMATS2702C": {
+  "category": "shoes",
+  "subcategory": "kids-shoes"
+ },
+ "JMATS2704C": {
+  "category": "shoes",
+  "subcategory": "kids-shoes"
+ },
+ "TELSLW2702OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TELSLW2720OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TELSLW2725OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TELSLW2727OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TELSPW2701OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TELSPW2702OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TELSPW2709OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TELSPW2717OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TELSPW2725OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TOPEW2702OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TOPLW2701OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TOPLW2702OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TOPLW2710OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TOPLW2725OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TOPUW2701OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TOPUW2702OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TOPUW2711OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TOPUW2715OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TOPUW2725OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TPULW2701OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TPULW2702OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TPULW2705OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TPULW2730OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TRSPIW2702OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TRSPLW2702OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TRSPLW2710OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TRSPLW2725OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TRSPLW2727OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "TRSPLW2732OM": {
+  "category": "shoes",
+  "subcategory": "padel-shoes"
+ },
+ "A110601E0101": {
+  "category": "sportswear",
+  "subcategory": "tees"
+ },
+ "A110601E0102": {
+  "category": "sportswear",
+  "subcategory": "tees"
+ },
+ "A110601E0103": {
+  "category": "sportswear",
+  "subcategory": "tees"
+ },
+ "UG10601E0101": {
+  "category": "sportswear",
+  "subcategory": "tees"
+ },
+ "UG10601E0102": {
+  "category": "sportswear",
+  "subcategory": "tees"
+ },
+ "UG10601E0103": {
+  "category": "sportswear",
+  "subcategory": "tees"
+ },
+ "UV10601E0101": {
+  "category": "sportswear",
+  "subcategory": "tees"
+ },
+ "UV10601E0102": {
+  "category": "sportswear",
+  "subcategory": "tees"
+ },
+ "UV10601E0103": {
+  "category": "sportswear",
+  "subcategory": "tees"
  }
 }
