@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OrderThumb } from "@/components/order-thumb";
+import { Button } from "@/components/ui/button";
 import { readQuotationItems } from "@/lib/bag-quotation";
 import { documentOffer } from "@/lib/black-friday-documents";
 import { parseDocumentVerifyCode } from "@/lib/document-verify";
@@ -231,6 +232,14 @@ export default async function VerifyDocumentPage({ params }: { params: Promise<{
           <span className="whitespace-nowrap">{formatChargeNad(doc.total.amount)}</span>
         </li>
       </ul>
+
+      {parsed?.kind === "quote" ? (
+        <Button asChild size="lg" className="mt-6 w-full">
+          <a href={`/verify/${encodeURIComponent(code)}/pdf`} download>
+            Download PDF
+          </a>
+        </Button>
+      ) : null}
 
       <p className="mt-6 text-xs leading-relaxed text-[var(--muted)]">
         If anything on your copy is different from this page, the copy has been changed. Contact{" "}
