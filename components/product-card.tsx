@@ -119,6 +119,7 @@ export function ProductCard({
     return (
       <article className="grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-4 border-b border-[var(--border)] py-3">
         <Link
+          prefetch={false}
           href={productPath(product.code)}
           className="block overflow-hidden bg-[#f3f4f6]"
         >
@@ -134,7 +135,7 @@ export function ProductCard({
             height={144}
           />
         </Link>
-        <Link href={productPath(product.code)} className="min-w-0">
+        <Link prefetch={false} href={productPath(product.code)} className="min-w-0">
           <p className="truncate font-mono text-[11px] text-[var(--muted)]">{product.code}</p>
           <p className="mt-0.5 truncate text-[12px] font-semibold uppercase tracking-[0.02em] text-[var(--text)]">
             {title}
@@ -172,7 +173,7 @@ export function ProductCard({
       onMouseMove={onCardMove}
       onMouseLeave={onCardLeave}
     >
-      <Link href={productPath(product.code)} className="block">
+      <Link prefetch={false} href={productPath(product.code)} className="block">
         <div className="relative aspect-square overflow-hidden bg-[#f3f4f6]">
           <ProductImage
             product={product}

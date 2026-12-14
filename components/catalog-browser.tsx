@@ -5,7 +5,7 @@ import { useHydrated } from "@/lib/use-hydrated";
 import { CatalogFilters } from "@/components/catalog-filters";
 import { useT } from "@/components/locale-provider";
 import { audienceName, hubName } from "@/lib/i18n/labels";
-import { listingQueryFromSearchParams, listingQueryIsActive } from "@/lib/listing-query";
+import { listingQueryFromSearchParams } from "@/lib/listing-query";
 import type { ListingQuery, ListingResult } from "@/lib/listing-types";
 import { canonicalSlug } from "@/lib/slug-aliases";
 
@@ -47,6 +47,21 @@ async function fetchListing(url: string, requireQuery: boolean): Promise<Listing
 }
 
 const listingCache = new Map<string, ListingResult>();
+const pending = new Map<string, Promise<ListingResult>>();
+
+function loadListing(url: string, requireQuery: boolean) {
+  const existing = pending.get(url);
+  if (existing) return existing;
+  const request = fetchListing(url, requireQuery)
+    .then((result) => {
+      if (listingCache.size >= 64) listingCache.delete(listingCache.keys().next().value!);
+      listingCache.set(url, result);
+      return result;
+    })
+    .finally(() => pending.delete(url));
+  pending.set(url, request);
+  return request;
+}
 
 export function CatalogBrowser({
   basePath,
@@ -67,6 +82,7 @@ export function CatalogBrowser({
   emptySlug,
   emptyQuery,
   initialListing,
+  initialQuery,
 }: {
   basePath: string;
   categorySlug?: string;
@@ -86,31 +102,29 @@ export function CatalogBrowser({
   emptySlug?: string;
   emptyQuery?: ReactNode;
   initialListing?: ListingResult;
+  initialQuery?: ListingQuery;
 }) {
   const t = useT();
   const ready = useHydrated();
   const [navigatedQuery, setQuery] = useState<ListingQuery | null>(null);
-  const query = navigatedQuery ?? (ready ? queryFromLocation() : {});
-  const [dirty, setDirty] = useState(false);
+  const query = navigatedQuery ?? (ready ? queryFromLocation() : initialQuery ?? {});
   const [remote, setRemote] = useState<ListingResult | null>(null);
 
 
   useEffect(() => {
     const onPop = () => {
       setQuery(queryFromLocation());
-      setDirty(true);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
   const hasQ = Boolean((query.q ?? "").trim());
+  const params = apiParams(query, categorySlug, audienceSlug);
   const useInitial =
     !requireQuery &&
     Boolean(initialListing) &&
-    !dirty &&
-    !listingQueryIsActive(query, { categorySlug, audienceSlug });
-  const params = apiParams(query, categorySlug, audienceSlug);
+    params === apiParams(initialQuery ?? {}, categorySlug, audienceSlug);
   const endpoint = requireQuery ? "/api/search" : "/api/catalog";
   const url = `${endpoint}?${params}`;
   const shouldFetch = ready && !useInitial && (!requireQuery || hasQ);
@@ -119,9 +133,8 @@ export function CatalogBrowser({
     if (!shouldFetch) return;
     if (listingCache.has(url)) return;
     let alive = true;
-    fetchListing(url, requireQuery)
+    loadListing(url, requireQuery)
       .then((result) => {
-        listingCache.set(url, result);
         if (alive) setRemote(result);
       })
       .catch(() => {
@@ -136,7 +149,6 @@ export function CatalogBrowser({
     const next = new URL(href, window.location.origin);
     window.history.pushState(null, "", `${next.pathname}${next.search}`);
     setQuery(listingQueryFromSearchParams(next.searchParams));
-    setDirty(true);
   }
 
   if (requireQuery && ready && !hasQ) {

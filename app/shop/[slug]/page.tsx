@@ -34,9 +34,10 @@ import {
 } from "@/lib/hubs";
 import { isSportHub } from "@/lib/hub-membership";
 import { isJomaBrowseFolder } from "@/lib/joma-tree";
-import { buildListing, listingQueryIsActive, parseListingQuery, toClientSamples } from "@/lib/listing-core";
+import { listingQueryIsActive, parseListingQuery, toClientSamples } from "@/lib/listing-core";
 import { canonicalSlug } from "@/lib/slug-aliases";
 import { getCatalog } from "@/lib/supabase/catalog";
+import { getStorefrontListing } from "@/lib/storefront-listing";
 
 // Rebuilt weekly at most; catalogue changes refresh pages straight away via the "catalog" tag.
 export const revalidate = 604800;
@@ -283,8 +284,8 @@ export default async function ShopListingPage({
     showFolders || tabs.length
       ? null
       : audienceFromPath
-        ? buildListing(catalog, { ...query, audience: audienceFromPath.slug })
-        : buildListing(catalog, query, { categorySlug: hubSlug });
+        ? await getStorefrontListing({ ...query, audience: audienceFromPath.slug })
+        : await getStorefrontListing(query, { categorySlug: hubSlug });
 
   const shopPath = `/shop/${audienceFromPath ? audienceFromPath.slug : hubSlug}`;
   const ancestors = groupKey ? jomaFolderAncestorKeys(groupKey) : [];
@@ -347,8 +348,14 @@ export default async function ShopListingPage({
 
   const tabbedListing = tabs.length
     ? audienceFromPath
-      ? buildListing(catalog, { ...query, page: undefined, audience: audienceFromPath.slug }, { pageSize: 5000 })
-      : buildListing(catalog, { ...query, page: undefined }, { categorySlug: hubSlug, pageSize: 5000 })
+      ? await getStorefrontListing(
+          { ...query, page: undefined, audience: audienceFromPath.slug },
+          { pageSize: 5000 },
+        )
+      : await getStorefrontListing(
+          { ...query, page: undefined },
+          { categorySlug: hubSlug, pageSize: 5000 },
+        )
     : null;
   const tabHref = (slug: string) => {
     const params = new URLSearchParams();
@@ -433,6 +440,7 @@ export default async function ShopListingPage({
         ) : (
           <CatalogBrowser
             initialListing={listing ?? undefined}
+            initialQuery={query}
             categorySlug={audienceFromPath ? undefined : hubSlug}
             audienceSlug={audienceFromPath?.slug ?? activeAudience?.slug}
             basePath={shopPath}

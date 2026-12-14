@@ -180,26 +180,26 @@ let liveMemoPending: Promise<Product[] | null> | null = null;
 /** Drop this instance's merged catalog so the next read picks up a revalidated snapshot. */
 export function clearLiveCatalogMemo() {
   liveMemo = null;
+  liveMemoPending = null;
 }
 
-async function loadLiveCatalog(): Promise<Product[] | null> {
-  const snapshot = await getCachedLiveSnapshot();
-  if (!snapshot) return null;
-  const catalog = buildLiveCatalog(snapshot);
-  liveMemo = { at: Date.now(), catalog };
-  return catalog;
-}
-
-function refreshLiveCatalog() {
-  liveMemoPending ??= loadLiveCatalog()
-    .catch((err) => {
-      console.error("live catalog failed", err);
-      return null;
+function loadLiveCatalog(): Promise<Product[] | null> {
+  if (liveMemoPending) return liveMemoPending;
+  // Share the full merge across concurrent requests on this Fluid instance.
+  const pending: Promise<Product[] | null> = getCachedLiveSnapshot()
+    .then((snapshot) => {
+      // An admin edit may have invalidated this read while it was in flight.
+      if (liveMemoPending !== pending) return getCatalogLive();
+      if (!snapshot) return null;
+      const catalog = buildLiveCatalog(snapshot);
+      liveMemo = { at: Date.now(), catalog };
+      return catalog;
     })
     .finally(() => {
-      liveMemoPending = null;
+      if (liveMemoPending === pending) liveMemoPending = null;
     });
-  return liveMemoPending;
+  liveMemoPending = pending;
+  return pending;
 }
 
 /**
@@ -208,7 +208,9 @@ function refreshLiveCatalog() {
  */
 export async function getCatalog(): Promise<Product[]> {
   if (liveMemo) {
-    if (Date.now() - liveMemo.at >= LIVE_MEMO_TTL_MS) void refreshLiveCatalog();
+    if (Date.now() - liveMemo.at >= LIVE_MEMO_TTL_MS && !liveMemoPending) {
+      void loadLiveCatalog().catch((err) => console.error("live catalog failed", err));
+    }
     return liveMemo.catalog;
   }
   return getOfflineCatalog();

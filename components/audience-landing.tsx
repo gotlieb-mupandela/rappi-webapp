@@ -75,7 +75,7 @@ export function AudienceLandingGrid({
               : "bg-[#e4004b]";
 
         return (
-          <Link
+          <Link prefetch={false}
             key={`${tile.label}-${tile.href}-${index}`}
             href={tile.href}
             className={cn(

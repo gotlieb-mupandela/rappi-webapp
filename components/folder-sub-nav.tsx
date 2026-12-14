@@ -82,7 +82,7 @@ export function FolderSubNav() {
             const active = group === folder.key;
             return (
               <li key={folder.key} className="shrink-0">
-                <Link
+                <Link prefetch={false}
                   href={hrefForFolder(folder, basePath, audienceParam)}
                   data-active={active ? "true" : undefined}
                   className={cn(

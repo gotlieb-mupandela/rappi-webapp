@@ -25,6 +25,13 @@ export default function robots(): MetadataRoute.Robots {
         "/*?*view=",
         "/*?*age=",
         "/*?*gender=",
+        // Keep canonical folders and tabs discoverable without crawling every
+        // audience, sort and page-size variation of the same product list.
+        "/shop/*?*audience=",
+        "/shop/*?*sort=",
+        "/shop/*?*pageSize=",
+        "/shop/*?*group=*&sub=",
+        "/shop/*?*sub=*&group=",
       ],
     },
     sitemap: `${metaSiteUrl()}/sitemap.xml`,

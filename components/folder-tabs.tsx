@@ -22,7 +22,7 @@ export function FolderTabs({
           const on = it.slug === active;
           return (
             <li key={it.slug || "all"}>
-              <Link
+              <Link prefetch={false}
                 href={hrefFor(it.slug)}
                 aria-current={on ? "page" : undefined}
                 className={cn(

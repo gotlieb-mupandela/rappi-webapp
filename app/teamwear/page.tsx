@@ -14,9 +14,10 @@ import {
   jomaFolderByKey,
   productsInJomaFolder,
 } from "@/lib/joma-tree";
-import { buildListing, parseListingQuery } from "@/lib/listing-core";
+import { parseListingQuery } from "@/lib/listing-core";
 import { canonicalSlug } from "@/lib/slug-aliases";
 import { getCatalog } from "@/lib/supabase/catalog";
+import { getStorefrontListing } from "@/lib/storefront-listing";
 
 // Rebuilt weekly at most; catalogue changes refresh pages straight away via the "catalog" tag.
 export const revalidate = 604800;
@@ -63,7 +64,6 @@ export default async function TeamwearPage({
 
   if (view === "kits") {
     const group = canonicalSlug(firstSearchParam(sp.group) ?? "");
-    const catalog = await getCatalog();
     // Official Kits drill-down: mid node → club/federation tiles,
     // leaf node → product listing (hub-agnostic, kits span hubs).
     if (group && isJomaBrowseFolder(group)) {
@@ -100,7 +100,7 @@ export default async function TeamwearPage({
           </div>
         );
       }
-      const listing = buildListing(catalog, parseListingQuery({ group }), { pageSize: 5000 });
+      const listing = await getStorefrontListing(parseListingQuery({ group }), { pageSize: 5000 });
       const tabs = folderTabs(group);
       const activeTab = canonicalSlug(firstSearchParam(sp.tab) ?? "");
       return (

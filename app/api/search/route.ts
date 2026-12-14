@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { buildListing, LISTING_PAGE_SIZE } from "@/lib/listing-core";
+import { LISTING_PAGE_SIZE } from "@/lib/listing-core";
 import { canonicalQuerySlug } from "@/lib/slug-aliases";
-import { getCatalog } from "@/lib/supabase/catalog";
+import { getStorefrontListing } from "@/lib/storefront-listing";
 
 export const revalidate = 3600;
 
@@ -10,9 +10,7 @@ const SEARCH_CACHE = "public, s-maxage=3600, stale-while-revalidate=86400";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const q = (url.searchParams.get("q") ?? "").trim();
-  const catalog = q ? await getCatalog() : [];
-  const listing = buildListing(
-    catalog,
+  const listing = await getStorefrontListing(
     {
       q,
       cat: url.searchParams.get("cat") ?? undefined,

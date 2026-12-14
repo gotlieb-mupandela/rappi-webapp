@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { catalogVersion } from "@/lib/catalog-version";
-import { buildListing, LISTING_PAGE_SIZE } from "@/lib/listing-core";
+import { LISTING_PAGE_SIZE } from "@/lib/listing-core";
 import { canonicalQuerySlug } from "@/lib/slug-aliases";
+import { getStorefrontListing } from "@/lib/storefront-listing";
 import { getCatalog } from "@/lib/supabase/catalog";
 
 export const runtime = "nodejs";
@@ -11,9 +12,13 @@ const LISTING_CACHE = "public, s-maxage=3600, stale-while-revalidate=86400";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
+  // Keep one public request from serializing the entire catalog.
+  const requested = Number(url.searchParams.get("pageSize"));
+  const pageSize = Number.isSafeInteger(requested) && requested > 0
+    ? Math.min(requested, 120)
+    : LISTING_PAGE_SIZE;
   const catalog = await getCatalog();
-  const listing = buildListing(
-    catalog,
+  const listing = await getStorefrontListing(
     {
       q: url.searchParams.get("q") ?? undefined,
       cat: url.searchParams.get("cat") ?? url.searchParams.get("category") ?? undefined,
@@ -24,7 +29,7 @@ export async function GET(request: Request) {
       audience: url.searchParams.get("audience") ?? url.searchParams.get("gender") ?? undefined,
       page: url.searchParams.get("page") ?? undefined,
     },
-    { pageSize: Number(url.searchParams.get("pageSize")) || LISTING_PAGE_SIZE },
+    { pageSize },
   );
 
   return NextResponse.json(

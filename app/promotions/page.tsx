@@ -1,4 +1,4 @@
-﻿import { redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { AudienceLandingGrid } from "@/components/audience-landing";
 import { CatalogBrowser } from "@/components/catalog-browser";
 import { PageHeader } from "@/components/page-header";
@@ -7,9 +7,10 @@ import { folderTabs } from "@/lib/folder-tabs";
 import { outletLandingTiles } from "@/lib/hubs";
 import { isJomaBrowseFolder, isOutletFolderKey, jomaFolderAncestorKeys } from "@/lib/joma-tree";
 import { outletGroupForLegacyMax } from "@/lib/joma-nav";
-import { buildListing, parseListingQuery } from "@/lib/listing-core";
+import { parseListingQuery } from "@/lib/listing-core";
 import { canonicalSlug } from "@/lib/slug-aliases";
 import { getCatalog } from "@/lib/supabase/catalog";
+import { getStorefrontListing } from "@/lib/storefront-listing";
 
 // Rebuilt weekly at most; catalogue changes refresh pages straight away via the "catalog" tag.
 export const revalidate = 604800;
@@ -69,12 +70,12 @@ export default async function PromotionsPage({
   });
   // Folder membership is the filter. Do not also require badge offer/new —
   // this catalog has none, which made every outlet child an empty New Collections page.
-  const listing = buildListing(catalog, query);
+  const listing = await getStorefrontListing(query);
   const ancestors = jomaFolderAncestorKeys(folderKey);
   const tabs = firstSearchParam(sp.sub) ? [] : folderTabs(folderKey);
   const activeTab = canonicalSlug(firstSearchParam(sp.tab) ?? "");
   const tabbedListing = tabs.length
-    ? buildListing(catalog, { ...query, page: undefined }, { pageSize: 5000 })
+    ? await getStorefrontListing({ ...query, page: undefined }, { pageSize: 5000 })
     : null;
   const tabHref = (slug: string) => {
     const params = new URLSearchParams();

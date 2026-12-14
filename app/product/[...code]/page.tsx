@@ -1,4 +1,4 @@
-import { isZeroStockVisible } from "@/lib/visibility";
+import { isDeliberatelyHidden, isZeroStockVisible } from "@/lib/visibility";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ProductCard } from "@/components/product-card";
@@ -8,15 +8,25 @@ import { getProduct, productsByCategory } from "@/lib/products";
 import { offlineCatalog } from "@/lib/offline-catalog";
 import { getCatalogLive, withCheckoutPrice } from "@/lib/supabase/catalog";
 import { withFullResProductImages } from "@/lib/media";
-import { toClientProduct } from "@/lib/listing-core";
+import { buildListing, toClientProduct } from "@/lib/listing-core";
 import { withCatalogSizes } from "@/lib/sizes";
 import { decodeProductCode } from "@/lib/utils";
+import { CATEGORIES } from "@/lib/catalog";
 
 // Rebuilt weekly at most; catalogue changes refresh pages straight away via the "catalog" tag.
+export const dynamic = "force-static";
 export const revalidate = 604800;
 
 export function generateStaticParams() {
-  return [];
+  // Bound build time to one page per category. Long-tail products use ISR.
+  const codes = new Set<string>();
+  for (const { slug } of CATEGORIES) {
+    const { products } = buildListing(offlineCatalog, {}, { categorySlug: slug });
+    for (const product of products) {
+      if (!isDeliberatelyHidden(product)) codes.add(product.code);
+    }
+  }
+  return Array.from(codes, (code) => ({ code: code.split("/") }));
 }
 
 export default async function ProductPage({
