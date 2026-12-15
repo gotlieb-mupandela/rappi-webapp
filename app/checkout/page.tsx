@@ -1,4 +1,5 @@
 "use client";
+import { stripCodeSuffix } from "@/lib/copy";
 import { useHydrated } from "@/lib/use-hydrated";
 
 import Link from "next/link";
@@ -645,7 +646,7 @@ export default function CheckoutPage() {
               {rows.map((r) => (
                 <li key={`${r.code}-${r.size}`} className="flex flex-col gap-1 py-2 sm:flex-row sm:justify-between">
                   <span className="min-w-0">
-                    <span className="block">{r.name || r.code}</span>
+                    <span className="block">{r.name ? stripCodeSuffix(r.name, r.code) : r.code}</span>
                     <span className="block text-xs text-[var(--muted)]">
                       {r.sizeLabel} × {r.qty}
                     </span>

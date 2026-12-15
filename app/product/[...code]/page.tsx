@@ -75,7 +75,7 @@ export default async function ProductPage({
           { href: "/", key: "common.home" },
           { href: `/category/${product.category}`, hub: product.category },
           { href: `/shop/${product.category}`, key: "common.products" },
-          { label: product.code },
+          { label: productHeading(product) },
         ]}
       />
       <div className="mt-8">

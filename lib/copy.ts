@@ -121,7 +121,14 @@ export function productHeading(
   const base = [product.displayName, product.name, product.title, product.code]
     .map((value) => value?.trim())
     .find(Boolean);
-  return base || "Product";
+  return base ? stripCodeSuffix(base, product.code) : "Product";
+}
+
+/** Store names end with " · CODE"; shoppers don't need the code in the title. */
+export function stripCodeSuffix(name: string, code?: string | null) {
+  if (!code) return name;
+  const suffix = ` · ${code}`;
+  return name.endsWith(suffix) && name.length > suffix.length ? name.slice(0, -suffix.length).trim() : name;
 }
 
 export function productImageAlt(
