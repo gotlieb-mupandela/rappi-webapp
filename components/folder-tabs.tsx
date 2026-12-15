@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { tabSlug, type FolderTab } from "@/lib/folder-tabs";
+import { retailLabel } from "@/lib/retail-label";
 
 /** Portal-style in-page tab strip: All + each tab, links keep the folder. */
 export function FolderTabs({
@@ -30,7 +31,7 @@ export function FolderTabs({
                   on ? "border-[var(--accent)] text-[var(--text)]" : "border-transparent text-[var(--muted)] hover:text-[var(--text)]",
                 )}
               >
-                {it.label}
+                {retailLabel(it.label)}
               </Link>
             </li>
           );

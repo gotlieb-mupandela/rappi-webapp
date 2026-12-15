@@ -22,10 +22,22 @@ export async function POST(req: Request) {
   const sport = text(body.sport, 80);
   const players = text(body.players, 40);
   const sizes = text(body.sizes, 240);
-  const notes = text(body.notes, 2000);
+  const phone = text(body.phone, 40);
+  const neededBy = text(body.neededBy, 20);
+  // Phone and date go in the notes so no database change is needed.
+  const notes = [
+    phone ? `Phone/WhatsApp: ${phone}` : "",
+    neededBy ? `Needed by: ${neededBy}` : "",
+    text(body.notes, 2000),
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "Enter a name and a valid email." }, { status: 400 });
+  }
+  if (phone.replace(/\D/g, "").length < 7) {
+    return NextResponse.json({ error: "Enter a phone or WhatsApp number." }, { status: 400 });
   }
   if (!organisation) {
     return NextResponse.json({ error: "Enter the school, club or team." }, { status: 400 });

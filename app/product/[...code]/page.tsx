@@ -1,3 +1,7 @@
+import type { Metadata } from "next";
+import { productHeading } from "@/lib/copy";
+import { withVat } from "@/lib/vat";
+import { formatPrice } from "@/lib/format";
 import { isDeliberatelyHidden, isZeroStockVisible } from "@/lib/visibility";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -27,6 +31,22 @@ export function generateStaticParams() {
     }
   }
   return Array.from(codes, (code) => ({ code: code.split("/") }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ code: string[] }>;
+}): Promise<Metadata> {
+  const { code } = await params;
+  const product = getProduct(decodeProductCode(code), offlineCatalog);
+  if (!product) return { title: "Product" };
+  const name = productHeading(product);
+  const price = formatPrice(withVat(product.price, 15));
+  return {
+    title: name,
+    description: `${name}, ${price} including VAT. Delivery anywhere in Namibia or free pickup at RAPPI Sports Hub.`,
+  };
 }
 
 export default async function ProductPage({

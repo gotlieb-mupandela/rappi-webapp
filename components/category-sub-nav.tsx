@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/components/locale-provider";
 import { subName } from "@/lib/i18n/labels";
 import { isJomaBrowseFolder } from "@/lib/joma-folder-meta";
+import { retailLabel } from "@/lib/retail-label";
 
 export function CategorySubNav({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
   const pathname = usePathname();
@@ -92,7 +93,7 @@ export function CategorySubNav({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
                         item.active && "text-black",
                       )}
                     >
-                      {item.label}
+                      {retailLabel(item.label)}
                     </Link>
                   </li>
                 ))}

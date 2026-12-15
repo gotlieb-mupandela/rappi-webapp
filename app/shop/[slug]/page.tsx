@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AudienceLandingGrid } from "@/components/audience-landing";
 import { CatalogBrowser } from "@/components/catalog-browser";
@@ -69,6 +70,20 @@ function groupHref(
     return `/shop/${hubSlug}?audience=${activeAudience}&group=${encodeURIComponent(key)}`;
   }
   return `/shop/${hubSlug}?group=${encodeURIComponent(key)}`;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const name =
+    audienceBySlug(slug)?.name ?? categoryBySlug(resolveCategorySlug(slug))?.name ?? "Shop";
+  return {
+    title: name,
+    description: `Shop ${name.toLowerCase()} at RAPPI Sports Hub. Prices include VAT. Delivery anywhere in Namibia or free pickup.`,
+  };
 }
 
 export default async function ShopListingPage({

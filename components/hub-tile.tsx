@@ -10,6 +10,7 @@ import { tileImageCandidates, tileImageUrl } from "@/lib/media";
 import { productImageLoader, usesProductImageLoader } from "@/lib/product-image-loader";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { retailLabel } from "@/lib/retail-label";
 
 /** `fill` only means the image covers its tile. Sizes follow the tile span. */
 function tileImageSizes(size: "large" | "medium" | "small", folder: boolean) {
@@ -205,7 +206,7 @@ export function HubTile({
         {showLabel ? (
           <div className="flex min-h-9 items-center justify-center border-t border-[#e8eaed] bg-white px-1.5 py-2 sm:min-h-10">
             <p className="text-center text-[10px] font-bold uppercase leading-snug tracking-[0.04em] text-[#1a1a2e] sm:text-[11px]">
-              {label}
+              {retailLabel(label)}
             </p>
           </div>
         ) : null}
@@ -292,7 +293,7 @@ export function HubTile({
                   : "text-sm sm:text-base lg:text-lg",
               )}
             >
-              {label}
+              {retailLabel(label)}
             </p>
             {subtitle ? (
               <p

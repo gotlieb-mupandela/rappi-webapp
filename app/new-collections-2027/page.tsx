@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AudienceLandingGrid, type AudienceLandingTile } from "@/components/audience-landing";
 import { PageHeader } from "@/components/page-header";
 import { jomaFolderTileImage } from "@/lib/joma-tile-images";
 import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "New collections 2027",
+  description: "New 2027 collections at RAPPI Sports Hub.",
+};
+
 
 export const revalidate = 604800;
 

@@ -24,6 +24,7 @@ import { FolderSubNav } from "@/components/folder-sub-nav";
 import { Input } from "@/components/ui/input";
 import type { StorefrontTaxonomy } from "@/lib/listing-types";
 import { cn } from "@/lib/utils";
+import { retailLabel } from "@/lib/retail-label";
 
 type NavKey =
   | "men"
@@ -305,7 +306,7 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
                       aria-expanded={menuOpen}
                       aria-haspopup={links.length > 0 ? "true" : undefined}
                     >
-                      {item.label}
+                      {retailLabel(item.label)}
                     </Link>
                     {menuOpen && links.length > 0 ? (
                       <div
@@ -321,7 +322,7 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
                             onClick={() => setHoveredNav(null)}
                             className="block px-4 py-2.5 text-[13px] leading-snug text-[var(--text)] transition-colors hover:bg-[var(--accent-muted)]"
                           >
-                            {link.label}
+                            {retailLabel(link.label)}
                           </Link>
                         ))}
                       </div>
@@ -498,7 +499,7 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
                               item.active && "text-black",
                             )}
                           >
-                            {item.label}
+                            {retailLabel(item.label)}
                           </Link>
                           {links.length > 0 ? (
                             <button
@@ -506,7 +507,7 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
                               className="flex h-11 w-11 shrink-0 items-center justify-center text-neutral-900 hover:bg-neutral-50"
                               aria-expanded={expanded}
                               aria-controls={panelId}
-                              aria-label={item.label}
+                              aria-label={retailLabel(item.label)}
                               onClick={() =>
                                 setMobileSection((current) =>
                                   current === item.key ? null : item.key,
@@ -542,7 +543,7 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
                                   href={link.href}
                                   className="flex min-h-11 items-center text-[11px] uppercase tracking-wider text-neutral-600 hover:text-black"
                                 >
-                                  {link.label}
+                                  {retailLabel(link.label)}
                                 </Link>
                               </li>
                             ))}

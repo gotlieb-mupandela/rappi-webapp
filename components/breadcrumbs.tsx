@@ -7,6 +7,7 @@ import { audienceName, groupName, hubName, subName } from "@/lib/i18n/labels";
 import type { MessageVars } from "@/lib/i18n/translate";
 import { jomaFolderByKey } from "@/lib/joma-folder-meta";
 import { cn } from "@/lib/utils";
+import { retailLabel } from "@/lib/retail-label";
 
 export type Crumb = {
   href?: string;
@@ -53,7 +54,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
       </Link>
       {items.map((item, i) => {
         const last = i === items.length - 1;
-        const label = crumbLabel(item, t);
+        const label = retailLabel(crumbLabel(item, t));
         return (
           <span
             key={`${label}-${i}`}

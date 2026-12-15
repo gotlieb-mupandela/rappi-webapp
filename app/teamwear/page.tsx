@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/page-header";
 import { ProductGrid } from "@/components/product-grid";
 import { TeamwearIntro } from "@/components/teamwear-intro";
 import { TeamwearQuoteForm } from "@/components/teamwear-quote-form";
+import { StoreHeaderActions } from "@/components/store-header-actions";
 import { officialKitsLandingTiles, teamsLandingTiles } from "@/lib/hubs";
 import {
   isJomaBrowseFolder,
@@ -157,6 +158,7 @@ export default async function TeamwearPage({
           { key: "nav.teams" },
         ]}
         titleKey="nav.teams"
+        actions={<StoreHeaderActions />}
       />
       <div className="page-shell pb-10 pt-2 sm:pb-12 sm:pt-3">
         <AudienceLandingGrid tiles={tiles} />
