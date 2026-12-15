@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { formatDate, formatPrice } from "@/lib/format";
 import { ORDER_STATUSES, orderStatusClass } from "@/lib/order-status";
 import { createClient } from "@/lib/supabase/client";
+import { trackingUrl } from "@/lib/tracking";
 import type { Database } from "@/lib/database.types";
 import { staffSizeLabel } from "@/lib/shoe-sizes";
 
@@ -249,11 +250,16 @@ export function OrderDetail({ orderId }: { orderId: string }) {
               value={courier}
               onChange={(e) => setCourier(e.target.value)}
               maxLength={80}
-              placeholder="e.g. Nampost Courier"
+              placeholder="e.g. DHL"
+              list="courier-options"
               className="mt-1 block w-full rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 text-sm normal-case tracking-normal text-[var(--text)]"
             />
           </label>
           <label className="text-xs uppercase tracking-wider text-[var(--muted)]">
+            <datalist id="courier-options">
+              <option value="DHL" />
+              <option value="Nampost Courier" />
+            </datalist>
             Tracking number (optional)
             <input
               value={tracking}
@@ -304,7 +310,20 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           ) : null}
           {order.courier || order.tracking_number ? (
             <p className="mt-1 text-sm text-[var(--muted)]">
-              {[order.courier, order.tracking_number].filter(Boolean).join(" · ")}
+              {order.courier}
+              {order.courier && order.tracking_number ? " · " : ""}
+              {order.tracking_number && trackingUrl(order.courier, order.tracking_number) ? (
+                <a
+                  href={trackingUrl(order.courier, order.tracking_number)!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[var(--accent)] underline underline-offset-2"
+                >
+                  {order.tracking_number} ↗
+                </a>
+              ) : (
+                order.tracking_number
+              )}
             </p>
           ) : null}
         </section>

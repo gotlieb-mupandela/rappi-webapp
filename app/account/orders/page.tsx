@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { FileText, Package } from "lucide-react";
+import { FileText, Package, Truck } from "lucide-react";
 import { AccountFrame } from "@/components/account-frame";
 import { CARD, EmptyCard, PageHeader, Segments, SkeletonCard, orderTitle } from "@/components/account-ui";
 import { useLocale } from "@/components/locale-provider";
 import { sizeDisplayLabel } from "@/lib/product-stock";
 import { ORDER_STATUS_LABEL, OrderStatusPill } from "@/components/order-status-pill";
 import { OrderThumb } from "@/components/order-thumb";
+import { ParcelTracking, loadTracking, type TrackResult } from "@/components/parcel-tracking";
+import { trackingUrl } from "@/lib/tracking";
 import { useAuth } from "@/lib/stores/auth";
 import { useOrders } from "@/lib/stores/orders";
 import type { Order } from "@/lib/types";
@@ -37,6 +39,14 @@ function OrderCard({ order }: { order: Order }) {
   const step = STEPS.indexOf(order.status as (typeof STEPS)[number]);
   const inFlight = order.status === "reserved" || order.status === "preparing" || order.status === "shipped";
   const pickup = /pickup/i.test(order.shippingMethod);
+  const courierUrl = trackingUrl(order.courier, order.trackingNumber);
+  const [parcel, setParcel] = useState<TrackResult | "loading" | null>(null);
+  async function showParcel() {
+    if (parcel) return setParcel(null);
+    setParcel("loading");
+    const res = await loadTracking(order.id, order.email);
+    setParcel("error" in res ? null : res);
+  }
   const date = (iso: string, opts: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(loc, { timeZone: "Africa/Windhoek", ...opts }).format(new Date(iso));
 
@@ -122,9 +132,17 @@ function OrderCard({ order }: { order: Order }) {
             ) : null}
             {order.courier || order.trackingNumber ? (
               <p className="text-[#727772]">
-                {[order.courier, order.trackingNumber ? t("account.trackingNumber", { number: order.trackingNumber }) : ""]
-                  .filter(Boolean)
-                  .join(" · ")}
+                {order.courier}
+                {order.courier && order.trackingNumber ? " · " : ""}
+                {order.trackingNumber ? (
+                  courierUrl ? (
+                    <a href={courierUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-black underline underline-offset-2">
+                      {t("account.trackingNumber", { number: order.trackingNumber })}
+                    </a>
+                  ) : (
+                    t("account.trackingNumber", { number: order.trackingNumber })
+                  )
+                ) : null}
               </p>
             ) : null}
             <p className="break-words text-[#727772]">
@@ -139,6 +157,18 @@ function OrderCard({ order }: { order: Order }) {
               </p>
             ) : null}
           </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+          {order.remote && order.trackingNumber && order.status !== "cancelled" ? (
+            <button
+              type="button"
+              onClick={() => void showParcel()}
+              aria-expanded={Boolean(parcel)}
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-black/15 px-5 text-[13.5px] font-semibold text-black hover:bg-black/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/70"
+            >
+              <Truck className="h-4 w-4" aria-hidden />
+              {parcel === "loading" ? t("track.checking") : t("track.trackParcel")}
+            </button>
+          ) : null}
           {order.remote ? (
             <a
               href={`/api/orders/${encodeURIComponent(order.id)}/invoice`}
@@ -148,7 +178,13 @@ function OrderCard({ order }: { order: Order }) {
               {t("account.downloadInvoice")}
             </a>
           ) : null}
+          </div>
         </div>
+        {parcel && parcel !== "loading" ? (
+          <div className="mt-5 border-t border-black/[0.07] pt-5">
+            <ParcelTracking result={parcel} />
+          </div>
+        ) : null}
       </article>
     </li>
   );

@@ -1,4 +1,5 @@
 import { escapeHtml } from "@/lib/html-escape";
+import { orderTrackPath, trackingUrl } from "@/lib/tracking";
 import { sizeDisplayLabel } from "@/lib/product-stock";
 
 /** Messages the system sends about an order. One row per kind in `order_notifications`. */
@@ -333,6 +334,8 @@ export function renderOrderEmail(kind: OrderEmailKind, ctx: OrderEmailContext): 
     case "shipped": {
       const pickup = isPickup(order);
       const subject = pickup ? `Your order ${order.id} is ready for pickup` : `Your order ${order.id} is on its way`;
+      const courierUrl = pickup ? null : trackingUrl(order.courier, order.tracking_number);
+      const trackUrl = `${ctx.siteUrl}${orderTrackPath(order.id)}`;
       const extra: Array<[string, string]> = [
         ["Courier", order.courier ?? ""],
         ["Tracking number", order.tracking_number ?? ""],
@@ -348,7 +351,7 @@ export function renderOrderEmail(kind: OrderEmailKind, ctx: OrderEmailContext): 
         ),
         progress(2),
         deliveryFacts(ctx, extra),
-        button(ordersUrl, "Track your order"),
+        button(courierUrl ?? trackUrl, courierUrl ? `Track on ${order.courier || "DHL"}` : "Track your order"),
       ].join("");
       const trackText = [order.courier ? `Courier: ${order.courier}` : "", order.tracking_number ? `Tracking number: ${order.tracking_number}` : ""]
         .filter(Boolean)
@@ -358,7 +361,7 @@ export function renderOrderEmail(kind: OrderEmailKind, ctx: OrderEmailContext): 
         html: layout(ctx, body, pickup ? `Order ${order.id} is ready to collect.` : `Order ${order.id} has shipped.`),
         text: `Hi ${firstName(order.full_name)},\n\n${
           pickup ? `Order ${order.id} is ready to collect at our Hub in Walvis Bay.` : `Order ${order.id} is on its way${due ? ` and should reach you by ${due}` : ""}.`
-        }\n${trackText ? `\n${trackText}\n` : ""}\nTrack it: ${ordersUrl}\n\n${ctx.sellerName}`,
+        }\n${trackText ? `\n${trackText}\n` : ""}\nTrack it: ${courierUrl ?? trackUrl}\n\n${ctx.sellerName}`,
       };
     }
     case "delivered": {
