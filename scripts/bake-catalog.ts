@@ -219,10 +219,14 @@ function writeListingIndex(catalog: Product[]) {
     .map((p) => toListingItem(p as ListingItem));
   mkdirSync(dirname(listingDest), { recursive: true });
   writeFileSync(listingDest, `${JSON.stringify(listingIndex)}\n`);
-  // Folders with at least one live product (folders include ancestors). Tiles and
-  // menus hide the rest so there are no empty pages.
+  // Folders with at least one product a folder page lists (folders include ancestors).
+  // Folder pages drop sold-out rows (lib/listing-core.ts), so a folder holding only
+  // sold-out products is not live. Tiles and menus hide the rest: no empty pages.
   const live = new Set<string>();
-  for (const item of listingIndex) for (const key of item.folders ?? []) live.add(key);
+  for (const item of listingIndex) {
+    if (item.available === false || item.hasImage === false) continue;
+    for (const key of item.folders ?? []) live.add(key);
+  }
   writeFileSync(liveFoldersDest, `${JSON.stringify([...live].sort())}\n`);
   console.log(`baked live folders (${live.size}) → ${liveFoldersDest}`);
   console.log(`baked listing index (${listingIndex.length}) → ${listingDest}`);

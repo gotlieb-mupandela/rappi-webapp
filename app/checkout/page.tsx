@@ -496,15 +496,22 @@ export default function CheckoutPage() {
                 <BlackFridayGiftRows offer={offer} compact />
               </div>
             ) : null}
-            {offer.discounts.length ? (
-              <div className="mt-4 space-y-1 text-sm">
-                <BlackFridayDiscountRows offer={offer} format={formatPrice} />
-              </div>
-            ) : null}
-            <p className="mt-4 flex justify-between text-sm text-[var(--muted)]">
-              <span>{t("checkout.vat", { rate: formatVatRate(vat.rate) })}</span>
-              <span>{vat.amount ? formatPrice(vat.amount) : t("common.free")}</span>
-            </p>
+            {/* Same lines as the signed-in summary, so the rows add up to the total. */}
+            <div className="mt-4 space-y-1 text-sm">
+              <p className="flex justify-between text-[var(--muted)]">
+                <span>{t("checkout.merchandise")}</span>
+                <span>{formatPrice(subtotal)}</span>
+              </p>
+              {offer.discounts.length ? <BlackFridayDiscountRows offer={offer} format={formatPrice} /> : null}
+              <p className="flex justify-between text-[var(--muted)]">
+                <span>{t("checkout.shipping")}</span>
+                <span>{shipping?.cost ? formatPrice(shipping.cost) : t("common.free")}</span>
+              </p>
+              <p className="flex justify-between text-[var(--muted)]">
+                <span>{t("checkout.vat", { rate: formatVatRate(vat.rate) })}</span>
+                <span>{vat.amount ? formatPrice(vat.amount) : t("common.free")}</span>
+              </p>
+            </div>
             <ChargeTotal label={t("checkout.total")} total={total} approx={approx} />
           </aside>
         </div>

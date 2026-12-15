@@ -15,6 +15,7 @@ import {
   productsInJomaFolder,
 } from "@/lib/joma-tree";
 import { parseListingQuery } from "@/lib/listing-core";
+import { isLiveFolder } from "@/lib/joma-live";
 import { canonicalSlug } from "@/lib/slug-aliases";
 import { getCatalog } from "@/lib/supabase/catalog";
 import { getStorefrontListing } from "@/lib/storefront-listing";
@@ -79,7 +80,7 @@ export default async function TeamwearPage({
         { sub: group },
       ];
       if (node?.children?.length) {
-        const tiles = node.children.map((child) => {
+        const tiles = node.children.filter((child) => isLiveFolder(child.key)).map((child) => {
           const sample = productsInJomaFolder(child.key)[0];
           return {
             label: child.label,
