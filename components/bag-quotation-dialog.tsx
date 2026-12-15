@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { surtidoSizeLabel } from "@/lib/assortment";
 import { sizeDisplayLabel } from "@/lib/product-stock";
+import { stripCodeSuffix } from "@/lib/copy";
 import { quotationTotals } from "@/lib/quotation-totals";
 import { useAuth } from "@/lib/stores/auth";
 import { cartCount, cartLineAsProduct } from "@/lib/stores/cart";
@@ -52,7 +53,7 @@ export function BagQuotationDialog({
   onClose: () => void;
   lines: CartLine[];
 }) {
-  const { t, format, market } = useLocale();
+  const { t, format, shelf, market } = useLocale();
   const userEmail = useAuth((s) => s.user?.email ?? "");
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -74,12 +75,12 @@ export function BagQuotationDialog({
       lines.map((line) => ({
         key: `${line.code}-${line.size}`,
         code: line.code,
-        name: line.name,
+        name: stripCodeSuffix(line.name, line.code),
         size: surtidoSizeLabel(cartLineAsProduct(line), line.size, t, market) ?? sizeDisplayLabel(line.size, t, market),
         qty: line.qty,
-        total: format(line.price * line.qty),
+        total: shelf(line.price * line.qty),
       })),
-    [format, lines, market, t],
+    [shelf, lines, market, t],
   );
 
 
@@ -233,7 +234,7 @@ export function BagQuotationDialog({
             <p className="mt-2 text-sm text-[var(--muted)]">
               {count ? t.plural("count.pieces", count) : t("cart.empty")}
               <span className="mx-2 text-[var(--border-strong)]">·</span>
-              {t("cart.subtotal", { amount: format(subtotal) })}
+              {t("cart.subtotal", { amount: shelf(subtotal) })}
             </p>
             {count ? (
               <p className="mt-1 text-sm font-semibold text-ink">
