@@ -52,7 +52,7 @@ export function BagQuotationDialog({
   onClose: () => void;
   lines: CartLine[];
 }) {
-  const { t, format } = useLocale();
+  const { t, format, market } = useLocale();
   const userEmail = useAuth((s) => s.user?.email ?? "");
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -75,11 +75,11 @@ export function BagQuotationDialog({
         key: `${line.code}-${line.size}`,
         code: line.code,
         name: line.name,
-        size: surtidoSizeLabel(cartLineAsProduct(line), line.size, t) ?? sizeDisplayLabel(line.size, t),
+        size: surtidoSizeLabel(cartLineAsProduct(line), line.size, t, market) ?? sizeDisplayLabel(line.size, t, market),
         qty: line.qty,
         total: format(line.price * line.qty),
       })),
-    [format, lines, t],
+    [format, lines, market, t],
   );
 
 

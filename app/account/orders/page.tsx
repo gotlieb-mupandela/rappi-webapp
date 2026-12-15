@@ -6,6 +6,7 @@ import { FileText, Package } from "lucide-react";
 import { AccountFrame } from "@/components/account-frame";
 import { CARD, EmptyCard, PageHeader, Segments, SkeletonCard, orderTitle } from "@/components/account-ui";
 import { useLocale } from "@/components/locale-provider";
+import { sizeDisplayLabel } from "@/lib/product-stock";
 import { ORDER_STATUS_LABEL, OrderStatusPill } from "@/components/order-status-pill";
 import { OrderThumb } from "@/components/order-thumb";
 import { useAuth } from "@/lib/stores/auth";
@@ -102,7 +103,7 @@ function OrderCard({ order }: { order: Order }) {
               <span className="min-w-0">
                 <span className="block truncate font-medium text-black">{line.name}</span>
                 <span className="block text-xs text-[#727772]">
-                  {[line.size, `× ${line.qty}`].filter(Boolean).join(" · ")}
+                  {[line.size ? sizeDisplayLabel(line.size, undefined, market) : null, `× ${line.qty}`].filter(Boolean).join(" · ")}
                 </span>
               </span>
               <span className="shrink-0 tabular-nums text-[#3a3e3a]">{format(line.price * line.qty)}</span>

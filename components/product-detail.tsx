@@ -18,6 +18,7 @@ import {
   isRecordedApparelPack,
   packTitleSuffix,
   recordedPackContents,
+  shoeTextForMarket,
   surtidoSizeLabel,
 } from "@/lib/assortment";
 import { productDescription, productHeading } from "@/lib/copy";
@@ -56,12 +57,14 @@ export function ProductDetail({ product }: { product: Product }) {
   const assortment = getAssortment(product);
   const packView = clientAssortment(product);
   const recordedPack = isRecordedApparelPack(product);
-  const packContents = recordedPackContents(product);
+  const recordedContents = recordedPackContents(product);
+  const packContents =
+    recordedContents ? shoeTextForMarket(product, recordedContents, market) : recordedContents;
   const details = productDescription(product, { t, market });
   const showPicker = hasVisibleSizePicker(product);
   const assortmentPicker =
     visible.length > 0 && visible.every((row) => surtidoSizeLabel(product, row.size, t));
-  const unitLabel = sizeDisplayLabel(size, t);
+  const unitLabel = sizeDisplayLabel(size, t, market);
   const symbol = currencySymbol(market);
 
   useEffect(() => {
@@ -204,7 +207,7 @@ export function ProductDetail({ product }: { product: Product }) {
                     row.stock === 0 && "cursor-not-allowed opacity-35",
                   )}
                 >
-                  {surtidoSizeLabel(product, row.size, t) ?? sizeDisplayLabel(row.size, t)}
+                  {surtidoSizeLabel(product, row.size, t, market) ?? sizeDisplayLabel(row.size, t, market)}
                 </button>
               ))}
             </div>

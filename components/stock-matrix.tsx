@@ -2,7 +2,13 @@
 
 import type { Product } from "@/lib/types";
 import { useLocale } from "@/components/locale-provider";
-import { clientAssortment, curveSplitText, renderAssortmentLabel, surtidoSizeLabel } from "@/lib/assortment";
+import {
+  clientAssortment,
+  curveSplitText,
+  renderAssortmentLabel,
+  shoeTextForMarket,
+  surtidoSizeLabel,
+} from "@/lib/assortment";
 import {
   isSoldOut,
   pickerSizes,
@@ -29,13 +35,14 @@ export function StockMatrix({
   const bySize = new Map(packView.sizes.map((row) => [row.size, row]));
   const labelFor = (size: string) => {
     const row = bySize.get(size);
-    if (row) return renderAssortmentLabel(row.labelKey, row.labelParams, t, row.label) ?? row.label;
-    return surtidoSizeLabel(product, size, t);
+    if (row) return shoeTextForMarket(product, renderAssortmentLabel(row.labelKey, row.labelParams, t, row.label) ?? row.label, market);
+    return surtidoSizeLabel(product, size, t, market);
   };
   const labeled = rows.flatMap((col) => {
     const label = labelFor(col.size);
     if (!label) return [];
-    const split = bySize.get(col.size)?.split ?? curveSplitText(col.size);
+    const rawSplit = bySize.get(col.size)?.split ?? curveSplitText(col.size);
+    const split = rawSplit ? shoeTextForMarket(product, rawSplit, market) : rawSplit;
     return [{ size: col.size, label, stock: col.stock, split }];
   });
   const cols: MatrixCol[] =
@@ -52,7 +59,7 @@ export function StockMatrix({
           ]
         : rows.map((col) => ({
             size: col.size,
-            label: sizeDisplayLabel(col.size, t),
+            label: sizeDisplayLabel(col.size, t, market),
             stock: col.stock,
             split: null,
           }));

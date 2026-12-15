@@ -8,6 +8,7 @@ import type { Database } from "@/lib/database.types";
 import { PDF_PHOTO_COLUMN, PDF_PHOTO_SIZE, drawItemPhoto, embedItemPhotos } from "@/lib/pdf-item-photos";
 import { VERIFY_BOX_HEIGHT, drawVerifyBox } from "@/lib/pdf-verify-box";
 import { contactEmail } from "@/lib/site-contact";
+import { sizeDisplayLabel } from "@/lib/product-stock";
 
 type OrderRow = Database["public"]["Tables"]["orders"]["Row"];
 type OrderItemRow = Database["public"]["Tables"]["order_items"]["Row"];
@@ -294,7 +295,7 @@ export async function buildInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
     const current = page!;
     if (photo) drawItemPhoto(current, photo, cols.photo, y + 9);
     current.drawText(pdfSafe(item.code), { x: cols.code, y, size: 8, font: regular, color: INK });
-    current.drawText(pdfSafe(item.size), { x: cols.size, y, size: 9, font: regular, color: INK });
+    current.drawText(pdfSafe(sizeDisplayLabel(item.size, undefined, "na")), { x: cols.size, y, size: 9, font: regular, color: INK });
     drawRight(current, String(item.qty), regular, 9, cols.qty + 18, y);
     drawRight(current, formatInvoiceMoney(Number(item.unit_price)), regular, 9, cols.unit + 36, y);
     drawRight(current, formatInvoiceMoney(Number(item.unit_price) * item.qty), regular, 9, cols.amount, y);

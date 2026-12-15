@@ -14,6 +14,26 @@ import { cn } from "@/lib/utils";
 import { useLocale } from "@/components/locale-provider";
 import { convertToNad, convertFromNad, currencySymbol } from "@/lib/i18n/currency";
 import { audienceName, hubName, subName } from "@/lib/i18n/labels";
+import { marketShoeSize } from "@/lib/shoe-sizes";
+import type { Market } from "@/lib/i18n/config";
+
+/** NA shows Namibian sizes; EU sizes sharing one Namibian size become one chip ("43.5,44"). */
+function sizeChips(sizes: string[], market: Market) {
+  const chips: { label: string; value: string }[] = [];
+  const byLabel = new Map<string, { label: string; value: string }>();
+  for (const s of sizes) {
+    const label = marketShoeSize(s, market)?.uk ?? s;
+    const key = marketShoeSize(s, market) ? `shoe:${label}` : `raw:${s}`;
+    const chip = byLabel.get(key);
+    if (chip) chip.value += `,${s}`;
+    else {
+      const next = { label, value: s };
+      byLabel.set(key, next);
+      chips.push(next);
+    }
+  }
+  return chips;
+}
 
 function asAll(value?: string) {
   return !value || value === "all" ? "all" : value;
@@ -210,19 +230,19 @@ export function CatalogFilters({
               >
                 {t("common.all")}
               </button>
-              {listing.facets.sizes.map((s) => (
+              {sizeChips(listing.facets.sizes, market).map((chip) => (
                 <button
-                  key={s}
+                  key={chip.value}
                   type="button"
-                  onClick={() => setParam("size", s)}
+                  onClick={() => setParam("size", chip.value)}
                   className={cn(
                     "inline-flex h-11 min-w-11 items-center justify-center rounded-full border px-3 text-xs font-medium uppercase tracking-wide transition-colors",
-                    size === s
+                    size === chip.value
                       ? "border-[var(--accent)] text-[var(--accent)]"
                       : "border-[var(--border-strong)] text-[var(--muted)] hover:border-[var(--text)] hover:text-ink",
                   )}
                 >
-                  {s}
+                  {chip.label}
                 </button>
               ))}
             </div>

@@ -32,6 +32,7 @@ import { notifyOrder, orderEmailBase, staffRecipients } from "@/lib/order-notify
 import { sendEmail } from "@/lib/resend-pdf";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { escapeHtml } from "@/lib/html-escape";
+import { sizeDisplayLabel } from "@/lib/product-stock";
 
 type Payment = Database["public"]["Tables"]["payments"]["Row"];
 export type LaybyRow = Database["public"]["Tables"]["laybys"]["Row"];
@@ -154,7 +155,7 @@ function itemsList(d: LaybyDocData) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px">${d.items
     .map(
       (i) =>
-        `<tr><td style="padding:8px 0;border-bottom:1px solid ${RULE};font-size:14px"><strong>${escapeHtml(i.name.replace(/\s*·\s*[\w.-]+$/, ""))}</strong><div style="font-size:12px;color:${MUTED}">${escapeHtml(i.code)}${i.size ? ` &middot; Size ${escapeHtml(i.size)}` : ""} &middot; Qty ${i.qty}</div></td><td style="padding:8px 0;border-bottom:1px solid ${RULE};text-align:right;font-size:14px;white-space:nowrap">${emailMoney(i.unit_price * i.qty)}</td></tr>`,
+        `<tr><td style="padding:8px 0;border-bottom:1px solid ${RULE};font-size:14px"><strong>${escapeHtml(i.name.replace(/\s*·\s*[\w.-]+$/, ""))}</strong><div style="font-size:12px;color:${MUTED}">${escapeHtml(i.code)}${i.size ? ` &middot; Size ${escapeHtml(sizeDisplayLabel(i.size, undefined, "na"))}` : ""} &middot; Qty ${i.qty}</div></td><td style="padding:8px 0;border-bottom:1px solid ${RULE};text-align:right;font-size:14px;white-space:nowrap">${emailMoney(i.unit_price * i.qty)}</td></tr>`,
     )
     .join("")}</table>`;
 }

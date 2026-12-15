@@ -9,6 +9,7 @@ import type { Database } from "@/lib/database.types";
 import { formatPrice } from "@/lib/format";
 import { LAYBY, laybyBalance, laybyCancellableForNonPayment, laybyCancellation, laybyInFreeCancelPeriod, laybyPlan, laybyState } from "@/lib/layby";
 import { createClient } from "@/lib/supabase/client";
+import { staffSizeLabel } from "@/lib/shoe-sizes";
 
 type Layby = Database["public"]["Tables"]["laybys"]["Row"];
 type Pay = Database["public"]["Tables"]["layby_payments"]["Row"];
@@ -155,7 +156,7 @@ export default function AdminLaybyPage() {
                 <span>
                   {i.name.replace(/\s*·\s*[\w.-]+$/, "")}
                   <span className="block text-xs text-[var(--muted)]">
-                    {i.code} · size {i.size} · ×{i.qty}
+                    {i.code} · size {staffSizeLabel(i.size)} · ×{i.qty}
                   </span>
                 </span>
                 <span className="tabular-nums">{formatPrice(i.unit_price * i.qty)}</span>

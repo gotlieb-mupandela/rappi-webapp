@@ -8,6 +8,7 @@ import { AccountFrame } from "@/components/account-frame";
 import { CARD, LaybyRing, PageHeader, Segments, SkeletonCard } from "@/components/account-ui";
 import { LaybyStatusPill } from "@/components/layby-bits";
 import { useLocale } from "@/components/locale-provider";
+import { sizeDisplayLabel } from "@/lib/product-stock";
 import { OrderThumb } from "@/components/order-thumb";
 import type { Database } from "@/lib/database.types";
 import { formatPrice } from "@/lib/format";
@@ -220,7 +221,7 @@ export default function AccountLaybyPage() {
                       {i.name.replace(/\s*·\s*[\w.-]+$/, "")}
                     </span>
                     <span className="block text-[13px] text-[#727772]">
-                      {i.code} · {i.size} · ×{i.qty}
+                      {i.code} · {sizeDisplayLabel(i.size, undefined, market)} · ×{i.qty}
                     </span>
                   </span>
                   <span className="shrink-0 text-[15px] font-semibold tabular-nums">{formatPrice(i.unit_price * i.qty)}</span>

@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import type { Product } from "@/lib/types";
 import { ProductImage } from "@/components/product-image";
 import { AssortmentBadge } from "@/components/assortment-label";
-import { packTitleSuffix, recordedPackContents } from "@/lib/assortment";
+import { packTitleSuffix, recordedPackContents, shoeTextForMarket } from "@/lib/assortment";
 import { StockMatrix } from "@/components/stock-matrix";
 import { useLocale } from "@/components/locale-provider";
 import { productHeading, productImageAlt } from "@/lib/copy";
@@ -37,11 +37,13 @@ export function ProductCard({
   audience?: string;
 }) {
   const add = useCart((s) => s.add);
-  const { t, format } = useLocale();
+  const { t, format, market } = useLocale();
   const first = buyableSizes(product)[0];
   const soldOut = isSoldOut(product);
   const title = productHeading(product) + (packTitleSuffix(product, t) ?? "");
-  const packContents = recordedPackContents(product);
+  const recordedContents = recordedPackContents(product);
+  const packContents =
+    recordedContents ? shoeTextForMarket(product, recordedContents, market) : recordedContents;
   const cardSources = listingCardCandidates(product, audience);
   const cardSrc = cardSources[0] ?? "";
 

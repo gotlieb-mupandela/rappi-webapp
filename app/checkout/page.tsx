@@ -135,9 +135,9 @@ export default function CheckoutPage() {
         sellAs: line.sellAs,
         packSize: line.packSize ?? null,
         sizeLabel:
-          surtidoSizeLabel(cartLineAsProduct(line), line.size, t) ?? sizeDisplayLabel(line.size, t),
+          surtidoSizeLabel(cartLineAsProduct(line), line.size, t, market) ?? sizeDisplayLabel(line.size, t, market),
       })),
-    [lines, t],
+    [lines, t, market],
   );
 
   const subtotal = rows.reduce((s, r) => s + r.price * r.qty, 0);

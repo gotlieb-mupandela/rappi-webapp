@@ -173,8 +173,8 @@ async function priceBag(lines: unknown, email?: string) {
   const pricedItems: QuotationPdfItem[] = priced.map((line) => {
     const product = products.get(line.code);
     const sizeLabel = product
-      ? surtidoSizeText(product, line.size) ?? sizeDisplayLabel(line.size)
-      : sizeDisplayLabel(line.size);
+      ? surtidoSizeText(product, line.size, "na") ?? sizeDisplayLabel(line.size, undefined, "na")
+      : sizeDisplayLabel(line.size, undefined, "na");
     return {
       code: clip(line.code, 40),
       name: clip(line.name, 180),
@@ -191,7 +191,7 @@ async function priceBag(lines: unknown, email?: string) {
       return {
         code: clip(product.code, 40),
         name: clip(product.displayName || product.name, 180),
-        sizeLabel: clip(surtidoSizeText(product, line.size) ?? sizeDisplayLabel(line.size), 80),
+        sizeLabel: clip(surtidoSizeText(product, line.size, "na") ?? sizeDisplayLabel(line.size, undefined, "na"), 80),
         qty: line.qty,
         unitPrice: Number(product.price),
         lineTotal: 0,

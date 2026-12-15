@@ -1,5 +1,7 @@
 import type { Product, SizeStock } from "@/lib/types";
 import type { TFunction } from "@/lib/i18n/translate";
+import type { Market } from "@/lib/i18n/config";
+import { marketShoeSize } from "@/lib/shoe-sizes";
 
 /** Pure stock helpers — safe for client bundles (no catalog JSON). */
 
@@ -78,7 +80,10 @@ export function hasVisibleSizePicker(product: Pick<Product, "sizes">) {
   return pickerSizes(product).length > 0;
 }
 
-export function sizeDisplayLabel(size: string, t?: TFunction) {
+/** Pass `market` to show shoe sizes the way that market buys them (NA: EU 42.5 shows as "8"). */
+export function sizeDisplayLabel(size: string, t?: TFunction, market?: Market) {
+  const shoe = marketShoeSize(size, market);
+  if (shoe) return shoe.uk;
   if (size === "PACK") return t ? t("product.assortmentPack") : "Assortment pack";
   if (size === "SKU") return "SKU";
   if (size === "ONE") return t ? t("product.oneSize") : "One size";

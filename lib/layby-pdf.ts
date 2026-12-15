@@ -6,6 +6,7 @@ import { LAYBY, laybyBalance, laybyCancellation, laybyPlan } from "@/lib/layby";
 import { TERMS_ADDRESS, TERMS_COMPANY } from "@/app/terms/terms";
 import { LAYBY_TERMS_PATH, LAYBY_TERMS_VERSION } from "@/lib/layby-terms";
 import { SIGNATURE_IMAGE_PREFIX } from "@/lib/layby-signature";
+import { sizeDisplayLabel } from "@/lib/product-stock";
 
 const W = 595.28;
 const H = 841.89;
@@ -163,7 +164,7 @@ export async function buildLaybyPdf(d: LaybyDocData): Promise<Uint8Array> {
     page.drawText(safe(it.code), { x: M, y, size: 8.5, font: regular, color: MUTED });
     const lines = wrap(name, regular, 9, 250);
     page.drawText(lines[0] ?? "", { x: M + 80, y, size: 9, font: regular, color: INK });
-    page.drawText(safe(it.size || "-"), { x: M + 345, y, size: 9, font: regular, color: INK });
+    page.drawText(safe(it.size ? sizeDisplayLabel(it.size, undefined, "na") : "-"), { x: M + 345, y, size: 9, font: regular, color: INK });
     page.drawText(String(it.qty), { x: M + 400, y, size: 9, font: regular, color: INK });
     right(nad(Number(it.unit_price) * it.qty), regular, 9, W - M, y);
     y -= 14;

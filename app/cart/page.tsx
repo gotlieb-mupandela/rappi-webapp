@@ -24,7 +24,7 @@ export default function CartPage() {
   const remove = useCart((s) => s.remove);
   const clear = useCart((s) => s.clear);
   const count = cartCount(lines);
-  const { t, format } = useLocale();
+  const { t, format, market } = useLocale();
 
   const rows = useMemo(
     () =>
@@ -129,7 +129,7 @@ export default function CartPage() {
                 <p className="mt-2 text-sm text-[var(--muted)]">
                   {t("cart.size")}{" "}
                   <span className="font-semibold text-ink">
-                    {surtidoSizeLabel(product, line.size, t) ?? sizeDisplayLabel(line.size, t)}
+                    {surtidoSizeLabel(product, line.size, t, market) ?? sizeDisplayLabel(line.size, t, market)}
                   </span>
                   <span className="mx-2 text-[var(--border-strong)]">·</span>
                   {format(line.price)}

@@ -111,7 +111,8 @@ export const useCart = create<CartState>()(
         } else {
           set({ lines: [...get().lines, { ...line, qty }] });
         }
-        const label = surtidoSizeText(product, size) ?? sizeDisplayLabel(size);
+        const market = typeof document !== "undefined" && document.documentElement.dataset.market === "eu" ? "eu" : "na";
+        const label = surtidoSizeText(product, size, market) ?? sizeDisplayLabel(size, undefined, market);
         const variantId = feedVariantId(product.code, size);
         const unit = product.unitPrice || product.price;
         trackMeta("AddToCart", {

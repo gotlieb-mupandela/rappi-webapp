@@ -9,6 +9,7 @@ import { formatDate, formatPrice } from "@/lib/format";
 import { ORDER_STATUSES, orderStatusClass } from "@/lib/order-status";
 import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/lib/database.types";
+import { staffSizeLabel } from "@/lib/shoe-sizes";
 
 type Order = Database["public"]["Tables"]["orders"]["Row"];
 type OrderItem = Database["public"]["Tables"]["order_items"]["Row"] & {
@@ -353,7 +354,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                     {product?.item || item.name}
                   </span>
                   <span className="mt-1 block text-xs text-[var(--muted)]">
-                    {item.size} × {item.qty}
+                    {staffSizeLabel(item.size)} × {item.qty}
                   </span>
                 </span>
                 <span className="shrink-0 text-sm font-semibold">

@@ -116,6 +116,8 @@ export function filterListing(
   const sub = query.sub && query.sub !== "all" ? canonicalSlug(query.sub) : "";
   const group = query.group && query.group !== "all" ? canonicalSlug(query.group) : "";
   const size = query.size && query.size !== "all" ? query.size : "";
+  // One Namibian size can cover two EU sizes (UK 9 = EU 43.5 and 44), sent as "43.5,44".
+  const sizeSet = size ? new Set(size.split(",").map((s) => s.trim()).filter(Boolean)) : null;
   const audience = query.audience && query.audience !== "all" ? query.audience : "";
   const max = query.max ? Number(query.max) : NaN;
   const jomaGroup = group && isJomaBrowseFolder(group) ? group : "";
@@ -191,7 +193,7 @@ export function filterListing(
       }
     }
     if (audience && !matchesAudienceInFolder(p, audience, jomaGroup || undefined)) return false;
-    if (size && !p.sizes.some((s) => s.size === size && s.stock > 0)) return false;
+    if (sizeSet && !p.sizes.some((s) => sizeSet.has(s.size) && s.stock > 0)) return false;
     if (Number.isFinite(max) && p.price > max) return false;
     return true;
   });

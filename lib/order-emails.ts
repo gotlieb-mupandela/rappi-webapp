@@ -1,4 +1,5 @@
 import { escapeHtml } from "@/lib/html-escape";
+import { sizeDisplayLabel } from "@/lib/product-stock";
 
 /** Messages the system sends about an order. One row per kind in `order_notifications`. */
 export const ORDER_EMAIL_KINDS = [
@@ -107,7 +108,7 @@ export function itemRows(items: OrderEmailItem[]) {
 <td style="padding:10px 0;border-bottom:1px solid ${RULE};font-size:14px;color:${INK}">
 <div style="font-weight:bold">${escapeHtml(itemTitle(item.name, item.code))}</div>
 <div style="font-size:12px;color:${MUTED};margin-top:2px">${escapeHtml(item.code)}${
-        item.size ? ` &middot; Size ${escapeHtml(item.size)}` : ""
+        item.size ? ` &middot; Size ${escapeHtml(sizeDisplayLabel(item.size, undefined, "na"))}` : ""
       } &middot; Qty ${item.qty}</div>
 </td>
 <td style="padding:10px 0;border-bottom:1px solid ${RULE};font-size:14px;color:${INK};text-align:right;white-space:nowrap;vertical-align:top">${emailMoney(line)}</td>
@@ -211,7 +212,7 @@ function deliveryFacts(ctx: OrderEmailContext, extra: Array<[string, string]> = 
 
 function textItems(ctx: OrderEmailContext) {
   return ctx.items
-    .map((i) => `- ${i.name} (${i.code}${i.size ? `, size ${i.size}` : ""}) x${i.qty}: ${emailMoney(Number(i.unit_price) * i.qty)}`)
+    .map((i) => `- ${i.name} (${i.code}${i.size ? `, size ${sizeDisplayLabel(i.size, undefined, "na")}` : ""}) x${i.qty}: ${emailMoney(Number(i.unit_price) * i.qty)}`)
     .join("\n");
 }
 

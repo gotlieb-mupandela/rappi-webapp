@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/components/locale-provider";
+import { sizeDisplayLabel } from "@/lib/product-stock";
 import { formatDate } from "@/lib/format";
 import { translateStoredShipping } from "@/lib/i18n/labels";
 import { useOrders } from "@/lib/stores/orders";
@@ -110,7 +111,7 @@ function ConfirmationInner() {
           {order.items.map((item) => (
             <li key={`${item.code}-${item.size}`} className="flex flex-col gap-1 py-2 sm:flex-row sm:justify-between">
               <span className="break-words">
-                {item.code} · {item.name} · {item.size} × {item.qty}
+                {item.code} · {item.name} · {sizeDisplayLabel(item.size, undefined, market)} × {item.qty}
               </span>
               <span className="shrink-0 font-semibold">{format(item.price * item.qty)}</span>
             </li>

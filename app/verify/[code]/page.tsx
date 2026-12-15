@@ -13,6 +13,7 @@ import { quotationValidUntil } from "@/lib/quotation-pdf";
 import { quotationTotals } from "@/lib/quotation-totals";
 import { contactEmail } from "@/lib/site-contact";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { sizeDisplayLabel } from "@/lib/product-stock";
 
 export const dynamic = "force-dynamic";
 
@@ -74,7 +75,7 @@ async function loadOrder(id: string): Promise<Verified | null> {
     lines: (items ?? []).map((item) => ({
       code: item.code,
       label: item.name,
-      detail: `${item.size} × ${item.qty}`,
+      detail: `${sizeDisplayLabel(item.size, undefined, "na")} × ${item.qty}`,
       amount: Number(item.unit_price) * item.qty,
     })),
     extras: [

@@ -5,6 +5,7 @@ import {
   clientAssortment,
   getAssortment,
   renderAssortmentLabel,
+  shoeTextForMarket,
   surtidoCurveSizes,
 } from "@/lib/assortment";
 import { useLocale } from "@/components/locale-provider";
@@ -43,7 +44,7 @@ export function AssortmentCurves({
   product: Product;
   className?: string;
 }) {
-  const { t } = useLocale();
+  const { t, market } = useLocale();
   const curves = surtidoCurveSizes(product);
   if (!curves?.length) return null;
   const bySize = new Map(clientAssortment(product).sizes.map((row) => [row.size.toUpperCase(), row]));
@@ -57,9 +58,17 @@ export function AssortmentCurves({
       {lines.map((line) => (
         <li key={line.size}>
           <p className="text-sm font-medium text-ink">
-            {renderAssortmentLabel(line.labelKey, line.labelParams, t, line.label)}
+            {shoeTextForMarket(
+              product,
+              renderAssortmentLabel(line.labelKey, line.labelParams, t, line.label) ?? line.label,
+              market,
+            )}
           </p>
-          {line.split ? <p className="mt-0.5 text-sm text-[var(--muted)]">{line.split}</p> : null}
+          {line.split ? (
+            <p className="mt-0.5 text-sm text-[var(--muted)]">
+              {shoeTextForMarket(product, line.split, market)}
+            </p>
+          ) : null}
         </li>
       ))}
     </ul>

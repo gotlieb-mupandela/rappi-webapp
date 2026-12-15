@@ -5,6 +5,7 @@ import type { Database } from "@/lib/database.types";
 import type { OdooClient } from "@/lib/odoo";
 import { QUIET, odooDate, readAllSupabase, syncOrdersToOdoo, type OrderSyncResult } from "@/lib/odoo-orders";
 import { escapeHtml } from "@/lib/html-escape";
+import { staffSizeLabel } from "@/lib/shoe-sizes";
 
 /**
  * Keeps Odoo in step with the website, after the sales order exists
@@ -675,7 +676,7 @@ async function syncQuotes(supabase: Supabase, odoo: OdooClient, apply: boolean, 
     const items = Array.isArray(b.items) ? (b.items as Array<Record<string, unknown>>) : [];
     const list = items
       .map((i) => {
-        const bits = [i.qty ? `${i.qty} x` : "", i.name ?? i.code ?? "", i.size ? `size ${i.size}` : ""].filter(Boolean);
+        const bits = [i.qty ? `${i.qty} x` : "", i.name ?? i.code ?? "", i.size ? `size ${staffSizeLabel(String(i.size))}` : ""].filter(Boolean);
         return `<li>${escapeHtml(bits.join(" "))}</li>`;
       })
       .join("");

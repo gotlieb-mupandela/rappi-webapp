@@ -2,6 +2,8 @@ import { formatPrice } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import { makeT, type TFunction } from "@/lib/i18n/translate";
 import apparelAssortmentData from "@/data/apparel-assortments.json";
+import type { Market } from "@/lib/i18n/config";
+import { marketSplitText } from "@/lib/shoe-sizes";
 
 /**
  * Headwear (caps/hats/visors/beanies) and balls at/above these NAD sell
@@ -644,8 +646,19 @@ function sizeNames(product: Product): string[] {
   return (product.sizes ?? []).map((row) => row.size);
 }
 
+/** Shoe pack breakdowns in the market's sizes (NA: UK). Socks and apparel stay as-is. */
+export function shoeTextForMarket(product: Product, text: string, market: Market | undefined): string {
+  if (market !== "na" || isSockSku(product) || !isFootwearSku(product)) return text;
+  return marketSplitText(text, market);
+}
+
 /** English label for toasts that have no locale function. */
-export function surtidoSizeText(product: Product, size: string): string | null {
+export function surtidoSizeText(product: Product, size: string, market?: Market): string | null {
+  const text = surtidoSizeTextRaw(product, size);
+  return text && market ? shoeTextForMarket(product, text, market) : text;
+}
+
+function surtidoSizeTextRaw(product: Product, size: string): string | null {
   const recorded = recordedSizeSplit(product, size);
   if (recorded) return recorded;
   const parts = surtidoSizeParts(product, size);
@@ -718,10 +731,11 @@ function sizeLabelChoice(product: Product, size: string): ClientAssortmentSize |
   };
 }
 
-export function surtidoSizeLabel(product: Product, size: string, t: TFunction): string | null {
+export function surtidoSizeLabel(product: Product, size: string, t: TFunction, market?: Market): string | null {
   const choice = sizeLabelChoice(product, size);
   if (!choice) return null;
-  return renderAssortmentLabel(choice.labelKey, choice.labelParams, t, choice.label);
+  const text = renderAssortmentLabel(choice.labelKey, choice.labelParams, t, choice.label);
+  return text && market ? shoeTextForMarket(product, text, market) : text;
 }
 
 function inferredCurveAssortment(product: Product): AssortmentInfo | null {
