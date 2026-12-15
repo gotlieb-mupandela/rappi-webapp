@@ -8,6 +8,10 @@ import type { Product } from "@/lib/types";
 
 export function HomePicks({ season, products }: { season: HomeSeason; products: Product[] }) {
   const { t, market } = useLocale();
+  const words =
+    market === "eu"
+      ? season.fr
+      : { eyebrow: season.eyebrow, title: season.title, body: season.body, cta: season.cta.label };
   if (!products.length) return null;
   return (
     <section className="bg-white" aria-labelledby="home-picks-title">
@@ -15,21 +19,21 @@ export function HomePicks({ season, products }: { season: HomeSeason; products: 
         <div className="flex flex-col gap-4 rounded-2xl bg-[var(--surface)] p-6 sm:flex-row sm:items-end sm:justify-between sm:p-8">
           <div className="max-w-xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-              {season.eyebrow}
+              {words.eyebrow}
             </p>
             <h2
               id="home-picks-title"
               className="mt-2 font-[family-name:var(--font-oswald)] text-3xl uppercase leading-tight text-ink sm:text-4xl"
             >
-              {season.title}
+              {words.title}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{season.body}</p>
+            <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{words.body}</p>
           </div>
           <Link
             href={season.cta.href}
             className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] px-6 text-sm font-semibold uppercase tracking-[0.08em] text-[var(--on-accent)]"
           >
-            {season.cta.label}
+            {words.cta}
           </Link>
         </div>
         <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 sm:gap-x-4">

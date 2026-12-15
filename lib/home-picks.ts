@@ -9,6 +9,8 @@ export type HomeSeason = {
   title: string;
   body: string;
   cta: { href: string; label: string };
+  /** French words for the EU site. */
+  fr: { eyebrow: string; title: string; body: string; cta: string };
   codes: string[];
 };
 
@@ -18,6 +20,12 @@ const CHRISTMAS: HomeSeason = {
   title: "Gifts they will actually use",
   body: "Boots, balls, swimwear and running shoes for the whole family. Free pickup at our hub, or delivery anywhere in Namibia.",
   cta: { href: "/shop/kids", label: "Shop kids gifts" },
+  fr: {
+    eyebrow: "Cadeaux de Noël",
+    title: "Des cadeaux qui serviront vraiment",
+    body: "Chaussures, ballons, maillots de bain et chaussures de course pour toute la famille.",
+    cta: "Cadeaux enfants",
+  },
   codes: [
     "TOJW2692TF",
     "A141800D5101",
@@ -36,6 +44,12 @@ const SCHOOL: HomeSeason = {
   title: "Ready for the first day",
   body: "School shoes, sport day boots and bags. Layby on orders from N$500.",
   cta: { href: "/shop/kids", label: "Shop kids" },
+  fr: {
+    eyebrow: "Rentrée scolaire",
+    title: "Prêts pour la rentrée",
+    body: "Chaussures d'école, crampons et sacs.",
+    cta: "Voir les enfants",
+  },
   codes: [
     "WSCHOW2603V",
     "WHARS2601V",
@@ -55,6 +69,12 @@ const EVERYDAY: HomeSeason = {
   title: "Our customers' favourites",
   body: "Free pickup at our hub, or delivery anywhere in Namibia. Layby on orders from N$500.",
   cta: { href: "/shop/men", label: "Shop all" },
+  fr: {
+    eyebrow: "En ce moment",
+    title: "Les préférés de nos clients",
+    body: "Livraison ou retrait gratuit en boutique.",
+    cta: "Tout voir",
+  },
 };
 
 /** Season by Windhoek date: Christmas until 26 Dec, back to school until 31 Jan. */
