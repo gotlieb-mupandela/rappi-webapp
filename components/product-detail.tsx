@@ -1,6 +1,7 @@
 "use client";
 
-import { Share2 } from "lucide-react";
+import { MessageCircle, Share2 } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { shareContent } from "@/lib/native";
@@ -40,17 +41,24 @@ import {
 import { feedGroupId } from "@/lib/meta/ids";
 import { trackMeta } from "@/lib/meta/pixel";
 import { useCart } from "@/lib/stores/cart";
+import { whatsappUrl } from "@/lib/site-contact";
+import { SHIPPING_METHODS } from "@/lib/shipping";
 import { cn } from "@/lib/utils";
 
 export function ProductDetail({ product }: { product: Product }) {
   const buyable = buyableSizes(product);
   const visible = pickerSizes(product);
-  const [size, setSize] = useState(buyable[0]?.size ?? product.sizes[0]?.size ?? "SKU");
+  // Only pick a size for the shopper when there is nothing to choose; otherwise they
+  // must tap one, so nobody is sent a size 4 boot they never chose.
+  const fallbackSize = buyable[0]?.size ?? product.sizes[0]?.size ?? "SKU";
+  const mustChoose = hasVisibleSizePicker(product) && buyable.length > 1;
+  const [picked, setSize] = useState<string | null>(mustChoose ? null : fallbackSize);
+  const size = picked ?? "";
   const [qty, setQty] = useState(1);
   const add = useCart((s) => s.add);
-  const { t, format, market } = useLocale();
+  const { t, shelf, vatRate, market } = useLocale();
   const selected = product.sizes.find((s) => s.size === size);
-  const stock = sizeStock(product, size);
+  const stock = picked ? sizeStock(product, size) : Math.max(...buyable.map((row) => row.stock), 0);
   const soldOut = isSoldOut(product);
   const catName = hubName(product.category, t);
   const title = productHeading(product) + (packTitleSuffix(product, t) ?? "");
@@ -64,7 +72,9 @@ export function ProductDetail({ product }: { product: Product }) {
   const showPicker = hasVisibleSizePicker(product);
   const assortmentPicker =
     visible.length > 0 && visible.every((row) => surtidoSizeLabel(product, row.size, t));
-  const unitLabel = sizeDisplayLabel(size, t, market);
+  const unitLabel = picked ? sizeDisplayLabel(size, t, market) : t("product.chooseSize");
+  const deliveryFrom = SHIPPING_METHODS.find((m) => m.id === "standard")?.cost ?? 100;
+  const askUrl = whatsappUrl(t("product.whatsappAsk", { title: productHeading(product), code: product.code }));
   const symbol = currencySymbol(market);
 
   useEffect(() => {
@@ -79,6 +89,11 @@ export function ProductDetail({ product }: { product: Product }) {
   }, [product.category, product.code, product.displayName, product.name, product.price, product.unitPrice]);
 
   function addToBag() {
+    if (!picked) {
+      toast.error(t("product.chooseSizeFirst"));
+      document.getElementById("pdp-sizes")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     if (soldOut || stock <= 0) {
       toast.error(t("product.soldOutPiece"));
       return;
@@ -139,12 +154,15 @@ export function ProductDetail({ product }: { product: Product }) {
             <Share2 className="h-5 w-5" />
           </button>
         </div>
-        <p className="mt-3 font-mono text-[11px] tracking-normal text-[var(--muted-2)]">
-          {product.code}
+        <p className="mt-3 text-[11px] tracking-normal text-[var(--muted-2)]">
+          {t("product.codeLabel", { code: product.code })}
         </p>
         <div className="mt-6">
           <p className="price text-2xl font-semibold tracking-tight text-ink sm:text-[1.75rem]">
-            {format(product.price)}
+            {shelf(product.price)}
+          </p>
+          <p className="mt-1 text-[12px] text-[var(--muted)]">
+            {t("product.inclVat", { rate: vatRate })}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <AssortmentBadge product={product} className="bg-[var(--text)] text-[var(--bg)]" />
@@ -185,10 +203,18 @@ export function ProductDetail({ product }: { product: Product }) {
         </div>
 
         {showPicker ? (
-          <div className="mt-8">
-            <p className="mb-3 text-[11px] font-medium uppercase tracking-normal text-[var(--muted)]">
-              {assortmentPicker ? t("product.assortment") : t("product.size")}
-            </p>
+          <div className="mt-8" id="pdp-sizes">
+            <div className="mb-3 flex items-baseline justify-between gap-3">
+              <p className="text-[11px] font-medium uppercase tracking-normal text-[var(--muted)]">
+                {assortmentPicker ? t("product.assortment") : picked ? t("product.size") : t("product.chooseSize")}
+              </p>
+              <Link
+                href="/size-guide"
+                className="text-[12px] text-[var(--muted)] underline underline-offset-4 hover:text-ink"
+              >
+                {t("product.sizeGuide")}
+              </Link>
+            </div>
             <div className="flex flex-wrap gap-2">
               {visible.map((row) => (
                 <button
@@ -266,15 +292,33 @@ export function ProductDetail({ product }: { product: Product }) {
           />
         ) : null}
         <LaybyProductNote product={product} soldOut={soldOut || stock === 0} />
-        <p className="mt-8 hidden max-w-md text-sm leading-7 text-[var(--muted)] md:block">
-          {market === "eu" ? t("product.pricedEur") : t("product.pricedNad")}
-        </p>
+        <ul className="mt-8 max-w-md space-y-1.5 text-sm leading-6 text-[var(--muted)]">
+          <li>{t("product.deliveryLine", { amount: shelf(deliveryFrom) })}</li>
+          <li>
+            {t("product.returnsLine")}{" "}
+            <Link href="/returns" className="underline underline-offset-4 hover:text-ink">
+              {t("product.returnsLink")}
+            </Link>
+          </li>
+          {market === "eu" ? <li>{t("product.pricedEur")}</li> : null}
+        </ul>
+        {askUrl ? (
+          <a
+            href={askUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border-strong)] px-4 text-sm font-medium text-ink hover:border-[var(--text)]"
+          >
+            <MessageCircle className="h-4 w-4" />
+            {t("product.whatsappButton")}
+          </a>
+        ) : null}
       </div>
 
       <MobileBuyBar>
         <div className="pdp-type mx-auto flex max-w-[1440px] flex-col gap-2.5">
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-            <p className="price text-base font-semibold">{format(product.price)}</p>
+            <p className="price text-base font-semibold">{shelf(product.price)}</p>
             <p className="text-[12px] font-medium text-[var(--muted)]">
               {soldOut ? (product.comingSoon ? t("common.comingSoon") : t("product.soldOut")) : unitLabel}
             </p>

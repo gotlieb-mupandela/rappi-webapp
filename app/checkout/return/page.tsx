@@ -148,12 +148,28 @@ export default async function CheckoutReturnPage({
       <div className="mt-8 flex flex-wrap gap-3">
         {paid ? (
           <>
-            <Button asChild>
-              <Link href="/account/orders">View orders</Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/">Continue shopping</Link>
-            </Button>
+            {user ? (
+              <>
+                <Button asChild>
+                  <Link href="/account/orders">View orders</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/">Continue shopping</Link>
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button asChild>
+                  <Link href="/">Continue shopping</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/login">Create an account</Link>
+                </Button>
+                <p className="basis-full text-xs text-[var(--muted)]">
+                  Keep your order reference. An account is optional: it lets you see past orders and use layby.
+                </p>
+              </>
+            )}
           </>
         ) : (
           <Button asChild>

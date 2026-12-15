@@ -11,7 +11,9 @@ import { ProductImage } from "@/components/product-image";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/components/locale-provider";
 import { laybyBlockedByDeals } from "@/lib/black-friday";
-import { LAYBY } from "@/lib/layby";
+import { LAYBY, laybyGoodsValue, laybyPlan } from "@/lib/layby";
+import { productHeading } from "@/lib/copy";
+import { shippingCostById } from "@/lib/shipping";
 import { cartCount, cartLineAsProduct, useCart } from "@/lib/stores/cart";
 import { QtyStepper } from "@/components/qty-stepper";
 import { surtidoSizeLabel } from "@/lib/assortment";
@@ -24,7 +26,7 @@ export default function CartPage() {
   const remove = useCart((s) => s.remove);
   const clear = useCart((s) => s.clear);
   const count = cartCount(lines);
-  const { t, format, market } = useLocale();
+  const { t, format, shelf, market } = useLocale();
 
   const rows = useMemo(
     () =>
@@ -40,7 +42,13 @@ export default function CartPage() {
   // Layby uses normal prices, so the plain subtotal decides it (same minimum as checkout).
   // No layby on Black Friday sale items (checked again on the server).
   const saleItems = laybyBlockedByDeals(lines);
-  const canLayby = rows.length > 0 && subtotal >= LAYBY.MIN_ORDER && saleItems.length === 0;
+  const goods = laybyGoodsValue(subtotal);
+  const laybyMarket = market === "na";
+  const canLayby = laybyMarket && rows.length > 0 && goods >= LAYBY.MIN_ORDER && saleItems.length === 0;
+  const laybyShort = laybyMarket && rows.length > 0 && saleItems.length === 0 && goods < LAYBY.MIN_ORDER
+    ? LAYBY.MIN_ORDER - goods
+    : 0;
+  const laybyDeposit = canLayby ? laybyPlan(goods).deposit : 0;
   const offer = useMemo(() => cartOffer(lines), [lines]);
   const [quoteOpen, setQuoteOpen] = useState(false);
 
@@ -117,11 +125,11 @@ export default function CartPage() {
                 />
               </Link>
               <div className="min-w-0">
-                <Link href={productPath(product.code)} className="font-mono text-base font-bold hover:text-[var(--accent)] sm:text-lg">
-                  {product.code}
+                <Link href={productPath(product.code)} className="line-clamp-2 text-sm font-bold uppercase tracking-wide hover:text-[var(--accent)] sm:text-base">
+                  {productHeading(product)}
                 </Link>
-                <p className="mt-0.5 line-clamp-2 text-xs uppercase tracking-wider text-[var(--muted)]">
-                  {product.name}
+                <p className="mt-0.5 text-[11px] text-[var(--muted)]">
+                  {t("product.codeLabel", { code: product.code })}
                 </p>
                 <div className="mt-1.5">
                   <AssortmentBadge product={product} />
@@ -132,7 +140,7 @@ export default function CartPage() {
                     {surtidoSizeLabel(product, line.size, t, market) ?? sizeDisplayLabel(line.size, t, market)}
                   </span>
                   <span className="mx-2 text-[var(--border-strong)]">·</span>
-                  {format(line.price)}
+                  {shelf(line.price)}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                   <QtyStepper
@@ -143,7 +151,7 @@ export default function CartPage() {
                     className="h-11 [&_button]:h-11 [&_button]:w-11"
                   />
                   <div className="flex items-center gap-3">
-                    <p className="price text-base font-semibold">{format(lineTotal)}</p>
+                    <p className="price text-base font-semibold">{shelf(lineTotal)}</p>
                     <button
                       type="button"
                       onClick={() => remove(line.code, line.size)}
@@ -162,7 +170,7 @@ export default function CartPage() {
               <BlackFridayGiftRows offer={offer} />
               {offer.discounts.length ? (
                 <div className="space-y-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm">
-                  <BlackFridayDiscountRows offer={offer} format={format} />
+                  <BlackFridayDiscountRows offer={offer} format={shelf} />
                   <p className="pt-1 text-xs text-[var(--muted)]">Taken off automatically. You pay the lower price at checkout.</p>
                 </div>
               ) : null}
@@ -175,16 +183,28 @@ export default function CartPage() {
             <div>
               {offer.discountTotal > 0 ? (
                 <p className="mb-0.5 flex flex-wrap items-baseline gap-x-2 text-sm">
-                  <span className="text-[var(--muted)] line-through">{format(subtotal)}</span>
+                  <span className="text-[var(--muted)] line-through">{shelf(subtotal)}</span>
                   <span className="font-semibold text-[#2f8a12]">
-                    Black Friday savings -{format(offer.discountTotal)}
+                    Black Friday savings -{shelf(offer.discountTotal)}
                   </span>
                 </p>
               ) : null}
               <p className="text-xl font-semibold">
-                {t("cart.subtotal", { amount: format(subtotal - offer.discountTotal) })}
+                {t("cart.subtotal", { amount: shelf(subtotal - offer.discountTotal) })}
               </p>
-              {saleItems.length > 0 && subtotal >= LAYBY.MIN_ORDER ? (
+              <p className="mt-1 text-xs text-[var(--muted)]">
+                {t("cart.deliveryNote", { amount: shelf(shippingCostById("standard")) })}
+              </p>
+              {canLayby ? (
+                <p className="mt-1 text-xs text-[var(--muted)]">
+                  {t("cart.laybyFrom", { deposit: format(laybyDeposit), n: LAYBY.TERM_MONTHS })}
+                </p>
+              ) : laybyShort > 0 ? (
+                <p className="mt-1 text-xs text-[var(--muted)]">
+                  {t("cart.laybyMore", { amount: format(laybyShort) })}
+                </p>
+              ) : null}
+              {saleItems.length > 0 && goods >= LAYBY.MIN_ORDER ? (
                 <p className="mt-1 text-xs text-[var(--muted)]">{t("cart.laybyNoDeals")}</p>
               ) : null}
             </div>

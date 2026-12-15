@@ -83,7 +83,7 @@ export function hasVisibleSizePicker(product: Pick<Product, "sizes">) {
 /** Pass `market` to show shoe sizes the way that market buys them (NA: EU 42.5 shows as "8"). */
 export function sizeDisplayLabel(size: string, t?: TFunction, market?: Market) {
   const shoe = marketShoeSize(size, market);
-  if (shoe) return shoe.uk;
+  if (shoe) return `UK ${shoe.uk}`;
   if (size === "PACK") return t ? t("product.assortmentPack") : "Assortment pack";
   if (size === "SKU") return "SKU";
   if (size === "ONE") return t ? t("product.oneSize") : "One size";

@@ -37,7 +37,7 @@ export function ProductCard({
   audience?: string;
 }) {
   const add = useCart((s) => s.add);
-  const { t, format, market } = useLocale();
+  const { t, shelf, market } = useLocale();
   const first = buyableSizes(product)[0];
   const soldOut = isSoldOut(product);
   const title = productHeading(product) + (packTitleSuffix(product, t) ?? "");
@@ -138,7 +138,6 @@ export function ProductCard({
           />
         </Link>
         <Link prefetch={false} href={productPath(product.code)} className="min-w-0">
-          <p className="truncate font-mono text-[11px] text-[var(--muted)]">{product.code}</p>
           <p className="mt-0.5 truncate text-[12px] font-semibold uppercase tracking-[0.02em] text-[var(--text)]">
             {title}
           </p>
@@ -147,7 +146,7 @@ export function ProductCard({
           ) : null}
           <AssortmentBadge product={product} />
           <p className="price mt-1 text-[12px] font-semibold text-[var(--accent)]">
-            {t("product.tariff", { amount: format(product.unitPrice) })}
+            {shelf(product.unitPrice)}
           </p>
         </Link>
         {soldOut ? (
@@ -199,7 +198,6 @@ export function ProductCard({
           ) : null}
         </div>
         <div className="mt-2.5 space-y-0.5 text-left">
-          <p className="font-mono text-[11px] leading-none text-[var(--muted)]">{product.code}</p>
           <p className="line-clamp-2 min-h-[2.25rem] text-[11px] font-semibold uppercase leading-snug tracking-[0.02em] text-[var(--text)] sm:text-[12px]">
             {title}
           </p>
@@ -207,7 +205,7 @@ export function ProductCard({
             <p className="line-clamp-2 text-[10px] leading-snug text-[var(--muted)]">{packContents}</p>
           ) : null}
           <p className="price pt-0.5 text-[12px] font-semibold text-[var(--accent)]">
-            {t("product.tariff", { amount: format(product.unitPrice) })}
+            {shelf(product.unitPrice)}
           </p>
         </div>
       </Link>
