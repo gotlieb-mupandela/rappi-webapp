@@ -27,7 +27,7 @@ export function StockMatrix({
   product: Product;
   className?: string;
 }) {
-  const { t, format, market } = useLocale();
+  const { t, shelf, market } = useLocale();
   if (isSoldOut(product)) return null;
 
   const rows = pickerSizes(product);
@@ -67,7 +67,7 @@ export function StockMatrix({
 
   if (!cols.length || cols.every((r) => r.stock <= 0)) return null;
 
-  const price = format(product.unitPrice);
+  const price = shelf(product.unitPrice);
   const currency = market === "eu" ? "EUR" : "NAD";
 
   return (
@@ -124,7 +124,7 @@ export function StockMatrix({
                   col.stock <= 0 && "text-[var(--muted-2)]",
                 )}
               >
-                {col.stock}
+                {col.stock <= 0 ? "–" : col.stock <= 3 ? t("product.stockFew") : t("product.stockOk")}
               </td>
             ))}
           </tr>

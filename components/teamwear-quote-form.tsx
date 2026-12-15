@@ -23,6 +23,8 @@ export function TeamwearQuoteForm() {
         body: JSON.stringify({
           name: data.get("name"),
           email: data.get("email"),
+          phone: data.get("phone"),
+          neededBy: data.get("neededBy"),
           organisation: data.get("organisation"),
           sport: data.get("sport"),
           players: data.get("players"),
@@ -70,6 +72,12 @@ export function TeamwearQuoteForm() {
         </Field>
         <Field label={t("quote.email")}>
           <Input name="email" type="email" required autoComplete="email" />
+        </Field>
+        <Field label={t("quote.phone")}>
+          <Input name="phone" type="tel" required autoComplete="tel" placeholder="+264 81 000 0000" />
+        </Field>
+        <Field label={t("quote.neededBy")}>
+          <Input name="neededBy" type="date" />
         </Field>
         <Field label={t("quote.organisation")}>
           <Input name="organisation" required placeholder={t("quote.organisationPh")} />

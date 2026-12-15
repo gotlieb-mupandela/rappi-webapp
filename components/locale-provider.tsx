@@ -26,6 +26,7 @@ import {
 } from "@/lib/i18n/config";
 import { detectMarketFromSignals } from "@/lib/i18n/detect";
 import { formatMoney } from "@/lib/i18n/currency";
+import { marketVatRate, withVat } from "@/lib/vat";
 import { makeT, type TFunction } from "@/lib/i18n/translate";
 
 type LocaleContextValue = {
@@ -33,6 +34,9 @@ type LocaleContextValue = {
   setMarket: (market: Market, source?: MarketSource) => void;
   t: TFunction;
   format: (nad: number) => string;
+  /** Formats a net (ex-VAT) price as the shopper pays it, VAT included. */
+  shelf: (netNad: number) => string;
+  vatRate: number;
 };
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
@@ -133,10 +137,15 @@ export function LocaleProvider({
 
   const t = useMemo(() => makeT(market), [market]);
   const format = useCallback((nad: number) => formatMoney(nad, market), [market]);
+  const vatRate = marketVatRate(market);
+  const shelf = useCallback(
+    (netNad: number) => formatMoney(withVat(netNad, vatRate), market),
+    [market, vatRate],
+  );
 
   const value = useMemo(
-    () => ({ market, setMarket, t, format }),
-    [market, setMarket, t, format],
+    () => ({ market, setMarket, t, format, shelf, vatRate }),
+    [market, setMarket, t, format, shelf, vatRate],
   );
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
@@ -155,6 +164,6 @@ export function useT() {
 }
 
 export function useMoney() {
-  const { format, market } = useLocale();
-  return { format, market, currency: MARKET_META[market].currency };
+  const { format, shelf, vatRate, market } = useLocale();
+  return { format, shelf, vatRate, market, currency: MARKET_META[market].currency };
 }

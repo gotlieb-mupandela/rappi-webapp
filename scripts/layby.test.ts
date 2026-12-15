@@ -26,8 +26,9 @@ test("deposit is 20% and the plan adds up", () => {
 });
 
 test("eligibility: NAD and at least N$500 of merchandise", () => {
-  assert.equal(laybyEligible({ merchandise: 499.99, currency: "NAD" }), false);
-  assert.equal(laybyEligible({ merchandise: 500, currency: "NAD" }), true);
+  // Net goods; the N$500 minimum counts VAT (15%): N$434 net = N$499.10, N$435 net = N$500.25.
+  assert.equal(laybyEligible({ merchandise: 434, currency: "NAD" }), false);
+  assert.equal(laybyEligible({ merchandise: 435, currency: "NAD" }), true);
   assert.equal(laybyEligible({ merchandise: 2000, currency: "EUR" }), false);
 });
 

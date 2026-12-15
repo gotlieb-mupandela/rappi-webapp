@@ -20,7 +20,7 @@ import {
   splitName,
 } from "@/lib/dpo";
 import { checkoutCreator } from "@/lib/creators-server";
-import { consumeRateLimit } from "@/lib/rate-limit";
+import { consumeRateLimit, requestIp } from "@/lib/rate-limit";
 import { roundMoney } from "@/lib/vat";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createRequestClient } from "@/lib/supabase/request";
@@ -58,11 +58,11 @@ export async function POST(req: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) {
-    return NextResponse.json({ error: "Sign in to place an order." }, { status: 401 });
-  }
-
-  const allowed = await consumeRateLimit(`dpo-create:${user.id}`, 10);
+  // Paying in full works as a guest; a layby needs an account (checked below).
+  const allowed = await consumeRateLimit(
+    user ? `dpo-create:${user.id}` : `dpo-create:guest:${requestIp(req)}`,
+    10,
+  );
   if (!allowed) {
     return NextResponse.json({ error: "Too many payment attempts. Try again later." }, { status: 429 });
   }
@@ -92,6 +92,9 @@ export async function POST(req: Request) {
   const country = vatCountry.name;
 
   const layby = body.layby === true;
+  if (layby && !user) {
+    return NextResponse.json({ error: "Sign in to open a layby." }, { status: 401 });
+  }
   if (layby && body.acceptLayby !== true) {
     return NextResponse.json({ error: "Please accept the layby agreement to continue." }, { status: 400 });
   }
@@ -150,14 +153,15 @@ export async function POST(req: Request) {
     );
   }
 
-  const creator = await checkoutCreator(req, [user.email, email]);
+  const creator = await checkoutCreator(req, [user?.email, email]);
 
   const companyRef = `RSH-${crypto.randomUUID().replace(/-/g, "").slice(0, 16).toUpperCase()}`;
   const { firstName, lastName } = splitName(name);
   const currency = quote.currency;
   const description = plan ? `Layby deposit (20%) ${companyRef}` : cartDescription(lines, companyRef);
   const payload: DpoPaymentPayload = {
-    userId: user.id,
+    // Empty for guests: the paid order is saved without an account and found by its DPO token.
+    userId: user?.id ?? "",
     email,
     name,
     phone,
@@ -236,7 +240,7 @@ export async function POST(req: Request) {
       status: "pending",
       customer_email: email,
       customer_name: name,
-      user_id: user.id,
+      user_id: user?.id ?? null,
       payload,
     });
     if (error) {

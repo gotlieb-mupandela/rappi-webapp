@@ -5,12 +5,9 @@ import { useSyncExternalStore } from "react";
 import { useLocale } from "@/components/locale-provider";
 import { isBlackFridayLive, productDeal } from "@/lib/black-friday";
 import { formatPrice } from "@/lib/format";
-import { LAYBY, laybyPlan } from "@/lib/layby";
+import { LAYBY, laybyGoodsValue, laybyPlan } from "@/lib/layby";
 import { LAYBY_TERMS_PATH } from "@/lib/layby-terms";
 import type { Product } from "@/lib/types";
-
-/** Namibian VAT, added at checkout on top of the shelf price. */
-const NA_VAT = 0.15;
 
 /** Product pages are cached for days, so the sale end date is checked in the browser. */
 const noSubscribe = () => () => {};
@@ -25,9 +22,9 @@ function useSaleLive() {
 export function LaybyProductNote({ product, soldOut }: { product: Product; soldOut: boolean }) {
   const { t, market } = useLocale();
   const saleLive = useSaleLive();
-  if (market !== "na" || soldOut || !(product.price >= LAYBY.MIN_ORDER)) return null;
+  if (market !== "na" || soldOut || !(laybyGoodsValue(product.price) >= LAYBY.MIN_ORDER)) return null;
   if (saleLive && productDeal(product)) return null;
-  const plan = laybyPlan(product.price * (1 + NA_VAT));
+  const plan = laybyPlan(laybyGoodsValue(product.price));
 
   return (
     <div className="mt-4 flex gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5">

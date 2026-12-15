@@ -21,19 +21,8 @@ export function StorefrontChrome({
   const t = useT();
   const isAdmin = pathname?.startsWith("/admin");
   const isLogin = pathname === "/login";
-  const isHome = pathname === "/";
-  // Joma browse landings are tile grids only — no storefront footer chrome.
-  const hideFooter =
-    isLogin ||
-    isHome ||
-    Boolean(
-      pathname &&
-        (pathname.startsWith("/shop") ||
-          pathname.startsWith("/category") ||
-          pathname.startsWith("/promotions") ||
-          pathname === "/teamwear" ||
-          pathname.startsWith("/search")),
-    );
+  // Every shopper page gets the footer (contact, delivery, returns, store); only sign-in stays bare.
+  const hideFooter = isLogin;
 
   // NOTE: no global listing-index prefetch — CatalogBrowser loads a slim
   // per-hub file only after the shopper uses filters or search.

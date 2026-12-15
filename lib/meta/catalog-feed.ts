@@ -1,7 +1,8 @@
 import "server-only";
 
 import { CATEGORIES, SUBCATEGORY_LABELS } from "@/lib/catalog";
-import { productDescription } from "@/lib/copy";
+import { productDescription, productHeading } from "@/lib/copy";
+import { marketVatRate, withVat } from "@/lib/vat";
 import { feedGroupId, feedVariantId } from "@/lib/meta/ids";
 import { metaAbsoluteUrl, metaSiteUrl } from "@/lib/meta/site";
 import { getCatalog } from "@/lib/supabase/catalog";
@@ -63,9 +64,10 @@ function rowFromProduct(product: Product, size: string, stock: number): string |
   const imageLink = unique[0];
   if (!imageLink) return null;
 
-  const title = (product.displayName || product.name || product.title || product.code).slice(0, 150);
+  const title = productHeading(product).slice(0, 150);
   const description = (product.description || productDescription(product)).slice(0, 5000);
-  const price = product.unitPrice || product.price;
+  // Same VAT-inclusive price the shop shows, so ads match the checkout total.
+  const price = withVat(product.unitPrice || product.price, marketVatRate("na"));
   const extraImages = unique.slice(1, 11).join(",");
 
   const cells = [

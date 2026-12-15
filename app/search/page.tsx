@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import { CatalogBrowser } from "@/components/catalog-browser";
 import { MetaSearch } from "@/components/meta-search";
 import { SearchEmpty } from "@/components/search-empty";
 import { SearchHeader } from "@/components/search-header";
 import { offlineCatalog } from "@/lib/offline-catalog";
+
+export const metadata: Metadata = {
+  title: "Search",
+  description: "Search boots, kits, balls and sportswear at RAPPI Sports Hub.",
+};
+
 
 // Rebuilt weekly at most; catalogue changes refresh pages straight away via the "catalog" tag.
 export const revalidate = 604800;

@@ -9,7 +9,7 @@ import type { Market } from "@/lib/i18n/config";
  * Joma UK labels kids sizes 4C–13.5C and 1Y+; shown here as plain UK numbers.
  * EU sizes Joma UK never lists (34.5, 38.5, 39.5) sit between their neighbours.
  */
-const EU_TO_UK: Record<string, string> = {
+export const EU_TO_UK: Record<string, string> = {
   "20": "2",
   "21": "3",
   "22": "4",

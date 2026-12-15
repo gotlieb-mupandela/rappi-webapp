@@ -30,8 +30,20 @@ export function laybyDeposit(total: number) {
   return money(total * LAYBY.DEPOSIT_RATE);
 }
 
+/** Namibian VAT (%). Layby is Namibian dollars only. */
+export const LAYBY_VAT_RATE = 15;
+
+/**
+ * Goods value as the shopper sees it on the shelf, VAT included. The N$500 minimum
+ * counts this, so a N$500 price tag always qualifies.
+ */
+export function laybyGoodsValue(netMerchandise: number) {
+  return money(netMerchandise * (1 + LAYBY_VAT_RATE / 100));
+}
+
+/** `merchandise` is the net (ex-VAT) goods subtotal, as stored on products and quotes. */
 export function laybyEligible(input: { merchandise: number; currency: string }) {
-  return input.currency === "NAD" && input.merchandise >= LAYBY.MIN_ORDER;
+  return input.currency === "NAD" && laybyGoodsValue(input.merchandise) >= LAYBY.MIN_ORDER;
 }
 
 export function addMonths(date: Date, months: number) {

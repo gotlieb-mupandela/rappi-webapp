@@ -1,4 +1,5 @@
 "use client";
+import { stripCodeSuffix } from "@/lib/copy";
 import { useHydrated } from "@/lib/use-hydrated";
 
 import Link from "next/link";
@@ -57,6 +58,7 @@ export default function CheckoutPage() {
   const [shippingOptions, setShippingOptions] = useState<ShippingRow[]>(FALLBACK_SHIPPING);
   const [submitting, setSubmitting] = useState(false);
   const authReady = useHydrated();
+  const guest = authReady && !user;
 
   const [enteredName, setName] = useState<string | null>(null);
   const name = enteredName ?? (user ? displayName(user) || "" : "");
@@ -151,13 +153,21 @@ export default function CheckoutPage() {
       : subtotal + (shipping?.cost ?? 0),
   );
   const total = vat.total;
-  const pricedSubtotal = quoted?.subtotal ?? subtotal;
   const pricedShipping = quoted?.shipping ?? shipping?.cost ?? 0;
   const pricedVat = quoted?.vat ?? vat;
   const pricedTotal = quoted?.total ?? total;
   const pricedDiscount = quoted?.discount ?? null;
   const pricedOffer = quoted ? (quoted.blackFriday ?? cartOffer([])) : offer;
   const approx = approxCharge(pricedTotal, market, t);
+  // Shoppers see shelf prices with VAT included, so the summary does too. The rows still
+  // add up to the amount DPO charges: delivery is shown exactly and the items row takes
+  // any cent left over from rounding.
+  const vatRateNow = pricedVat.rate;
+  const gross = (net: number) => roundMoney(net * (1 + vatRateNow / 100));
+  const fmtGross = (net: number) => formatPrice(gross(net));
+  const discountsNet = (pricedOffer.discountTotal ?? 0) + (pricedDiscount?.amount ?? 0);
+  const deliveryGross = gross(pricedShipping);
+  const itemsGross = roundMoney(pricedTotal - deliveryGross + gross(discountsNet));
 
   const loadDiscountQuote = useCallback(
     async (code: string): Promise<CheckoutQuoteView | null> => {
@@ -260,11 +270,6 @@ export default function CheckoutPage() {
       toast.error(t("checkout.cartEmpty"));
       return;
     }
-    if (!user) {
-      toast.error(t("checkout.signInRequired"));
-      router.push(loginHref);
-      return;
-    }
     if (!name || !email) {
       toast.error(t("checkout.completeNameEmail"));
       return;
@@ -278,6 +283,13 @@ export default function CheckoutPage() {
       return;
     }
     const layby = payMode === "layby" && laybyPlan !== null;
+    // Paying in full works without an account. Layby keeps an account so people can
+    // follow their payments and sign the agreement in their name.
+    if (layby && !user) {
+      toast.error(t("layby.guestSignIn"));
+      router.push(loginHref);
+      return;
+    }
     if (layby && !laybySigned) {
       toast.error(t("layby.mustAccept"));
       return;
@@ -390,8 +402,8 @@ export default function CheckoutPage() {
         </h1>
         <p className="mt-2 max-w-xl text-sm text-[var(--muted)]">
           {t("checkout.emptyHint", {
-            standard: formatPrice(100),
-            express: formatPrice(150),
+            standard: fmtGross(100),
+            express: fmtGross(150),
           })}
         </p>
         <section className="mt-8 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
@@ -403,7 +415,7 @@ export default function CheckoutPage() {
                 className="flex items-center justify-between rounded-xl border border-[var(--border)] px-3 py-3 text-sm"
               >
                 <span>{shippingName(s.id, s.name, t)}</span>
-                <span className="font-semibold">{s.cost ? formatPrice(s.cost) : t("common.free")}</span>
+                <span className="font-semibold">{s.cost ? fmtGross(s.cost) : t("common.free")}</span>
               </li>
             ))}
           </ul>
@@ -416,104 +428,6 @@ export default function CheckoutPage() {
           <Button asChild variant="outline" className="h-11">
             <Link href="/">{t("common.continueShopping")}</Link>
           </Button>
-        </div>
-      </div>
-    );
-  }
-
-  if (authReady && !user) {
-    return (
-      <div className="page-shell py-8">
-        <Breadcrumbs
-          items={[
-            { href: "/", label: t("common.home") },
-            { href: "/cart", label: t("cart.crumb") },
-            { label: t("checkout.crumb") },
-          ]}
-        />
-        <h1 className="mt-4 font-[family-name:var(--font-oswald)] text-3xl uppercase sm:text-4xl">
-          {t("checkout.title")}
-        </h1>
-        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-          <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
-            <h2 className="font-[family-name:var(--font-oswald)] text-2xl uppercase">
-              {t("checkout.signInTitle")}
-            </h2>
-            <p className="mt-3 max-w-xl text-sm text-[var(--muted)]">
-              {t("checkout.signInBody")}
-            </p>
-            {payMode === "layby" ? (
-              <div className="mt-5 flex gap-3 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 p-4">
-                <svg viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 flex-none text-[var(--accent)]" aria-hidden>
-                  <rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" />
-                  <path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                </svg>
-                <p className="text-sm leading-relaxed text-[var(--muted)]">
-                  <span className="block font-semibold text-ink">{t("layby.signInNoteTitle")}</span>
-                  {t("layby.signInNote")}{" "}
-                  <Link href={LAYBY_TERMS_PATH} className="underline underline-offset-2" target="_blank">
-                    {t("layby.howItWorks")}
-                  </Link>
-                </p>
-              </div>
-            ) : null}
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg">
-                <Link href={loginHref}>{t("checkout.signInCta")}</Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href={loginHref}>{t("checkout.createAccountCta")}</Link>
-              </Button>
-            </div>
-            <p className="mt-4 text-xs text-[var(--muted-2)]">{t("checkout.browseOk")}</p>
-          </section>
-          <aside className="h-fit rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-soft)]">
-            <h2 className="text-sm font-bold uppercase tracking-wider">{t("checkout.summary")}</h2>
-            <ul className="mt-4 divide-y divide-[var(--border)] text-sm">
-              {rows.map((r) => (
-                <li key={`${r.code}-${r.size}`} className="flex flex-col gap-1 py-2 sm:flex-row sm:justify-between">
-                  <span className="break-all">
-                    {r.code} · {r.sizeLabel} × {r.qty}
-                    {r.sellAs ? (
-                      <span className="mt-1 block text-xs normal-case tracking-normal text-[var(--muted)]">
-                        {r.name}
-                      </span>
-                    ) : null}
-                    {r.sellAs ? (
-                      <span className="mt-1 block">
-                        <AssortmentBadge
-                          product={{ code: r.code, sellAs: r.sellAs, packSize: r.packSize } as Product}
-                        />
-                      </span>
-                    ) : null}
-                  </span>
-                  <span className="shrink-0">{formatPrice(r.price * r.qty)}</span>
-                </li>
-              ))}
-            </ul>
-            {offer.gifts.length ? (
-              <div className="mt-2 border-t border-[var(--border)] pt-1 text-sm">
-                <BlackFridayGiftRows offer={offer} compact />
-              </div>
-            ) : null}
-            {/* Same lines as the signed-in summary, so the rows add up to the total. */}
-            <div className="mt-4 space-y-1 text-sm">
-              <p className="flex justify-between text-[var(--muted)]">
-                <span>{t("checkout.merchandise")}</span>
-                <span>{formatPrice(subtotal)}</span>
-              </p>
-              {offer.discounts.length ? <BlackFridayDiscountRows offer={offer} format={formatPrice} /> : null}
-              <p className="flex justify-between text-[var(--muted)]">
-                <span>{t("checkout.shipping")}</span>
-                <span>{shipping?.cost ? formatPrice(shipping.cost) : t("common.free")}</span>
-              </p>
-              <p className="flex justify-between text-[var(--muted)]">
-                <span>{t("checkout.vat", { rate: formatVatRate(vat.rate) })}</span>
-                <span>{vat.amount ? formatPrice(vat.amount) : t("common.free")}</span>
-              </p>
-            </div>
-            <ChargeTotal label={t("checkout.total")} total={total} approx={approx} />
-          </aside>
         </div>
       </div>
     );
@@ -536,6 +450,14 @@ export default function CheckoutPage() {
           <p className="mt-2 max-w-xl text-sm text-[var(--muted)]">
             {market === "eu" ? t("checkout.introEur") : t("checkout.introNad")}
           </p>
+          {guest ? (
+            <p className="mt-2 max-w-xl text-sm text-[var(--muted)]">
+              {t("checkout.guestNote")}{" "}
+              <Link href={loginHref} className="font-medium text-ink underline underline-offset-2">
+                {t("checkout.signInLink")}
+              </Link>
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -612,7 +534,7 @@ export default function CheckoutPage() {
                     <span className="min-w-0 break-words">{shippingName(s.id, s.name, t)}</span>
                   </span>
                   <span className="shrink-0 text-sm font-semibold">
-                    {s.cost ? formatPrice(s.cost) : t("common.free")}
+                    {s.cost ? fmtGross(s.cost) : t("common.free")}
                   </span>
                 </label>
               ))}
@@ -638,6 +560,21 @@ export default function CheckoutPage() {
             name={name}
             onPlan={setLaybyPlan}
           />
+          {guest && payMode === "layby" && laybyPlan ? (
+            <div className="flex gap-3 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 p-4">
+              <p className="text-sm leading-relaxed text-[var(--muted)]">
+                <span className="block font-semibold text-ink">{t("layby.signInNoteTitle")}</span>
+                {t("layby.guestSignIn")}{" "}
+                <Link href={loginHref} className="font-medium text-ink underline underline-offset-2">
+                  {t("checkout.signInLink")}
+                </Link>
+                {" · "}
+                <Link href={LAYBY_TERMS_PATH} className="underline underline-offset-2" target="_blank">
+                  {t("layby.howItWorks")}
+                </Link>
+              </p>
+            </div>
+          ) : null}
           <section
             className={`rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5${payMode === "layby" && laybyPlan ? " hidden" : ""}`}
           >
@@ -708,13 +645,11 @@ export default function CheckoutPage() {
             <ul className="mt-4 divide-y divide-[var(--border)] text-sm">
               {rows.map((r) => (
                 <li key={`${r.code}-${r.size}`} className="flex flex-col gap-1 py-2 sm:flex-row sm:justify-between">
-                  <span className="break-all">
-                    {r.code} · {r.sizeLabel} × {r.qty}
-                    {r.sellAs ? (
-                      <span className="mt-1 block text-xs normal-case tracking-normal text-[var(--muted)]">
-                        {r.name}
-                      </span>
-                    ) : null}
+                  <span className="min-w-0">
+                    <span className="block">{r.name ? stripCodeSuffix(r.name, r.code) : r.code}</span>
+                    <span className="block text-xs text-[var(--muted)]">
+                      {r.sizeLabel} × {r.qty}
+                    </span>
                     {r.sellAs ? (
                       <span className="mt-1 block">
                         <AssortmentBadge
@@ -723,7 +658,7 @@ export default function CheckoutPage() {
                       </span>
                     ) : null}
                   </span>
-                  <span className="shrink-0">{formatPrice(r.price * r.qty)}</span>
+                  <span className="shrink-0">{fmtGross(r.price * r.qty)}</span>
                 </li>
               ))}
             </ul>
@@ -734,10 +669,10 @@ export default function CheckoutPage() {
             ) : null}
             <div className="mt-4 space-y-1 text-sm">
             <p className="flex justify-between text-[var(--muted)]">
-              <span>{t("checkout.merchandise")}</span>
-              <span>{formatPrice(pricedSubtotal)}</span>
+              <span>{t("checkout.items")}</span>
+              <span>{formatPrice(itemsGross)}</span>
             </p>
-            <BlackFridayDiscountRows offer={pricedOffer} format={formatPrice} />
+            <BlackFridayDiscountRows offer={pricedOffer} format={fmtGross} />
             {pricedDiscount ? (
               <p className="flex justify-between text-[var(--muted)]">
                 <span>
@@ -748,18 +683,14 @@ export default function CheckoutPage() {
                 </span>
                 <span>
                   {pricedDiscount.amount > 0
-                    ? `-${formatPrice(pricedDiscount.amount)}`
+                    ? `-${fmtGross(pricedDiscount.amount)}`
                     : "Black Friday saves you more"}
                 </span>
               </p>
             ) : null}
             <p className="flex justify-between text-[var(--muted)]">
               <span>{t("checkout.shipping")}</span>
-              <span>{pricedShipping ? formatPrice(pricedShipping) : t("common.free")}</span>
-            </p>
-            <p className="flex justify-between text-[var(--muted)]">
-              <span>{t("checkout.vat", { rate: formatVatRate(pricedVat.rate) })}</span>
-              <span>{pricedVat.amount ? formatPrice(pricedVat.amount) : t("common.free")}</span>
+              <span>{pricedShipping ? formatPrice(deliveryGross) : t("common.free")}</span>
             </p>
             <ChargeTotal
               label={t("checkout.total")}
@@ -767,6 +698,12 @@ export default function CheckoutPage() {
               approx={approx}
               rowClassName="pt-2"
             />
+            {pricedVat.amount ? (
+              <p className="flex justify-between text-xs text-[var(--muted)]">
+                <span>{t("checkout.vatIncluded", { rate: formatVatRate(pricedVat.rate) })}</span>
+                <span>{formatPrice(pricedVat.amount)}</span>
+              </p>
+            ) : null}
             {payMode === "layby" && laybyPlan ? (
               <div className="mt-3 rounded-lg border border-[var(--accent)] p-3 text-[13px]">
                 <p className="flex justify-between font-semibold">
@@ -785,7 +722,7 @@ export default function CheckoutPage() {
             type="submit"
             size="lg"
             className="mt-6 hidden w-full md:inline-flex"
-            disabled={submitting || !user || checkingCode}
+            disabled={submitting || checkingCode}
           >
             {submitting
               ? t("checkout.payingDpo")
@@ -825,7 +762,7 @@ export default function CheckoutPage() {
             form="checkout-form"
             size="lg"
             className="min-w-0 flex-1"
-            disabled={submitting || !user || checkingCode}
+            disabled={submitting || checkingCode}
           >
             {submitting
               ? t("checkout.payingDpo")

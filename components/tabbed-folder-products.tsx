@@ -2,6 +2,7 @@ import { FolderTabs } from "@/components/folder-tabs";
 import { ProductGrid } from "@/components/product-grid";
 import { tabSlug, type FolderTab } from "@/lib/folder-tabs";
 import type { Product } from "@/lib/types";
+import { retailLabel } from "@/lib/retail-label";
 
 /**
  * Joma portal folder page: tab strip (All + portal tabs). "All" shows every tab
@@ -44,7 +45,7 @@ export function TabbedFolderProducts({
         sections.map((s) => (
           <section key={s.slug} className="mb-10">
             <h2 className="mb-4 border-b border-[var(--border)] pb-2 text-sm font-bold uppercase tracking-[0.12em] text-[var(--text)]">
-              {s.tab.label}
+              {retailLabel(s.tab.label)}
             </h2>
             <ProductGrid products={s.items} />
           </section>

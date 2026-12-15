@@ -22,7 +22,8 @@ function sizeChips(sizes: string[], market: Market) {
   const chips: { label: string; value: string }[] = [];
   const byLabel = new Map<string, { label: string; value: string }>();
   for (const s of sizes) {
-    const label = marketShoeSize(s, market)?.uk ?? s;
+    const uk = marketShoeSize(s, market)?.uk;
+    const label = uk ? `UK ${uk}` : s;
     const key = marketShoeSize(s, market) ? `shoe:${label}` : `raw:${s}`;
     const chip = byLabel.get(key);
     if (chip) chip.value += `,${s}`;

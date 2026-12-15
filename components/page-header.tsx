@@ -7,6 +7,7 @@ import { audienceBlurb, audienceName, groupName, hubBlurb, hubName, subName } fr
 import type { MessageVars } from "@/lib/i18n/translate";
 import { jomaFolderByKey } from "@/lib/joma-folder-meta";
 import { cn } from "@/lib/utils";
+import { retailLabel } from "@/lib/retail-label";
 
 export function PageHeader({
   crumbs,
@@ -81,8 +82,8 @@ export function PageHeader({
           : (title ?? "");
   const displayTitle =
     typeof titleCount === "number"
-      ? `${resolvedTitle} [${titleCount}]`
-      : resolvedTitle;
+      ? `${retailLabel(resolvedTitle)} [${titleCount}]`
+      : retailLabel(resolvedTitle);
   const resolvedDescription = descriptionAudience
     ? audienceBlurb(descriptionAudience, t)
     : descriptionHub

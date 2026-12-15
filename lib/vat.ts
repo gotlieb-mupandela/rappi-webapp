@@ -180,6 +180,16 @@ export function roundMoney(value: number) {
   return Math.round((Number(value) || 0) * 100) / 100;
 }
 
+/** VAT rate shoppers in this market pay by default (Namibia 15%, France 20%). */
+export function marketVatRate(market?: string) {
+  return resolveVatCountry(defaultVatCountry(market))?.rate ?? 0;
+}
+
+/** Shelf price: a net (ex-VAT) amount with VAT added, as the shopper will pay it. */
+export function withVat(net: number, rate: number) {
+  return roundMoney((Number(net) || 0) * (1 + rate / 100));
+}
+
 export function quoteVat(country: string, net: number): VatQuote {
   const row = resolveVatCountry(country);
   const rate = row?.rate ?? 0;

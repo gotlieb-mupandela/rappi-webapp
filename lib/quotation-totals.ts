@@ -1,8 +1,12 @@
+import { shippingCostById } from "@/lib/shipping";
 import { quoteVat, roundMoney } from "@/lib/vat";
 
-/** Quotations are priced for delivery in Namibia: flat delivery plus Namibian VAT. */
+/**
+ * Quotations are priced for delivery in Namibia: standard delivery (the same fee checkout
+ * charges by default) plus Namibian VAT.
+ */
 export const QUOTATION_VAT_COUNTRY = "Namibia";
-export const QUOTATION_DELIVERY = 150;
+export const QUOTATION_DELIVERY = shippingCostById("standard");
 
 export type QuotationTotals = {
   subtotal: number;

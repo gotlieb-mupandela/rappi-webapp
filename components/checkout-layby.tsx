@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { LaybySign, type LaybySigned } from "@/components/layby-sign";
 import { useLocale } from "@/components/locale-provider";
 import { formatPrice } from "@/lib/format";
-import { LAYBY } from "@/lib/layby";
+import { LAYBY, laybyGoodsValue } from "@/lib/layby";
 import { LAYBY_TERMS_PATH } from "@/lib/layby-terms";
 import { cn } from "@/lib/utils";
 
@@ -48,7 +48,8 @@ export function CheckoutLaybyChoice(props: {
   const [plan, setPlan] = useState<LaybyPlanView | null>(null);
   const { lines, method, country, onPlan, onMode, mode } = props;
   const key = `${method}|${country}|${lines.map((l) => `${l.code}:${l.size}:${l.qty}`).join(",")}`;
-  const maybe = props.merchandise >= LAYBY.MIN_ORDER * 0.8;
+  const goods = laybyGoodsValue(props.merchandise);
+  const maybe = goods >= LAYBY.MIN_ORDER * 0.8;
 
   useEffect(() => {
     let cancelled = false;
@@ -95,7 +96,7 @@ export function CheckoutLaybyChoice(props: {
         </section>
       );
     }
-    if (props.merchandise > 0 && props.merchandise < LAYBY.MIN_ORDER) {
+    if (props.merchandise > 0 && goods < LAYBY.MIN_ORDER) {
       return (
         <section className="rounded-xl border border-dashed border-[var(--border)] p-4 text-xs text-[var(--muted)]">
           {t("layby.notEligible", { min: formatPrice(LAYBY.MIN_ORDER) })}

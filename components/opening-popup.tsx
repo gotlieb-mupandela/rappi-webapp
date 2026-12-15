@@ -104,7 +104,8 @@ export function OpeningPopup() {
             </>
           ) : (
             <>
-              We open on <strong className="text-white">{OPENING_DAY_LABEL}</strong>. Answer a 2-minute questionnaire and get
+              Our online shop is open now. Our Walvis Bay store opens on{" "}
+              <strong className="text-white">{OPENING_DAY_LABEL}</strong>. Answer a 2-minute questionnaire and get
               your personal {COUPON_RATE}% coupon straight away, in store or online.
             </>
           )}

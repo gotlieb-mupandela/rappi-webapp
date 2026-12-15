@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FolderGrid } from "@/components/folder-grid";
 import { HubTile } from "@/components/hub-tile";
@@ -20,6 +21,19 @@ export function generateStaticParams() {
     ...CATEGORIES.map((c) => ({ slug: c.slug })),
     ...Object.keys(CATEGORY_ALIASES).map((slug) => ({ slug })),
   ];
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const name = categoryBySlug(resolveCategorySlug(slug))?.name ?? "Shop";
+  return {
+    title: name,
+    description: `${name} at RAPPI Sports Hub. Prices include VAT. Delivery anywhere in Namibia or free pickup.`,
+  };
 }
 
 export default async function CategoryHubPage({

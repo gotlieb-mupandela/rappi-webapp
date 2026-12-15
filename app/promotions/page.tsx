@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AudienceLandingGrid } from "@/components/audience-landing";
 import { CatalogBrowser } from "@/components/catalog-browser";
@@ -11,6 +12,12 @@ import { parseListingQuery } from "@/lib/listing-core";
 import { canonicalSlug } from "@/lib/slug-aliases";
 import { getCatalog } from "@/lib/supabase/catalog";
 import { getStorefrontListing } from "@/lib/storefront-listing";
+
+export const metadata: Metadata = {
+  title: "Offers",
+  description: "Current offers and sale prices at RAPPI Sports Hub.",
+};
+
 
 // Rebuilt weekly at most; catalogue changes refresh pages straight away via the "catalog" tag.
 export const revalidate = 604800;
