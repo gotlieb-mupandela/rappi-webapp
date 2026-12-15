@@ -1,7 +1,7 @@
 "use client";
 import { useHydrated } from "@/lib/use-hydrated";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { useLocale } from "@/components/locale-provider";
@@ -12,6 +12,7 @@ import { surtidoSizeLabel } from "@/lib/assortment";
 import { sizeDisplayLabel } from "@/lib/product-stock";
 import { stripCodeSuffix } from "@/lib/copy";
 import { quotationTotals } from "@/lib/quotation-totals";
+import { withVat } from "@/lib/vat";
 import { useAuth } from "@/lib/stores/auth";
 import { cartCount, cartLineAsProduct } from "@/lib/stores/cart";
 import type { CartLine } from "@/lib/types";
@@ -53,7 +54,9 @@ export function BagQuotationDialog({
   onClose: () => void;
   lines: CartLine[];
 }) {
-  const { t, format, shelf, market } = useLocale();
+  const { t, format, market } = useLocale();
+  // Quotations are always priced with Namibian VAT (see quotationTotals), whatever market is shown.
+  const quotePrice = useCallback((net: number) => format(withVat(net, quotationTotals(0).vatRate)), [format]);
   const userEmail = useAuth((s) => s.user?.email ?? "");
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -78,9 +81,9 @@ export function BagQuotationDialog({
         name: stripCodeSuffix(line.name, line.code),
         size: surtidoSizeLabel(cartLineAsProduct(line), line.size, t, market) ?? sizeDisplayLabel(line.size, t, market),
         qty: line.qty,
-        total: shelf(line.price * line.qty),
+        total: quotePrice(line.price * line.qty),
       })),
-    [shelf, lines, market, t],
+    [quotePrice, lines, market, t],
   );
 
 
@@ -234,7 +237,7 @@ export function BagQuotationDialog({
             <p className="mt-2 text-sm text-[var(--muted)]">
               {count ? t.plural("count.pieces", count) : t("cart.empty")}
               <span className="mx-2 text-[var(--border-strong)]">·</span>
-              {t("cart.subtotal", { amount: shelf(subtotal) })}
+              {t("cart.subtotal", { amount: quotePrice(subtotal) })}
             </p>
             {count ? (
               <p className="mt-1 text-sm font-semibold text-ink">
