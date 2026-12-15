@@ -32,7 +32,7 @@ export async function POST(req: Request) {
 
   const { data: order } = await createAdminClient()
     .from("orders")
-    .select("id, email, status, created_at, due_at, shipping_method, courier, tracking_number")
+    .select("id, email, city, status, created_at, due_at, shipping_method, courier, tracking_number")
     .eq("id", orderId)
     .maybeSingle();
   if (!order || order.email.trim().toLowerCase() !== email) {
@@ -44,7 +44,7 @@ export async function POST(req: Request) {
       ? await fetchDhlTracking(order.tracking_number)
       : null;
   // A customer looking at a delivered parcel also closes the order (and gets the Delivered email).
-  const status = (await markDeliveredIfDhlSaysSo(order.id, live)) ? "delivered" : order.status;
+  const status = (await markDeliveredIfDhlSaysSo(order, live)) ? "delivered" : order.status;
 
   return NextResponse.json(
     {

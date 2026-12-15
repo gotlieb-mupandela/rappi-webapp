@@ -2,6 +2,7 @@
 
 import { ExternalLink } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
+import { formatScanTime } from "@/lib/tracking";
 
 export type TrackResult = {
   id: string;
@@ -16,20 +17,26 @@ export type TrackResult = {
     status: string;
     description: string;
     eta?: string;
+    destination?: string;
     events: Array<{ at: string; description: string; location?: string }>;
   } | null;
 };
 
+export type TrackError = { error: "notFound" | "tooMany" | "error"; message?: string };
+
 /** Load public tracking for an order (order number + checkout email). */
-export async function loadTracking(orderId: string, email: string): Promise<TrackResult | { error: string }> {
+export async function loadTracking(orderId: string, email: string): Promise<TrackResult | TrackError> {
   try {
     const res = await fetch("/api/track", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ orderId, email }),
     });
-    const data = (await res.json()) as TrackResult & { error?: string };
-    return res.ok ? data : { error: data.error || "error" };
+    const data = (await res.json().catch(() => ({}))) as TrackResult & { error?: string };
+    if (res.ok) return data;
+    if (res.status === 404) return { error: "notFound" };
+    if (res.status === 429) return { error: "tooMany", message: data.error };
+    return { error: "error" };
   } catch {
     return { error: "error" };
   }
@@ -39,18 +46,12 @@ export async function loadTracking(orderId: string, email: string): Promise<Trac
 export function ParcelTracking({ result, showHistory = true }: { result: TrackResult; showHistory?: boolean }) {
   const { t, market } = useLocale();
   const loc = market === "eu" ? "fr-FR" : "en-GB";
-  const when = (iso: string) =>
-    new Intl.DateTimeFormat(loc, {
-      timeZone: "Africa/Windhoek",
-      day: "numeric",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(iso));
+  const when = (iso: string) => formatScanTime(iso, loc);
   const courier = result.courier || "DHL";
 
   if (!result.trackingNumber) {
-    return result.pickup || result.status === "cancelled" ? null : (
+    // Only while the order is still on its way to the courier.
+    return result.pickup || !["reserved", "preparing", "shipped"].includes(result.status) ? null : (
       <p className="text-sm text-[#727772]">{t("track.noTracking")}</p>
     );
   }

@@ -28,7 +28,7 @@ export function TrackOrder({ initialOrder }: { initialOrder: string }) {
     setBusy(false);
     if ("error" in res) {
       setResult(null);
-      setError(res.error === "error" ? t("track.error") : /couldn't find/i.test(res.error) ? t("track.notFound") : res.error);
+      setError(res.error === "notFound" ? t("track.notFound") : res.error === "tooMany" ? t("track.tooMany") : t("track.error"));
     } else {
       setResult(res);
     }
@@ -90,7 +90,7 @@ export function TrackResultCard({ result }: { result: TrackResult }) {
     year: "numeric",
   }).format(new Date(result.createdAt));
   return (
-    <section aria-live="polite" className={cn(CARD, "grid gap-4 p-5 sm:p-7")}>
+    <section id="track-result" aria-live="polite" className={cn(CARD, "grid gap-4 p-5 sm:p-7")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-mono text-sm font-semibold">{result.id}</p>
@@ -98,6 +98,18 @@ export function TrackResultCard({ result }: { result: TrackResult }) {
         </div>
         <OrderStatusPill status={result.status} />
       </div>
+      {result.dueAt && !result.live?.eta && ["reserved", "preparing", "shipped"].includes(result.status) ? (
+        <p className="text-sm font-medium text-black">
+          {t(result.pickup ? "account.readyBy" : "account.expectedBy", {
+            date: new Intl.DateTimeFormat(market === "eu" ? "fr-FR" : "en-GB", {
+              timeZone: "Africa/Windhoek",
+              weekday: "short",
+              day: "numeric",
+              month: "short",
+            }).format(new Date(result.dueAt)),
+          })}
+        </p>
+      ) : null}
       <ParcelTracking result={result} />
     </section>
   );

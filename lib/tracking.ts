@@ -21,3 +21,18 @@ export function trackingUrl(courier?: string | null, trackingNumber?: string | n
 export function orderTrackPath(orderId: string) {
   return `/track?order=${encodeURIComponent(orderId)}`;
 }
+
+/**
+ * DHL sends local times, sometimes without a UTC offset ("2026-12-15T09:12:00").
+ * Those are shown as-is; times with an offset are shown in Namibian time.
+ */
+export function formatScanTime(iso: string, locale: string) {
+  const hasZone = /(Z|[+-]\d{2}:?\d{2})$/i.test(iso);
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: hasZone ? "Africa/Windhoek" : "UTC",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(hasZone ? iso : `${iso}Z`));
+}
