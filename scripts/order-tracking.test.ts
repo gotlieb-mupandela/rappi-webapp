@@ -49,6 +49,8 @@ test("auto-delivered only when DHL delivered in the customer's town", () => {
 test("DHL detection and links", () => {
   assert.equal(isDhl("DHL Express", "123"), true);
   assert.equal(isDhl("", "1234567890"), true);
+  assert.equal(isDhl("", "00340434292135100186"), true);
+  assert.equal(isDhl(null, "0034043429213510018"), false);
   assert.equal(isDhl("Nampost Courier", "1234567890"), false);
   assert.equal(isDhl(null, "RR123456789NA"), false);
   assert.match(trackingUrl("DHL", " 12345 67890 ")!, /tracking-id=1234567890&/);

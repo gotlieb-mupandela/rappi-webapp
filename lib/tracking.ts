@@ -4,7 +4,8 @@
 export function isDhl(courier?: string | null, trackingNumber?: string | null) {
   if (courier && /dhl/i.test(courier)) return true;
   const n = (trackingNumber ?? "").replace(/\s+/g, "");
-  return !courier && (/^\d{10}$/.test(n) || /^JJD\d+/i.test(n));
+  // 10 digits = DHL Express; 20 digits starting 00 or JJD... = DHL Parcel / eCommerce.
+  return !courier && (/^\d{10}$/.test(n) || /^00\d{18}$/.test(n) || /^JJD\d+/i.test(n));
 }
 
 /** Public tracking page on the courier's site, or null when we don't know the courier. */
