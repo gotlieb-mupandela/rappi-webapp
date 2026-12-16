@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChristmasBannerPhoto, PineCornerPhoto, useChristmasLive } from "@/components/christmas-decor";
 import { dealImage } from "@/lib/black-friday";
 import { cn } from "@/lib/utils";
@@ -64,8 +65,8 @@ export function OpeningPopup() {
   }
   const signedUp = code !== null;
 
-  if (!open) return null;
-  return (
+  if (!open || typeof document === "undefined") return null;
+  return createPortal(
     <div className="fixed inset-0 z-[200] flex items-end justify-center bg-black/55 p-3 backdrop-blur-[2px] sm:items-center" onClick={close}>
       <div
         role="dialog"
@@ -155,6 +156,7 @@ export function OpeningPopup() {
           No thanks
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

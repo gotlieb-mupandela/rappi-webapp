@@ -103,8 +103,12 @@ export function HomePicks({ season, products }: { season: HomeSeason; products: 
         )}
 
         {isChristmas ? (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Christmas gift categories">
+          <div className="mt-4 flex flex-col gap-2.5 sm:mt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+            <div
+              className="no-scrollbar -mx-4 flex flex-nowrap items-center gap-2 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+              role="tablist"
+              aria-label="Christmas gift categories"
+            >
               {filters.map((filter) => {
                 const active = activeFilter === filter.id;
                 return (
@@ -115,9 +119,9 @@ export function HomePicks({ season, products }: { season: HomeSeason; products: 
                     aria-selected={active}
                     onClick={() => setActiveFilter(filter.id)}
                     className={cn(
-                      "inline-flex min-h-9 items-center rounded-full border px-4 text-xs font-semibold transition-colors",
+                      "inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold transition-colors sm:px-4",
                       active
-                        ? "border-[#c41e3a] bg-[#c41e3a] text-white shadow-xs"
+                        ? "border-[#b91c1c] bg-[#b91c1c] text-white shadow-xs"
                         : "border-black/15 bg-white text-[var(--text)] hover:border-[#0f2d1e] hover:bg-[#f3fbf0]",
                     )}
                   >
@@ -132,7 +136,7 @@ export function HomePicks({ season, products }: { season: HomeSeason; products: 
                   ? CHRISTMAS_PATH
                   : `${CHRISTMAS_PATH}?filter=${activeFilter}`
               }
-              className="text-xs font-bold uppercase tracking-[0.08em] text-[#c41e3a] transition-colors hover:text-[#9f1239]"
+              className="w-fit text-xs font-bold uppercase tracking-[0.08em] text-[#b91c1c] transition-colors hover:text-[#991b1b]"
             >
               {isFr ? "Tout le Gift Hub →" : "View full Gift Hub →"}
             </Link>

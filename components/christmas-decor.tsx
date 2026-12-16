@@ -79,8 +79,8 @@ export function ChristmasBannerPhoto({
         className={cn(
           "absolute inset-0",
           scrim === "left"
-            ? "bg-gradient-to-r from-[#081a10]/88 via-[#0a2115]/55 to-[#081a10]/20"
-            : "bg-gradient-to-r from-[#081a10]/78 via-[#0a2115]/48 to-[#081a10]/38",
+            ? "bg-gradient-to-b from-[#081a10]/85 via-[#0a2115]/72 to-[#081a10]/82 sm:bg-gradient-to-r sm:from-[#081a10]/88 sm:via-[#0a2115]/55 sm:to-[#081a10]/20"
+            : "bg-gradient-to-r from-[#081a10]/82 via-[#0a2115]/55 to-[#081a10]/45",
         )}
       />
     </div>
@@ -115,7 +115,7 @@ export function ChristmasHolidayDispatchPill() {
   return (
     <Link
       href={CHRISTMAS_PATH}
-      className="mt-3.5 inline-flex items-center gap-2 rounded-full border border-[#d4e6d2] bg-[#f4faf3] px-3 py-1.5 text-[11px] leading-snug text-[#163822] transition-colors hover:border-[#0f2d1e]/40 hover:bg-[#eaf6e8]"
+      className="mt-3.5 inline-flex items-center gap-2 rounded-xl border border-[#d4e6d2] bg-[#f4faf3] px-3 py-1.5 text-[11px] leading-snug text-[#163822] transition-colors hover:border-[#0f2d1e]/40 hover:bg-[#eaf6e8] sm:rounded-full"
     >
       <Gift className="h-3.5 w-3.5 shrink-0 text-[#b91c1c]" strokeWidth={2} />
       <span>
@@ -123,9 +123,14 @@ export function ChristmasHolidayDispatchPill() {
           {isFr ? "Expédition Noël" : "Holiday Dispatch"}
         </strong>
         {" · "}
-        {isFr
-          ? "Retrait gratuit ou livraison rapide"
-          : "Free Walvis Bay Pickup & Namibia Delivery"}
+        <span className="hidden sm:inline">
+          {isFr
+            ? "Retrait gratuit ou livraison rapide"
+            : "Free Walvis Bay Pickup & Namibia Delivery"}
+        </span>
+        <span className="sm:hidden">
+          {isFr ? "Retrait gratuit au hub" : "Free Walvis Bay pickup"}
+        </span>
       </span>
     </Link>
   );
@@ -147,12 +152,12 @@ export function ChristmasTopStrip() {
 
   return (
     <div className="bg-[#0b2216] text-white">
-      <div className="flex h-8 items-center justify-center gap-2 overflow-hidden whitespace-nowrap px-3 text-[11px] sm:h-9 sm:gap-3 sm:text-[12px]">
-        <span className="font-bold uppercase tracking-[0.1em] text-[#e7be5b]">
+      <div className="flex h-8 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap px-2.5 text-[10.5px] sm:h-9 sm:gap-3 sm:px-3 sm:text-[12px]">
+        <span className="font-bold uppercase tracking-[0.07em] text-[#e7be5b] sm:tracking-[0.1em]">
           <span className="hidden sm:inline">{isFr ? "Noël chez RAPPI" : "Christmas at RAPPI"}</span>
           <span className="sm:hidden">{isFr ? "Noël RAPPI" : "Christmas Gifts"}</span>
         </span>
-        <span className="hidden opacity-35 sm:inline" aria-hidden>
+        <span className="opacity-35" aria-hidden>
           ·
         </span>
         <span className="hidden text-white/85 sm:inline">
@@ -161,11 +166,11 @@ export function ChristmasTopStrip() {
             : "Curated gift picks · Free Walvis Bay pickup & delivery across Namibia"}
         </span>
         <span className="text-white/85 sm:hidden">
-          {isFr ? "Retrait gratuit" : "Free Walvis Bay pickup"}
+          {isFr ? "Retrait gratuit" : "Free pickup"}
         </span>
         <Link
           href={CHRISTMAS_PATH}
-          className="inline-flex shrink-0 items-center rounded-full bg-[#b91c1c] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#991b1b] sm:px-3 sm:py-1 sm:text-[10.5px]"
+          className="ml-0.5 inline-flex shrink-0 items-center rounded-full bg-[#b91c1c] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.05em] text-white transition-colors hover:bg-[#991b1b] sm:px-3 sm:py-1 sm:text-[10.5px] sm:tracking-[0.06em]"
         >
           <span className="hidden sm:inline">{isFr ? "Voir les cadeaux →" : "Shop gifts →"}</span>
           <span className="sm:hidden">{isFr ? "Voir →" : "Shop →"}</span>
@@ -188,36 +193,51 @@ export function ChristmasHeroBanner({ tiles }: { tiles: ChristmasHeroTile[] }) {
   const shown = tiles.slice(0, 4);
 
   return (
-    <div className="xmas-banner-surface relative mb-2.5 overflow-hidden rounded-2xl border border-[#0b2216]/15 px-4 py-3.5 text-white shadow-[0_8px_24px_rgba(8,26,16,0.16)] sm:mb-3 sm:px-6 sm:py-4 lg:px-7 lg:py-4">
+    <div className="xmas-banner-surface relative mb-2 overflow-hidden rounded-2xl border border-[#0b2216]/15 px-3.5 py-3 text-white shadow-[0_8px_24px_rgba(8,26,16,0.16)] sm:mb-3 sm:px-6 sm:py-4 lg:px-7 lg:py-4">
       <ChristmasBannerPhoto scrim="left" />
 
-      <div className="relative z-10 flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+      <div className="relative z-10 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
         <div className="min-w-0 lg:max-w-md lg:flex-none">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#e7be5b]">
-            {isFr ? "Boutique de Noël · Jusqu'au 26 déc." : "Christmas 2026 · Until 26 Dec"}
-          </p>
-          <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 className="font-[family-name:var(--font-oswald)] text-[28px] font-bold uppercase leading-[0.95] tracking-tight sm:text-[36px] xl:text-[42px]">
-              {isFr ? (
-                <>
-                  Noël <span className="text-[#e7be5b]">Gift Hub</span>
-                </>
-              ) : (
-                <>
-                  Christmas <span className="text-[#e7be5b]">Gift Hub</span>
-                </>
-              )}
-            </h2>
-          </div>
-          <p className="mt-1 text-xs leading-relaxed text-white/80 sm:text-[13px]">
-            {isFr
-              ? "Crampons, ballons, running & sacs · Retrait gratuit au hub"
-              : "Boots, balls, running gear & bags · Free Walvis Bay pickup"}
-          </p>
-          <div className="mt-3">
+          <div className="flex items-center justify-between gap-2 sm:block">
+            <div className="min-w-0">
+              <p className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#e7be5b] sm:text-[10px] sm:tracking-[0.18em]">
+                {isFr ? "Boutique de Noël · Jusqu'au 26 déc." : "Christmas 2026 · Until 26 Dec"}
+              </p>
+              <h2 className="mt-0.5 font-[family-name:var(--font-oswald)] text-[24px] font-bold uppercase leading-[0.95] tracking-tight sm:text-[36px] xl:text-[42px]">
+                {isFr ? (
+                  <>
+                    Noël <span className="text-[#e7be5b]">Gift Hub</span>
+                  </>
+                ) : (
+                  <>
+                    Christmas <span className="text-[#e7be5b]">Gift Hub</span>
+                  </>
+                )}
+              </h2>
+            </div>
             <Link
               href={CHRISTMAS_PATH}
-              className="inline-flex min-h-9 items-center justify-center rounded-full bg-[#b91c1c] px-5 text-[11px] font-bold uppercase tracking-[0.08em] text-white shadow-xs transition-colors hover:bg-[#991b1b] sm:min-h-10 sm:px-6 sm:text-xs"
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-[#b91c1c] px-4 text-[11px] font-bold uppercase tracking-[0.06em] text-white shadow-xs transition-colors hover:bg-[#991b1b] sm:hidden"
+            >
+              {isFr ? "Cadeaux →" : "Shop →"}
+            </Link>
+          </div>
+          <p className="mt-1 text-[11.5px] leading-snug text-white/85 sm:text-[13px] sm:leading-relaxed">
+            <span className="hidden sm:inline">
+              {isFr
+                ? "Crampons, ballons, running & sacs · Retrait gratuit au hub"
+                : "Boots, balls, running gear & bags · Free Walvis Bay pickup"}
+            </span>
+            <span className="sm:hidden">
+              {isFr
+                ? "Crampons, ballons & sacs · Retrait gratuit"
+                : "Boots, balls, running & bags · Free pickup"}
+            </span>
+          </p>
+          <div className="mt-3 hidden sm:block">
+            <Link
+              href={CHRISTMAS_PATH}
+              className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#b91c1c] px-6 text-xs font-bold uppercase tracking-[0.08em] text-white shadow-xs transition-colors hover:bg-[#991b1b]"
             >
               {isFr ? "Voir les cadeaux →" : "Shop Christmas Gifts →"}
             </Link>
@@ -237,7 +257,7 @@ export function ChristmasHeroBanner({ tiles }: { tiles: ChristmasHeroTile[] }) {
                   href={productPath(product.code)}
                   prefetch={false}
                   className={cn(
-                    "group relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-[#f3f4f6] shadow-sm ring-1 ring-white/25 transition-transform duration-200 hover:-translate-y-0.5 lg:h-[84px] lg:w-[84px] xl:h-[92px] xl:w-[92px]",
+                    "group relative flex aspect-[5/4] items-center justify-center overflow-hidden rounded-xl bg-[#f3f4f6] shadow-sm ring-1 ring-white/25 transition-transform duration-200 hover:-translate-y-0.5 sm:aspect-square lg:h-[84px] lg:w-[84px] xl:h-[92px] xl:w-[92px]",
                     idx === 3 && "hidden sm:flex",
                   )}
                   title={productHeading(product)}
@@ -255,7 +275,7 @@ export function ChristmasHeroBanner({ tiles }: { tiles: ChristmasHeroTile[] }) {
                     priority={idx < 3}
                   />
                   {showPill ? (
-                    <span className="absolute left-1.5 top-1.5 rounded-full bg-[#b91c1c] px-1.5 py-0.5 text-[8px] font-bold uppercase leading-none tracking-[0.05em] text-white">
+                    <span className="absolute left-1.5 top-1.5 rounded-full bg-[#b91c1c] px-1.5 py-0.5 text-[7.5px] font-bold uppercase leading-none tracking-[0.04em] text-white sm:text-[8px]">
                       {label}
                     </span>
                   ) : null}
@@ -274,7 +294,7 @@ export function ChristmasCardBadge({ badge }: { badge: ChristmasBadge }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-1 text-[9px] font-bold uppercase leading-none tracking-[0.1em] text-white shadow-xs",
+        "inline-flex items-center rounded-full px-2 py-0.5 text-[8px] font-bold uppercase leading-none tracking-[0.08em] text-white shadow-xs sm:px-2.5 sm:py-1 sm:text-[9px] sm:tracking-[0.1em]",
         badge.kind === "top" ? "bg-[#0b2216]" : "bg-[#b91c1c]",
       )}
     >
@@ -323,15 +343,14 @@ export function ChristmasProductNote({
           <p className="mt-0.5 text-xs leading-5 text-[#3b5241] sm:text-[13px]">
             {isFr
               ? "Retrait gratuit ou livraison suivie."
-              : "Free pickup at our Walvis Bay hub, or tracked delivery anywhere in Namibia."}
-            {" "}
-            <Link
-              href={CHRISTMAS_PATH}
-              className="font-semibold text-[#b91c1c] underline underline-offset-2 hover:text-[#991b1b]"
-            >
-              {isFr ? "Voir la boutique de Noël →" : "Browse Gift Hub →"}
-            </Link>
+              : "Free Walvis Bay hub pickup, or tracked delivery across Namibia."}
           </p>
+          <Link
+            href={CHRISTMAS_PATH}
+            className="mt-1 inline-block text-xs font-semibold text-[#b91c1c] underline underline-offset-2 hover:text-[#991b1b]"
+          >
+            {isFr ? "Voir la boutique de Noël →" : "Browse Gift Hub →"}
+          </Link>
         </div>
       </div>
     </div>

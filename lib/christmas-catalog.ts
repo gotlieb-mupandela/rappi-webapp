@@ -142,3 +142,32 @@ export function getChristmasHubProducts(filter: ChristmasFilterId = "all", limit
 
   return out.slice(0, limit);
 }
+
+/**
+ * Static/ISR snapshot of all Christmas Gift Hub filter tabs (deduplicated product map + code lists),
+ * so `/christmas` prerenders as static HTML and switches tabs instantaneously with zero server delay.
+ */
+export function getChristmasHubSnapshot(perFilterLimit = 28): {
+  products: Product[];
+  buckets: Record<ChristmasFilterId, string[]>;
+} {
+  const filterIds: ChristmasFilterId[] = [
+    "all",
+    "under-500",
+    "kids",
+    "football",
+    "running",
+    "swimwear",
+    "bags-balls",
+  ];
+  const byCode = new Map<string, Product>();
+  const buckets = {} as Record<ChristmasFilterId, string[]>;
+  for (const id of filterIds) {
+    const list = getChristmasHubProducts(id, id === "all" ? 36 : perFilterLimit);
+    buckets[id] = list.map((p) => {
+      if (!byCode.has(p.code)) byCode.set(p.code, p);
+      return p.code;
+    });
+  }
+  return { products: Array.from(byCode.values()), buckets };
+}

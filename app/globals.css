@@ -406,3 +406,12 @@ a:hover .brand-logo {
     rgba(15, 45, 30, 0.25) 100%
   );
 }
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
