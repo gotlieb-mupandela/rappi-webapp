@@ -73,7 +73,7 @@ export function OpeningPopup() {
         aria-labelledby="opening-popup-title"
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          "relative w-full max-w-[420px] overflow-hidden rounded-[28px] p-6 pb-5 text-white shadow-2xl",
+          "relative max-h-[92dvh] w-full max-w-[420px] overflow-y-auto overscroll-contain rounded-[24px] p-5 pb-[max(1rem,env(safe-area-inset-bottom))] text-white shadow-2xl sm:rounded-[28px] sm:p-6 sm:pb-5",
           xmas
             ? "bg-[#0b2216] ring-1 ring-[#e7be5b]/35"
             : "bg-[#0c110b] bg-[radial-gradient(360px_220px_at_85%_0%,rgba(94,255,56,.32),transparent_65%)]",
@@ -82,21 +82,27 @@ export function OpeningPopup() {
         {xmas ? (
           <>
             <ChristmasBannerPhoto scrim="balanced" className="[&>div]:bg-gradient-to-b [&>div]:from-[#081a10]/70 [&>div]:via-[#0a2115]/85 [&>div]:to-[#081a10]/95" />
-            <PineCornerPhoto side="left" className="absolute -left-6 -top-5 h-20 w-auto opacity-90" />
+            <PineCornerPhoto side="left" className="absolute -left-5 -top-4 h-14 w-auto opacity-90 sm:-left-6 sm:-top-5 sm:h-20" />
           </>
         ) : null}
         <button
           type="button"
           onClick={close}
           aria-label="Close"
-          className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-2xl leading-none text-white hover:bg-white/20"
+          className="absolute right-2.5 top-2.5 z-10 flex h-10 w-10 sm:right-3 sm:top-3 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-white/10 text-2xl leading-none text-white hover:bg-white/20"
         >
           ×
         </button>
-        <p className={cn("relative pr-10 text-[11px] font-extrabold uppercase tracking-[0.16em]", accent, xmas && "pl-12")}>
-          {xmas ? "Christmas gift · New store" : "New store · Walvis Bay"}
+        <p className={cn("relative whitespace-nowrap pr-10 text-[10.5px] font-extrabold uppercase tracking-[0.14em] sm:text-[11px] sm:tracking-[0.16em]", accent, xmas && "pl-9 sm:pl-12")}>
+          {xmas ? (
+            <>
+              Christmas gift<span className="hidden min-[380px]:inline"> · New store</span>
+            </>
+          ) : (
+            "New store · Walvis Bay"
+          )}
         </p>
-        <h2 id="opening-popup-title" className="relative mt-2 font-[family-name:var(--font-oswald)] text-[44px] font-bold uppercase leading-[0.92]">
+        <h2 id="opening-popup-title" className="relative mt-2 font-[family-name:var(--font-oswald)] text-[34px] sm:text-[44px] font-bold uppercase leading-[0.92]">
           {signedUp ? (
             <>
               Your <span className={accent}>{COUPON_RATE}% coupon</span>
@@ -111,7 +117,7 @@ export function OpeningPopup() {
             </>
           )}
         </h2>
-        <p className="relative mt-3 text-[15px] leading-relaxed text-white/80">
+        <p className="relative mt-2.5 text-[14px] leading-snug text-white/80 sm:mt-3 sm:text-[15px] sm:leading-relaxed">
           {signedUp ? (
             <>
               See you on <strong className="text-white">{OPENING_DAY_LABEL}</strong>. Show your coupon at the till or use the
@@ -122,15 +128,15 @@ export function OpeningPopup() {
               Our online shop is open now. Our Walvis Bay store opens on{" "}
               <strong className="text-white">{OPENING_DAY_LABEL}</strong>. Answer a 2-minute questionnaire and get
               your personal {COUPON_RATE}% coupon straight away, in store or online.
-              {xmas ? " A little gift from us to you this Christmas." : null}
+              {xmas ? <span className="hidden sm:inline"> A little gift from us to you this Christmas.</span> : null}
             </>
           )}
         </p>
-        <div className="relative mt-4 grid grid-cols-3 gap-2" aria-hidden>
+        <div className="relative mt-3.5 grid grid-cols-3 gap-2 sm:mt-4" aria-hidden>
           {["ECUW2511FG", "RR200W2672", "902268.600"].map((code) => (
-            <span key={code} className={cn("flex aspect-square items-center justify-center rounded-2xl bg-white", xmas && "ring-2 ring-[#e7be5b]/60")}>
+            <span key={code} className={cn("flex aspect-[5/4] items-center justify-center rounded-2xl bg-white sm:aspect-square", xmas && "ring-2 ring-[#e7be5b]/60")}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={dealImage(code)} alt="" className="max-h-[80%] max-w-[80%] object-contain" />
+              <img src={dealImage(code)} alt="" className="max-h-[80%] max-w-[80%] object-contain mix-blend-multiply" />
             </span>
           ))}
         </div>
@@ -139,13 +145,13 @@ export function OpeningPopup() {
           href={signedUp && code ? `/c/${code}` : "/opening"}
           onClick={() => setOpen(false)}
           className={cn(
-            "relative mt-5 flex h-14 items-center justify-center rounded-full text-base font-extrabold uppercase tracking-wider",
+            "relative mt-4 flex h-12 shrink-0 items-center justify-center rounded-full text-[15px] font-extrabold uppercase tracking-wider sm:mt-5 sm:h-14 sm:text-base",
             xmas ? "bg-[#b91c1c] text-white hover:bg-[#991b1b]" : "bg-[#5eff38] text-[#0c110b]",
           )}
         >
           {signedUp ? (code ? "View my coupon" : "Find my coupon") : `Get my ${COUPON_RATE}% off`}
         </Link>
-        <button type="button" onClick={close} className="relative mt-2 w-full py-2.5 text-center text-sm text-white/60 underline-offset-2 hover:underline">
+        <button type="button" onClick={close} className="relative mt-1 w-full py-2 sm:mt-2 sm:py-2.5 text-center text-sm text-white/60 underline-offset-2 hover:underline">
           No thanks
         </button>
       </div>
