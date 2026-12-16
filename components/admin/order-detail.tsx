@@ -168,7 +168,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
       setOrder(data);
       setCourier(data.courier ?? "");
       setTracking(data.tracking_number ?? "");
-      toast.success("Tracking saved. The customer can see it on /track and in their orders.");
+      toast.success(data.tracking_number ? "Tracking saved. The customer sees it on /track and in My orders." : "Tracking removed.");
     }
     setSaving(false);
   }
@@ -353,7 +353,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                   value={tracking}
                   onChange={(e) => setTracking(e.target.value)}
                   maxLength={80}
-                  placeholder="Tracking number, e.g. 1234567890"
+                  placeholder="Tracking number"
                   className="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 font-mono text-sm"
                 />
                 <Button
