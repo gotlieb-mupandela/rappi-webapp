@@ -7,7 +7,7 @@ import { FormEvent, Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
-import { PineCornerSprig, useChristmasLive } from "@/components/christmas-decor";
+import { PineCornerPhoto, useChristmasLive } from "@/components/christmas-decor";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { useLocale } from "@/components/locale-provider";
 import { CHRISTMAS_FILTERS, CHRISTMAS_PATH, christmasFilterLabel } from "@/lib/christmas";
@@ -270,22 +270,20 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
       >
         {christmasLive ? (
           <>
-            <PineCornerSprig
+            <PineCornerPhoto
               side="left"
-              tone="light"
-              className="absolute left-0 top-0 z-0 hidden h-10 w-auto opacity-85 xl:block"
+              className="absolute left-0 top-0 z-0 hidden h-12 w-auto opacity-95 xl:block"
             />
-            <PineCornerSprig
+            <PineCornerPhoto
               side="right"
-              tone="light"
-              className="absolute right-0 top-0 z-0 hidden h-10 w-auto opacity-85 xl:block"
+              className="absolute right-0 top-0 z-0 hidden h-12 w-auto opacity-95 xl:block"
             />
           </>
         ) : null}
         <div
           className={cn(
             "relative z-20 flex h-16 items-center px-4 sm:px-6 lg:h-[4.5rem] lg:px-8",
-            christmasLive && "xl:px-14",
+            christmasLive && "xl:px-16",
           )}
         >
           <button
@@ -315,7 +313,11 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
             onMouseEnter={() => setHoveredNav(null)}
           >
             <BrandLogo
-              className="h-8 w-auto max-w-[8.5rem] sm:h-9 sm:max-w-[10rem]"
+              className={
+                christmasLive
+                  ? "h-10 w-auto max-w-[9.5rem] sm:h-11 sm:max-w-[10.5rem]"
+                  : "h-8 w-auto max-w-[8.5rem] sm:h-9 sm:max-w-[10rem]"
+              }
               priority
             />
           </Link>

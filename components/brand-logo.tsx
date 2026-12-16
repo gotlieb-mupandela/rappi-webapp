@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { SantaHatOverlay, useChristmasLive } from "@/components/christmas-decor";
+import { useChristmasLive } from "@/components/christmas-decor";
 import { cn } from "@/lib/utils";
 
 const SRC = {
@@ -23,39 +23,36 @@ export function BrandLogo({
   festive?: boolean;
 }) {
   const christmas = useChristmasLive();
-  const showHat = (festive ?? variant === "lockup") && christmas;
-  const img = SRC[variant];
+  const useHolidayLogo = (festive ?? variant === "lockup") && christmas;
 
-  if (!showHat) {
+  if (useHolidayLogo) {
     return (
-      <Image
-        src={img.src}
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src="/christmas/logo-christmas.webp"
         alt="RAPPI SPORTS HUB"
-        width={img.width}
-        height={img.height}
-        className={cn("brand-logo max-w-none object-contain", className)}
-        style={variant === "mark" ? undefined : { width: "auto" }}
-        sizes="128px"
-        priority={priority}
+        width={786}
+        height={604}
         fetchPriority={priority ? "high" : undefined}
+        decoding="async"
+        className={cn("brand-logo max-w-none object-contain", className)}
+        style={{ width: "auto" }}
       />
     );
   }
 
+  const img = SRC[variant];
   return (
-    <span className={cn("relative inline-flex shrink-0 items-center", className)}>
-      <Image
-        src={img.src}
-        alt="RAPPI SPORTS HUB"
-        width={img.width}
-        height={img.height}
-        className="brand-logo h-full w-auto max-w-none object-contain"
-        style={{ width: "auto" }}
-        sizes="128px"
-        priority={priority}
-        fetchPriority={priority ? "high" : undefined}
-      />
-      <SantaHatOverlay />
-    </span>
+    <Image
+      src={img.src}
+      alt="RAPPI SPORTS HUB"
+      width={img.width}
+      height={img.height}
+      className={cn("brand-logo max-w-none object-contain", className)}
+      style={variant === "mark" ? undefined : { width: "auto" }}
+      sizes="128px"
+      priority={priority}
+      fetchPriority={priority ? "high" : undefined}
+    />
   );
 }

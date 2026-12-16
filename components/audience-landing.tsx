@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { productImageLoader, usesProductImageLoader } from "@/lib/product-image-loader";
 import { cn } from "@/lib/utils";
-import { useChristmasLive } from "@/components/christmas-decor";
 import { useLocale } from "@/components/locale-provider";
 
 export type AudienceLandingTile = {
@@ -44,8 +43,7 @@ export function AudienceLandingGrid({
    */
   variant?: "audience" | "footwear" | "kits" | "kids" | "outlet";
 }) {
-  const { t, market } = useLocale();
-  const christmasLive = useChristmasLive();
+  const { t } = useLocale();
   const isFootwear = variant === "footwear";
   const isKits = variant === "kits";
   const isKids = variant === "kids";
@@ -136,10 +134,6 @@ export function AudienceLandingGrid({
                 >
                   {banner}
                 </div>
-              ) : christmasLive && !isGraphic && (isKids || isFootwear) && index < 2 ? (
-                <span className="absolute left-2 top-2 z-10 rounded-full bg-[#c41e3a] px-2 py-0.5 text-[9px] font-extrabold uppercase leading-none tracking-[0.08em] text-white shadow-xs">
-                  {market === "eu" ? "Cadeau" : "Gift pick"}
-                </span>
               ) : null}
             </div>
             {isGraphic ? null : (

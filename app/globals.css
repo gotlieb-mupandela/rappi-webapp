@@ -390,57 +390,19 @@ a:hover .brand-logo {
   .rappi-shimmer { animation: none; color: var(--muted); }
 }
 
-/* Christmas seasonal accents: subtle, GPU-cheap, motion-safe */
+/* Christmas seasonal accents: clean, subtle, photographic */
 .xmas-banner-surface {
-  background-color: var(--xmas-pine);
-  background-image:
-    radial-gradient(540px 260px at 82% 8%, rgba(196, 30, 58, 0.26), transparent 62%),
-    radial-gradient(460px 260px at 14% 95%, rgba(88, 184, 44, 0.2), transparent 60%),
-    radial-gradient(320px 180px at 56% 0%, rgba(231, 190, 91, 0.16), transparent 65%);
+  background-color: #0b2216;
 }
 
-.xmas-ribbon-bar {
-  height: 4px;
+.xmas-hairline {
+  height: 2px;
   background: linear-gradient(
     90deg,
-    #143d27 0%,
-    #143d27 12%,
-    #b91c1c 12%,
-    #c41e3a 48%,
-    #e7be5b 48%,
-    #e7be5b 52%,
-    #143d27 52%,
-    #143d27 88%,
-    #c41e3a 88%,
-    #b91c1c 100%
+    rgba(15, 45, 30, 0.25) 0%,
+    #0f2d1e 20%,
+    rgba(185, 28, 28, 0.78) 50%,
+    #0f2d1e 80%,
+    rgba(15, 45, 30, 0.25) 100%
   );
-  box-shadow: 0 1px 0 rgba(231, 190, 91, 0.45);
-}
-
-@keyframes xmas-twinkle {
-  0%, 100% {
-    opacity: 0.72;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-.xmas-light-dot {
-  animation: xmas-twinkle 3.4s ease-in-out infinite;
-}
-
-.xmas-light-dot:nth-child(2n) {
-  animation-delay: 1.1s;
-}
-
-.xmas-light-dot:nth-child(3n) {
-  animation-delay: 2.2s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .xmas-light-dot {
-    animation: none;
-    opacity: 0.9;
-  }
 }

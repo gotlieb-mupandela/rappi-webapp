@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Gift } from "lucide-react";
 import {
-  ChristmasSnowWatermark,
-  PineCornerSprig,
+  ChristmasBannerPhoto,
   useChristmasLive,
 } from "@/components/christmas-decor";
 import { ProductCard } from "@/components/product-card";
@@ -54,29 +53,13 @@ export function HomePicks({ season, products }: { season: HomeSeason; products: 
 
   return (
     <section className="relative overflow-hidden bg-white" aria-labelledby="home-picks-title">
-      {isChristmas ? (
-        <>
-          <ChristmasSnowWatermark className="absolute -left-6 top-44 hidden h-28 w-28 text-[#0f2d1e]/[0.045] xl:block" />
-          <ChristmasSnowWatermark className="absolute -right-4 top-64 hidden h-28 w-28 text-[#0f2d1e]/[0.05] xl:block" />
-        </>
-      ) : null}
-
       <div className="page-shell relative z-10 py-10 sm:py-14">
         {isChristmas ? (
-          <div className="xmas-banner-surface relative overflow-hidden rounded-2xl border border-white/10 p-6 text-white shadow-[0_12px_32px_rgba(11,34,22,0.14)] sm:p-8">
-            <PineCornerSprig
-              side="left"
-              tone="dark"
-              className="absolute left-0 top-0 h-14 w-auto opacity-90 sm:h-16"
-            />
-            <PineCornerSprig
-              side="right"
-              tone="dark"
-              className="absolute right-0 top-0 h-14 w-auto opacity-90 sm:h-16"
-            />
+          <div className="xmas-banner-surface relative overflow-hidden rounded-2xl border border-[#0b2216]/15 p-6 text-white shadow-[0_12px_32px_rgba(8,26,16,0.16)] sm:p-8">
+            <ChristmasBannerPhoto scrim="left" />
             <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <div className="max-w-xl">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c41e3a] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white sm:text-[11px]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#b91c1c] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white sm:text-[11px]">
                   <Gift className="h-3.5 w-3.5" aria-hidden />
                   {words.eyebrow}
                 </span>
@@ -86,11 +69,11 @@ export function HomePicks({ season, products }: { season: HomeSeason; products: 
                 >
                   {words.title}
                 </h2>
-                <p className="mt-2 text-sm leading-6 text-white/80">{words.body}</p>
+                <p className="mt-2 text-sm leading-6 text-white/85">{words.body}</p>
               </div>
               <Link
                 href={season.cta.href}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] px-6 text-sm font-bold uppercase tracking-[0.08em] text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-bright)] hover:text-white"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] px-6 text-sm font-bold uppercase tracking-[0.08em] text-[var(--on-accent)] shadow-sm transition-colors hover:bg-[var(--accent-bright)] hover:text-white"
               >
                 {words.cta} →
               </Link>

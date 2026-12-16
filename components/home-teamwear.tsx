@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ChristmasFairyString, useChristmasLive } from "@/components/christmas-decor";
+import { useChristmasLive } from "@/components/christmas-decor";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/components/locale-provider";
 
 const TEAMWEAR_COVER = "/brand/hub-teampro-2026.webp";
+const TEAMWEAR_CHRISTMAS_COVER = "/christmas/teamwear-christmas.webp";
 
 export function HomeTeamwear() {
   const { t, market } = useLocale();
@@ -17,28 +18,19 @@ export function HomeTeamwear() {
     <section className="relative overflow-hidden border-y border-[var(--border)]">
       <div className="relative aspect-[4/5] w-full overflow-hidden rounded-none sm:aspect-[16/9] lg:aspect-[2/1]">
         <Image
-          src={TEAMWEAR_COVER}
+          src={christmasLive ? TEAMWEAR_CHRISTMAS_COVER : TEAMWEAR_COVER}
           alt={t("home.teamwearTitle")}
           fill
           sizes="100vw"
-          className="max-w-none object-cover object-[center_16%]"
+          className="max-w-none object-cover object-[center_12%]"
         />
         <div
           aria-hidden
           className="absolute inset-0 bg-gradient-to-r from-[var(--accent-dim)]/90 via-[var(--accent-dim)]/50 to-transparent"
         />
-        {christmasLive ? (
-          <>
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(520px_320px_at_0%_20%,rgba(231,190,91,0.16),transparent_65%)]"
-            />
-            <ChristmasFairyString />
-          </>
-        ) : null}
         <div className="page-shell relative z-10 flex h-full flex-col justify-end py-12 lg:py-16">
           {christmasLive ? (
-            <span className="mb-3 inline-flex w-fit items-center rounded-full border border-[#e7be5b]/60 bg-[#9f1239]/90 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#fef3c7] shadow-xs">
+            <span className="mb-3 inline-flex w-fit items-center rounded-full border border-[#e7be5b]/45 bg-[#991b1b]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#fef3c7] shadow-xs">
               {isFr ? "Précommande fêtes · Tenues 2027" : "Seasonal Pre-Order · 2027 Kits"}
             </span>
           ) : null}

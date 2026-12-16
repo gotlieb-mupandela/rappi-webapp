@@ -64,44 +64,27 @@ export const CHRISTMAS_HERO_PICKS: ReadonlyArray<{
   { code: "400007.100", tagEn: "UNDER N$500", tagFr: "PETIT PRIX" },
 ];
 
-/** Curated flagship gifts across football, running, kids, swimwear, and gear. */
+/** Curated flagship gifts (kept selective so grids look editorial, not badge-spammed). */
 export const TOP_GIFT_CODES = new Set<string>([
   "TOJW2692TF",
-  "A141800D5101",
   "RR200W2641",
   "ACUS2601AG",
-  "401707.041",
   "400007.100",
   "ECUW2511FG",
-  "RR200W2672",
   "PSTROW2617",
-  "TKTR9S2601",
-  "105113.703",
 ]);
 
 export const GIFT_PICK_CODES = new Set<string>([
-  "104142.100",
+  "A141800D5101",
+  "401707.041",
   "401648.100",
-  "401648.426",
-  "401648.548",
   "400006.100",
-  "400006.600",
-  "400007.104",
-  "400007.106",
-  "101353.100",
   "103843.100",
-  "103554.100",
-  "103629.486",
-  "500767.548",
   "500789.991",
-  "500806.584",
-  "102858.021",
-  "102858.601",
   "WSCHOW2602V",
   "WSCHOW2603V",
   "401984.104",
   "902448.745",
-  "902268.600",
 ]);
 
 export type ChristmasBadge = {
@@ -128,39 +111,13 @@ type GiftClassifiable = Pick<
 
 const ALWAYS_GIFT_SUBCATEGORIES = new Set([
   "balls",
-  "bags",
   "gk-gloves",
   "rackets",
-  "kids-shoes",
-  "swimwear",
-  "caps",
-]);
-
-const BUDGET_GIFT_SUBCATEGORIES = new Set([
-  "football-fg",
-  "football-ag",
-  "football-sg",
-  "turf",
-  "futsal",
-  "boots",
-  "running-shoes",
-  "trail-running",
-  "padel-shoes",
-  "tennis-shoes",
-  "sneakers",
-  "tracksuits",
-  "hoodies",
-  "jackets",
-  "sets",
-  "tees",
-  "shorts",
-  "jerseys",
 ]);
 
 /**
- * Classifies whether a product earns a festive Gift badge across all listings and PDPs.
- * Curated hero picks earn TOP GIFT / GIFT PICK; gift-first accessories/kids/swim earn badges;
- * broader apparel & footwear earn an "Under N$500" budget badge so dense category grids stay curated.
+ * Classifies whether a product earns a festive Gift badge across listings and PDPs.
+ * Deliberately restrained so only flagship picks and gift-ready accessories get badged.
  */
 export function christmasProductBadge(
   product: GiftClassifiable,
@@ -188,22 +145,11 @@ export function christmasProductBadge(
     };
   }
 
-  const sub = product.subcategory;
-  const isAlwaysGift =
-    ALWAYS_GIFT_SUBCATEGORIES.has(sub) ||
-    product.category === "balls-bags" ||
-    product.category === "swimming" ||
-    /SUNGLASS|BACKPACK|GIFT/i.test(`${product.displayName ?? ""} ${product.name ?? ""}`);
-
-  if (isAlwaysGift) {
-    if (!isFr && priceInclVat >= 90 && priceInclVat <= 500) {
+  if (ALWAYS_GIFT_SUBCATEGORIES.has(product.subcategory)) {
+    if (!isFr && priceInclVat >= 120 && priceInclVat <= 500) {
       return { kind: "under500", label: "Under N$500" };
     }
     return { kind: "pick", label: isFr ? "Idée cadeau" : "Gift pick" };
-  }
-
-  if (!isFr && BUDGET_GIFT_SUBCATEGORIES.has(sub) && priceInclVat >= 120 && priceInclVat <= 500) {
-    return { kind: "under500", label: "Under N$500" };
   }
 
   return null;

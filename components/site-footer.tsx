@@ -5,7 +5,6 @@ import { BrandLogo } from "@/components/brand-logo";
 import {
   ChristmasFooterRibbon,
   ChristmasHolidayDispatchPill,
-  ChristmasSnowWatermark,
   useChristmasLive,
 } from "@/components/christmas-decor";
 import { SiteSocial } from "@/components/site-social";
@@ -46,6 +45,7 @@ export function SiteFooter({
     { href: "/cart", label: t("footer.cart") },
     { href: "/teamwear", label: t("home.teamwearEyebrow") },
     { href: "/store", label: t("footer.findStore") },
+    { href: "/opening", label: "Store opening: 5% off" },
     { href: "/about", label: t("footer.about") },
     { href: "/privacy", label: t("footer.privacy") },
     { href: "/terms", label: t("footer.terms") },
@@ -56,13 +56,10 @@ export function SiteFooter({
   return (
     <footer className="relative mt-auto overflow-hidden border-t border-[var(--border)] bg-[var(--footer-bg)]">
       <ChristmasFooterRibbon />
-      {christmasLive ? (
-        <ChristmasSnowWatermark className="absolute bottom-10 right-4 hidden h-28 w-28 text-[#0f2d1e]/[0.07] md:block" />
-      ) : null}
-      <div className="page-shell relative z-10 pb-6 pt-8 sm:pb-7 sm:pt-9">
+      <div className="page-shell relative z-10 pb-6 pt-7 sm:pb-7 sm:pt-8">
         <div className="grid gap-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-start md:gap-8">
           <div className="min-w-0">
-            <BrandLogo className="h-11 w-auto sm:h-12" />
+            <BrandLogo className={christmasLive ? "h-13 w-auto sm:h-14" : "h-11 w-auto sm:h-12"} />
             <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--muted)]">
               {tagline}
             </p>

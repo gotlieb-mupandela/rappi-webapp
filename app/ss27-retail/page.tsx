@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { AudienceLandingGrid, type AudienceLandingTile } from "@/components/audience-landing";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { ChristmasPageBannerStrip } from "@/components/christmas-decor";
 import { jomaFolderTileImage } from "@/lib/joma-tile-images";
 import { cn } from "@/lib/utils";
 
@@ -105,7 +104,6 @@ export default async function Ss27RetailPage({
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#1a2346] sm:text-[26px]">
           {activeSpec.label}
         </h1>
-        <ChristmasPageBannerStrip />
 
         {activeTab === "footwear" ? (
           <div className="mt-5">

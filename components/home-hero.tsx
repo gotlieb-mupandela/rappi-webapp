@@ -10,6 +10,7 @@ import { hubNav } from "@/lib/i18n/labels";
 import type { Product } from "@/lib/types";
 
 const TEAMWEAR_COVER = "/brand/hub-teampro-2026.webp";
+const TEAMWEAR_CHRISTMAS_COVER = "/christmas/teamwear-christmas.webp";
 const RUNNING_COVER = "/brand/hub-running-editorial.jpg";
 const LIFESTYLE_COVER = "/brand/hub-lifestyle-editorial.jpg?v=2";
 const FOOTWEAR_COVER = "/brand/hub-footwear-editorial.jpg?v=2";
@@ -71,7 +72,7 @@ export function HomeHero({
             slug="teampro-2026"
             name={t("home.teamwearEyebrow")}
             href="/teamwear"
-            imageSrc={TEAMWEAR_COVER}
+            imageSrc={christmasLive ? TEAMWEAR_CHRISTMAS_COVER : TEAMWEAR_COVER}
             size="large"
             fill
             imageFit="cover"
@@ -106,7 +107,6 @@ export function HomeHero({
             imageFit="cover"
             imagePosition="object-[center_18%]"
             priority
-            festiveRibbon={christmasLive}
             className={running.className}
           />
 

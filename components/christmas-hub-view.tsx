@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Gift, MapPin, ShieldCheck, Truck } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { ChristmasSnowWatermark, PineCornerSprig } from "@/components/christmas-decor";
+import { ChristmasBannerPhoto } from "@/components/christmas-decor";
 import { ProductCard } from "@/components/product-card";
 import { useLocale } from "@/components/locale-provider";
 import {
@@ -45,21 +45,11 @@ export function ChristmasHubView({
           ]}
         />
 
-        <section className="xmas-banner-surface relative mt-4 overflow-hidden rounded-2xl border border-white/10 p-6 text-white shadow-[0_14px_36px_rgba(11,34,22,0.16)] sm:p-8 lg:p-10">
-          <PineCornerSprig
-            side="left"
-            tone="dark"
-            className="absolute left-0 top-0 h-16 w-auto opacity-90 sm:h-20"
-          />
-          <PineCornerSprig
-            side="right"
-            tone="dark"
-            className="absolute right-0 top-0 h-16 w-auto opacity-90 sm:h-20"
-          />
-          <ChristmasSnowWatermark className="absolute -bottom-6 right-8 hidden h-36 w-36 text-white/10 md:block" />
+        <section className="xmas-banner-surface relative mt-4 overflow-hidden rounded-2xl border border-[#0b2216]/15 p-6 text-white shadow-[0_14px_36px_rgba(8,26,16,0.16)] sm:p-8 lg:p-10">
+          <ChristmasBannerPhoto scrim="left" />
 
           <div className="relative z-10 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c41e3a] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white sm:text-[11px]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#b91c1c] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white sm:text-[11px]">
               <Gift className="h-3.5 w-3.5" aria-hidden />
               {isFr ? "Noël 2026 · RAPPI Sports Hub" : "Christmas 2026 · RAPPI Sports Hub"}
             </span>

@@ -15,7 +15,6 @@ import type { Product } from "@/lib/types";
 import { ProductImage } from "@/components/product-image";
 import { AssortmentBadge } from "@/components/assortment-label";
 import {
-  ChristmasBagBow,
   ChristmasCardBadge,
   useChristmasLive,
 } from "@/components/christmas-decor";
@@ -43,6 +42,7 @@ export function ProductCard({
   audience?: string;
 }) {
   const add = useCart((s) => s.add);
+  const inCart = useCart((s) => s.lines.some((l) => l.code === product.code));
   const { t, shelf, market } = useLocale();
   const christmasLive = useChristmasLive();
   const giftBadge = christmasLive ? christmasProductBadge(product, market) : null;
@@ -56,6 +56,8 @@ export function ProductCard({
   const cardSrc = cardSources[0] ?? "";
 
   const mounted = useHydrated();
+  // Persisted cart only exists on the client, so wait for hydration before colouring.
+  const inBag = mounted && inCart;
   const [open, setOpen] = useState(false);
   const popRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef({ x: 0, y: 0 });
@@ -168,10 +170,15 @@ export function ProductCard({
         <button
           type="button"
           onClick={quickAdd}
-          className="flex h-11 w-11 items-center justify-center text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
+          className={
+            inBag
+              ? "flex h-11 w-11 items-center justify-center text-[var(--accent)] transition-colors"
+              : "flex h-11 w-11 items-center justify-center text-[var(--muted)] transition-colors hover:text-[var(--accent)] active:text-[var(--accent)]"
+          }
           aria-label={t("common.addToBagAria", { title })}
+          aria-pressed={inBag}
         >
-          <ShoppingBag className="h-5 w-5" strokeWidth={1.5} />
+          <ShoppingBag className="h-5 w-5" strokeWidth={1.5} fill={inBag ? "currentColor" : "none"} fillOpacity={0.2} />
         </button>
         )}
       </article>
@@ -227,15 +234,13 @@ export function ProductCard({
         type="button"
         aria-label={t("common.addToBagAria", { title })}
         onClick={quickAdd}
+        aria-pressed={inBag}
         className={
-          giftBadge
-            ? "absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[#c41e3a]/30 bg-white/95 text-[var(--text)] shadow-sm transition-colors hover:border-[#c41e3a] hover:text-[#c41e3a]"
-            : "absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-[var(--text)] shadow-sm transition-colors hover:text-[var(--accent)]"
+          inBag
+            ? "absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] shadow-sm transition-colors"
+            : "absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-[var(--text)] shadow-sm transition-colors hover:text-[var(--accent)] active:bg-[var(--accent)] active:text-[var(--on-accent)]"
         }
       >
-        {giftBadge && giftBadge.kind !== "under500" ? (
-          <ChristmasBagBow className="absolute -right-1 -top-1.5" />
-        ) : null}
         <ShoppingBag className="h-5 w-5" strokeWidth={1.5} />
       </button>
       )}
