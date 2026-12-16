@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { BrandLogo } from "@/components/brand-logo";
+import { ChristmasFairyString, useChristmasLive } from "@/components/christmas-decor";
 import { GoogleSignInButton } from "@/components/google-sign-in";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +27,7 @@ function LoginForm() {
   const setUser = useAuth((s) => s.setUser);
   const user = useAuth((s) => s.user);
   const { t, market } = useLocale();
+  const christmasLive = useChristmasLive();
   const [mode, setMode] = useState<"signin" | "signup">(
     searchParams.get("mode") === "signup" ? "signup" : "signin",
   );
@@ -192,11 +194,17 @@ function LoginForm() {
             className="h-full w-full max-w-none object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--accent-dim)]/90 via-[var(--accent-dim)]/35 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 p-8 text-white">
+          {christmasLive ? <ChristmasFairyString /> : null}
+          <div className="absolute inset-x-0 bottom-0 p-6 text-white lg:p-7">
+            {christmasLive ? (
+              <span className="mb-2 inline-flex items-center rounded-full border border-[#e7be5b]/60 bg-[#9f1239]/90 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#fef3c7]">
+                {market === "eu" ? "Noël chez RAPPI" : "Christmas at RAPPI · Walvis Bay Hub"}
+              </span>
+            ) : null}
             <p className="text-xs font-semibold uppercase tracking-[0.28em] text-white/70">
               {t("home.tagline")}
             </p>
-            <p className="mt-3 max-w-sm font-[family-name:var(--font-oswald)] text-3xl font-bold uppercase leading-tight">
+            <p className="mt-2 max-w-sm font-[family-name:var(--font-oswald)] text-3xl font-bold uppercase leading-tight">
               {t("home.title")}
             </p>
           </div>

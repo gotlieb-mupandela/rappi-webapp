@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { ChristmasCartNote } from "@/components/christmas-decor";
 import { CheckoutLaybyChoice, type LaybyPlanView } from "@/components/checkout-layby";
 import type { LaybySigned } from "@/components/layby-sign";
 import { LAYBY_TERMS_PATH } from "@/lib/layby-terms";
@@ -461,7 +462,11 @@ export default function CheckoutPage() {
         </div>
       </div>
 
-      <form id="checkout-form" onSubmit={onSubmit} className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+      <div className="mt-5">
+        <ChristmasCartNote compact />
+      </div>
+
+      <form id="checkout-form" onSubmit={onSubmit} className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <div className="space-y-4">
           <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
             <h2 className="text-sm font-bold uppercase tracking-wider">{t("checkout.address")}</h2>

@@ -80,6 +80,10 @@ export function HubTile({
   priority = false,
   /** Joma catalog folder: label under image + hover border. Bento stays default. */
   variant = "bento",
+  /** Small rounded crimson pill badge at top-left (e.g. seasonal GIFT PICK). */
+  pillBadge,
+  /** Subtle warm gold corner ribbon accent on festive hero tiles. */
+  festiveRibbon = false,
   className,
 }: {
   slug: string;
@@ -108,6 +112,8 @@ export function HubTile({
   showLabel?: boolean;
   priority?: boolean;
   variant?: "bento" | "folder";
+  pillBadge?: string;
+  festiveRibbon?: boolean;
   className?: string;
 }) {
   const n = count ?? 0;
@@ -266,6 +272,21 @@ export function HubTile({
           <div className="absolute inset-x-3 top-3 rounded-full bg-[var(--danger)] py-1 text-center text-[10px] font-bold uppercase tracking-[0.18em] text-white">
             {bannerKey ? t(bannerKey) : banner}
           </div>
+        ) : null}
+        {pillBadge ? (
+          <span className="absolute left-3 top-3 z-10 inline-flex items-center rounded-full bg-[#c41e3a] px-2.5 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] text-white shadow-sm">
+            {pillBadge}
+          </span>
+        ) : null}
+        {festiveRibbon ? (
+          <svg
+            viewBox="0 0 56 56"
+            aria-hidden
+            className="pointer-events-none absolute right-0 top-0 z-10 h-11 w-11 select-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] sm:h-12 sm:w-12"
+          >
+            <path d="M16 0 L56 40 L56 50 L6 0 Z" fill="rgba(231,190,91,0.9)" />
+            <path d="M22 0 L56 34 L56 38 L18 0 Z" fill="#fef3c7" opacity="0.6" />
+          </svg>
         ) : null}
         {showLabel ? (
           <div

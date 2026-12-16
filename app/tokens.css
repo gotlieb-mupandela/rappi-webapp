@@ -62,6 +62,14 @@
   --toast-bg: #ffffff;
   --toast-border: rgba(0, 0, 0, 0.1);
   --toast-fg: #121212;
+  /* Christmas seasonal palette (layered accents, keeps light storefront intact) */
+  --xmas-pine: #0f2d1e;
+  --xmas-pine-deep: #0b2216;
+  --xmas-crimson: #c41e3a;
+  --xmas-crimson-dark: #9f1239;
+  --xmas-gold: #e7be5b;
+  --xmas-gold-soft: #f6e1a4;
+  --xmas-frost: #f3fbf0;
 }
 
 @media (min-width: 640px) {

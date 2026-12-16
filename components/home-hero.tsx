@@ -1,8 +1,10 @@
 "use client";
 
 import { BlackFridayBanner } from "@/components/black-friday";
+import { ChristmasHeroBanner, useChristmasLive } from "@/components/christmas-decor";
 import { HubTile } from "@/components/hub-tile";
-import { useT } from "@/components/locale-provider";
+import { useLocale } from "@/components/locale-provider";
+import type { ChristmasHeroTile } from "@/lib/christmas";
 import { homeTileLayout } from "@/lib/home-tiles";
 import { hubNav } from "@/lib/i18n/labels";
 import type { Product } from "@/lib/types";
@@ -26,6 +28,7 @@ export function HomeHero({
   kidsCover,
   kidsProduct,
   kidsHref = "/shop/shoes?group=running",
+  christmasTiles = [],
 }: {
   sportswearCover?: string;
   sportswearProduct?: Product;
@@ -39,8 +42,11 @@ export function HomeHero({
   kidsCover?: string;
   kidsProduct?: Product;
   kidsHref?: string;
+  christmasTiles?: ChristmasHeroTile[];
 }) {
-  const t = useT();
+  const { t, market } = useLocale();
+  const christmasLive = useChristmasLive();
+  const giftPickTag = market === "eu" ? "Idée cadeau" : "Gift pick";
   const teamwear = homeTileLayout("teamwear");
   const sportswear = homeTileLayout("sportswear");
   const running = homeTileLayout("running");
@@ -53,6 +59,7 @@ export function HomeHero({
       <div className="page-shell py-3 sm:py-4 lg:flex lg:min-h-[calc(100dvh-var(--header-h)-env(safe-area-inset-top))] lg:flex-col lg:py-5">
         <h1 className="sr-only">{t("home.title")}</h1>
         <BlackFridayBanner />
+        <ChristmasHeroBanner tiles={christmasTiles} />
         {/*
           Joma-style 2×4 bento:
           [ teamwear 2 ] [ sportswear 1 ] [ running 1 ]
@@ -99,6 +106,7 @@ export function HomeHero({
             imageFit="cover"
             imagePosition="object-[center_18%]"
             priority
+            festiveRibbon={christmasLive}
             className={running.className}
           />
 
@@ -125,6 +133,7 @@ export function HomeHero({
             fill
             imageFit="cover"
             imagePosition="object-center"
+            pillBadge={christmasLive ? giftPickTag : undefined}
             className={footwear.className}
           />
 
