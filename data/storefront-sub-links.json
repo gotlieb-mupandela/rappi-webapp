@@ -45,7 +45,7 @@
     "group": null,
     "label": "Shorts",
     "href": "/shop/sportswear?sub=shorts",
-    "count": 1059
+    "count": 1060
   },
   {
     "hub": "sportswear",
@@ -621,7 +621,7 @@
     "group": "shoes",
     "label": "Running",
     "href": "/shop/running-fitness?sub=running-shoes&group=shoes",
-    "count": 438
+    "count": 442
   },
   {
     "hub": "running-fitness",
@@ -629,7 +629,7 @@
     "group": "shoes",
     "label": "Trail Running",
     "href": "/shop/running-fitness?sub=trail-running&group=shoes",
-    "count": 175
+    "count": 180
   },
   {
     "hub": "running-fitness",
@@ -981,7 +981,7 @@
     "group": "shoes",
     "label": "Running",
     "href": "/shop/shoes?sub=running-shoes&group=shoes",
-    "count": 438
+    "count": 442
   },
   {
     "hub": "shoes",
@@ -989,7 +989,7 @@
     "group": "shoes",
     "label": "Trail Running",
     "href": "/shop/shoes?sub=trail-running&group=shoes",
-    "count": 200
+    "count": 205
   },
   {
     "hub": "shoes",
@@ -1021,7 +1021,7 @@
     "group": "shoes",
     "label": "Tennis",
     "href": "/shop/shoes?sub=tennis-shoes&group=shoes",
-    "count": 303
+    "count": 304
   },
   {
     "hub": "shoes",
@@ -1101,7 +1101,7 @@
     "group": "shoes",
     "label": "Confort",
     "href": "/shop/shoes?sub=comfort-shoes&group=shoes",
-    "count": 830
+    "count": 833
   },
   {
     "hub": "shoes",

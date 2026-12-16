@@ -206,7 +206,9 @@ for (const [code, n, nad] of [["RR500W2602", 8, 12236], ["BF111JS2629V", 12, 381
   if (p.price !== nad || p.unitPrice !== nad) {
     fail(`${code} price ${p.price}/${p.unitPrice}, expected confirmed live NAD ${nad}/${nad}`);
   }
-  if (p.available === false) fail(`${code} should stay purchasable`);
+  if (p.available === false && !soldOutListed(p, listingByCode.get(code))) {
+    fail(`${code} should stay purchasable`);
+  }
 }
 
 // sell_as=assortment allowlist: supplier-confirmed Surtido footwear
