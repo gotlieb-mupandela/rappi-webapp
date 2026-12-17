@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useChristmasLive } from "@/components/christmas-decor";
 import { cn } from "@/lib/utils";
 
 const SRC = {
@@ -11,11 +14,33 @@ export function BrandLogo({
   variant = "lockup",
   className,
   priority = false,
+  festive,
 }: {
   variant?: keyof typeof SRC;
   className?: string;
   priority?: boolean;
+  /** Defaults to true for storefront lockups during Christmas season. */
+  festive?: boolean;
 }) {
+  const christmas = useChristmasLive();
+  const useHolidayLogo = (festive ?? variant === "lockup") && christmas;
+
+  if (useHolidayLogo) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src="/christmas/logo-christmas.webp"
+        alt="RAPPI SPORTS HUB"
+        width={786}
+        height={604}
+        fetchPriority={priority ? "high" : undefined}
+        decoding="async"
+        className={cn("brand-logo max-w-none object-contain", className)}
+        style={{ width: "auto" }}
+      />
+    );
+  }
+
   const img = SRC[variant];
   return (
     <Image

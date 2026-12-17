@@ -389,3 +389,29 @@ a:hover .brand-logo {
 @media (prefers-reduced-motion: reduce) {
   .rappi-shimmer { animation: none; color: var(--muted); }
 }
+
+/* Christmas seasonal accents: clean, subtle, photographic */
+.xmas-banner-surface {
+  background-color: #0b2216;
+}
+
+.xmas-hairline {
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(15, 45, 30, 0.25) 0%,
+    #0f2d1e 20%,
+    rgba(185, 28, 28, 0.78) 50%,
+    #0f2d1e 80%,
+    rgba(15, 45, 30, 0.25) 100%
+  );
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

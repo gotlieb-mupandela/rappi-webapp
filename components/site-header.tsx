@@ -7,8 +7,10 @@ import { FormEvent, Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
+import { PineCornerPhoto, useChristmasLive } from "@/components/christmas-decor";
 import { LocaleSwitcher } from "@/components/locale-switcher";
-import { useT } from "@/components/locale-provider";
+import { useLocale } from "@/components/locale-provider";
+import { CHRISTMAS_FILTERS, CHRISTMAS_PATH, christmasFilterLabel } from "@/lib/christmas";
 import { AUDIENCES, CATEGORIES } from "@/lib/catalog";
 import {
   jomaAccessoriesLinks,
@@ -34,6 +36,7 @@ type NavKey =
   | "teamwear"
   | "accessories"
   | "outlet"
+  | "christmas"
   | "newCollections";
 
 type UnderLink = { href: string; label: string };
@@ -58,10 +61,11 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
   const [hoveredNav, setHoveredNav] = useState<NavKey | null>(null);
   const [mobileSection, setMobileSection] = useState<NavKey | null>(null);
   const ready = useHydrated();
+  const christmasLive = useChristmasLive();
   const accountRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const hoverCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const t = useT();
+  const { t, market } = useLocale();
   const lines = useCart((s) => s.lines);
   const user = useAuth((s) => s.user);
   const logout = useAuth((s) => s.logout);
@@ -195,6 +199,17 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
       label: t("nav.outlet"),
       active: pathname === "/promotions",
     },
+    ...(christmasLive
+      ? [
+          {
+            key: "christmas" as const,
+            href: CHRISTMAS_PATH,
+            label: t("nav.christmasGifts"),
+            active: pathname === CHRISTMAS_PATH,
+            accent: true,
+          },
+        ]
+      : []),
     {
       key: "newCollections",
       href: "/new-collections-2027",
@@ -222,6 +237,10 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
     teamwear: jomaOfficialKitsLinks(),
     accessories: JOMA_ACCESSORIES_LINKS,
     outlet: jomaOutletLinks(),
+    christmas: CHRISTMAS_FILTERS.map((f) => ({
+      label: christmasFilterLabel(f, market),
+      href: f.id === "all" ? CHRISTMAS_PATH : `${CHRISTMAS_PATH}?filter=${f.id}`,
+    })),
     newCollections: jomaNewCollectionsLinks(),
   };
 
@@ -245,11 +264,28 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
       ) : null}
       <header
         className={cn(
-          "border-b border-black/10 bg-white pt-[env(safe-area-inset-top)] text-neutral-900",
+          "relative border-b border-black/10 bg-white pt-[env(safe-area-inset-top)] text-neutral-900",
           open ? "fixed inset-x-0 top-0 z-[100]" : "sticky top-0 z-50",
         )}
       >
-        <div className="relative z-20 flex h-16 items-center px-4 sm:px-6 lg:h-[4.5rem] lg:px-8">
+        {christmasLive ? (
+          <>
+            <PineCornerPhoto
+              side="left"
+              className="absolute left-0 top-0 z-0 hidden h-12 w-auto opacity-95 xl:block"
+            />
+            <PineCornerPhoto
+              side="right"
+              className="absolute right-0 top-0 z-0 hidden h-12 w-auto opacity-95 xl:block"
+            />
+          </>
+        ) : null}
+        <div
+          className={cn(
+            "relative z-20 flex h-16 items-center px-4 sm:px-6 lg:h-[4.5rem] lg:px-8",
+            christmasLive && "xl:px-16",
+          )}
+        >
           <button
             type="button"
             className={cn(iconBtn, "lg:hidden")}
@@ -277,7 +313,11 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
             onMouseEnter={() => setHoveredNav(null)}
           >
             <BrandLogo
-              className="h-8 w-auto max-w-[8.5rem] sm:h-9 sm:max-w-[10rem]"
+              className={
+                christmasLive
+                  ? "h-10 w-auto max-w-[9.5rem] sm:h-11 sm:max-w-[10.5rem]"
+                  : "h-8 w-auto max-w-[8.5rem] sm:h-9 sm:max-w-[10rem]"
+              }
               priority
             />
           </Link>
@@ -286,7 +326,7 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
             className="pointer-events-none absolute inset-x-0 hidden justify-center lg:flex"
             onMouseLeave={scheduleCloseUnderNav}
           >
-            <ul className="pointer-events-auto flex items-center gap-x-1 xl:gap-x-2">
+            <ul className="pointer-events-auto flex items-center gap-x-0.5 xl:gap-x-1.5">
               {catalogNav.map((item) => {
                 const menuOpen = hoveredNav === item.key;
                 const links = underLinksByKey[item.key];
@@ -299,9 +339,14 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
                     <Link
                       href={item.href}
                       className={cn(
-                        "block whitespace-nowrap px-2 py-2 text-[12px] font-bold uppercase tracking-[0.06em] transition-colors hover:bg-[var(--accent-muted)] xl:px-2.5",
-                        item.accent ? "text-[var(--danger)]" : "text-[var(--text)]",
-                        (item.active || menuOpen) && "bg-[var(--accent-muted)]",
+                        "block whitespace-nowrap px-1.5 py-2 text-[11.5px] font-bold uppercase tracking-[0.05em] transition-colors hover:bg-[var(--accent-muted)] xl:px-2 xl:text-[12px] xl:tracking-[0.06em]",
+                        item.key === "christmas"
+                          ? "text-[#c41e3a] hover:bg-[#c41e3a]/10"
+                          : item.accent
+                            ? "text-[var(--danger)]"
+                            : "text-[var(--text)]",
+                        (item.active || menuOpen) &&
+                          (item.key === "christmas" ? "bg-[#c41e3a]/10" : "bg-[var(--accent-muted)]"),
                       )}
                       aria-expanded={menuOpen}
                       aria-haspopup={links.length > 0 ? "true" : undefined}
@@ -495,8 +540,9 @@ export function SiteHeader({ taxonomy }: { taxonomy: StorefrontTaxonomy }) {
                           <Link
                             href={item.href}
                             className={cn(
-                              "flex min-h-11 flex-1 items-center px-2 text-xs font-semibold uppercase tracking-wider text-neutral-900 hover:bg-neutral-50",
-                              item.active && "text-black",
+                              "flex min-h-11 flex-1 items-center px-2 text-xs font-semibold uppercase tracking-wider hover:bg-neutral-50",
+                              item.key === "christmas" ? "text-[#c41e3a]" : "text-neutral-900",
+                              item.active && (item.key === "christmas" ? "text-[#9f1239]" : "text-black"),
                             )}
                           >
                             {retailLabel(item.label)}

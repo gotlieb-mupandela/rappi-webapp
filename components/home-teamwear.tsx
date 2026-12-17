@@ -2,29 +2,38 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useChristmasLive } from "@/components/christmas-decor";
 import { Button } from "@/components/ui/button";
-import { useT } from "@/components/locale-provider";
+import { useLocale } from "@/components/locale-provider";
 
 const TEAMWEAR_COVER = "/brand/hub-teampro-2026.webp";
+const TEAMWEAR_CHRISTMAS_COVER = "/christmas/teamwear-christmas.webp";
 
 export function HomeTeamwear() {
-  const t = useT();
+  const { t, market } = useLocale();
+  const christmasLive = useChristmasLive();
+  const isFr = market === "eu";
 
   return (
     <section className="relative overflow-hidden border-y border-[var(--border)]">
       <div className="relative aspect-[4/5] w-full overflow-hidden rounded-none sm:aspect-[16/9] lg:aspect-[2/1]">
         <Image
-          src={TEAMWEAR_COVER}
+          src={christmasLive ? TEAMWEAR_CHRISTMAS_COVER : TEAMWEAR_COVER}
           alt={t("home.teamwearTitle")}
           fill
           sizes="100vw"
-          className="max-w-none object-cover object-[center_16%]"
+          className="max-w-none object-cover object-[center_12%]"
         />
         <div
           aria-hidden
           className="absolute inset-0 bg-gradient-to-r from-[var(--accent-dim)]/90 via-[var(--accent-dim)]/50 to-transparent"
         />
         <div className="page-shell relative z-10 flex h-full flex-col justify-end py-12 lg:py-16">
+          {christmasLive ? (
+            <span className="mb-3 inline-flex w-fit items-center rounded-full border border-[#e7be5b]/45 bg-[#991b1b]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#fef3c7] shadow-xs">
+              {isFr ? "Précommande fêtes · Tenues 2027" : "Seasonal Pre-Order · 2027 Kits"}
+            </span>
+          ) : null}
           <p className="text-xs font-semibold uppercase tracking-[0.28em] text-white/70">
             {t("home.teamwearEyebrow")}
           </p>

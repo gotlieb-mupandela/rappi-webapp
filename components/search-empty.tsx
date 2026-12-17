@@ -2,13 +2,17 @@
 
 import Link from "next/link";
 import type { FormEvent } from "react";
+import { Gift } from "lucide-react";
+import { useChristmasLive } from "@/components/christmas-decor";
 import { Button } from "@/components/ui/button";
 import { AUDIENCES, CATEGORIES } from "@/lib/catalog";
+import { CHRISTMAS_PATH } from "@/lib/christmas";
 import { audienceName, hubName } from "@/lib/i18n/labels";
 import { useT } from "@/components/locale-provider";
 
 export function SearchEmpty() {
   const t = useT();
+  const christmasLive = useChristmasLive();
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -48,6 +52,17 @@ export function SearchEmpty() {
         {t("search.hint")}
       </p>
       <ul className="mx-auto mt-8 flex max-w-2xl flex-wrap justify-center gap-2">
+        {christmasLive ? (
+          <li>
+            <Link
+              href={CHRISTMAS_PATH}
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#c41e3a] bg-[#c41e3a] px-4 text-[11px] font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#9f1239]"
+            >
+              <Gift className="h-3.5 w-3.5" aria-hidden />
+              {t("nav.christmasGifts")}
+            </Link>
+          </li>
+        ) : null}
         {AUDIENCES.map((a) => (
           <li key={a.slug}>
             <Link

@@ -14,9 +14,14 @@ import { toast } from "sonner";
 import type { Product } from "@/lib/types";
 import { ProductImage } from "@/components/product-image";
 import { AssortmentBadge } from "@/components/assortment-label";
+import {
+  ChristmasCardBadge,
+  useChristmasLive,
+} from "@/components/christmas-decor";
 import { packTitleSuffix, recordedPackContents, shoeTextForMarket } from "@/lib/assortment";
 import { StockMatrix } from "@/components/stock-matrix";
 import { useLocale } from "@/components/locale-provider";
+import { christmasProductBadge } from "@/lib/christmas";
 import { productHeading, productImageAlt } from "@/lib/copy";
 import { buyableSizes, isSoldOut } from "@/lib/product-stock";
 import { listingCardCandidates } from "@/lib/media";
@@ -37,7 +42,10 @@ export function ProductCard({
   audience?: string;
 }) {
   const add = useCart((s) => s.add);
+  const inCart = useCart((s) => s.lines.some((l) => l.code === product.code));
   const { t, shelf, market } = useLocale();
+  const christmasLive = useChristmasLive();
+  const giftBadge = christmasLive ? christmasProductBadge(product, market) : null;
   const first = buyableSizes(product)[0];
   const soldOut = isSoldOut(product);
   const title = productHeading(product) + (packTitleSuffix(product, t) ?? "");
@@ -48,6 +56,8 @@ export function ProductCard({
   const cardSrc = cardSources[0] ?? "";
 
   const mounted = useHydrated();
+  // Persisted cart only exists on the client, so wait for hydration before colouring.
+  const inBag = mounted && inCart;
   const [open, setOpen] = useState(false);
   const popRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef({ x: 0, y: 0 });
@@ -144,7 +154,10 @@ export function ProductCard({
           {packContents ? (
             <p className="truncate text-[10px] leading-snug text-[var(--muted)]">{packContents}</p>
           ) : null}
-          <AssortmentBadge product={product} />
+          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+            <AssortmentBadge product={product} />
+            {giftBadge ? <ChristmasCardBadge badge={giftBadge} /> : null}
+          </div>
           <p className="price mt-1 text-[12px] font-semibold text-[var(--accent)]">
             {shelf(product.unitPrice)}
           </p>
@@ -157,10 +170,15 @@ export function ProductCard({
         <button
           type="button"
           onClick={quickAdd}
-          className="flex h-11 w-11 items-center justify-center text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
+          className={
+            inBag
+              ? "flex h-11 w-11 items-center justify-center text-[var(--accent)] transition-colors"
+              : "flex h-11 w-11 items-center justify-center text-[var(--muted)] transition-colors hover:text-[var(--accent)] active:text-[var(--accent)]"
+          }
           aria-label={t("common.addToBagAria", { title })}
+          aria-pressed={inBag}
         >
-          <ShoppingBag className="h-5 w-5" strokeWidth={1.5} />
+          <ShoppingBag className="h-5 w-5" strokeWidth={1.5} fill={inBag ? "currentColor" : "none"} fillOpacity={0.2} />
         </button>
         )}
       </article>
@@ -185,11 +203,12 @@ export function ProductCard({
             fallbackClassName="h-full w-full"
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, min(20vw, 320px)"
           />
-          <div className="absolute left-2 top-2 z-10">
+          <div className="absolute left-2 top-2 z-10 flex flex-wrap items-center gap-1.5">
             <AssortmentBadge
               product={product}
               className="bg-[var(--text)] text-[var(--bg)]"
             />
+            {giftBadge ? <ChristmasCardBadge badge={giftBadge} /> : null}
           </div>
           {soldOut ? (
             <span className="absolute bottom-2 left-2 z-10 bg-[var(--accent)] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--on-accent)]">
@@ -215,7 +234,12 @@ export function ProductCard({
         type="button"
         aria-label={t("common.addToBagAria", { title })}
         onClick={quickAdd}
-        className="absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-[var(--text)] shadow-sm transition-colors hover:text-[var(--accent)]"
+        aria-pressed={inBag}
+        className={
+          inBag
+            ? "absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] shadow-sm transition-colors"
+            : "absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-[var(--text)] shadow-sm transition-colors hover:text-[var(--accent)] active:bg-[var(--accent)] active:text-[var(--on-accent)]"
+        }
       >
         <ShoppingBag className="h-5 w-5" strokeWidth={1.5} />
       </button>

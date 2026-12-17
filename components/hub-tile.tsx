@@ -80,6 +80,8 @@ export function HubTile({
   priority = false,
   /** Joma catalog folder: label under image + hover border. Bento stays default. */
   variant = "bento",
+  /** Small rounded crimson pill badge at top-left (e.g. seasonal GIFT PICK). */
+  pillBadge,
   className,
 }: {
   slug: string;
@@ -108,6 +110,7 @@ export function HubTile({
   showLabel?: boolean;
   priority?: boolean;
   variant?: "bento" | "folder";
+  pillBadge?: string;
   className?: string;
 }) {
   const n = count ?? 0;
@@ -266,6 +269,11 @@ export function HubTile({
           <div className="absolute inset-x-3 top-3 rounded-full bg-[var(--danger)] py-1 text-center text-[10px] font-bold uppercase tracking-[0.18em] text-white">
             {bannerKey ? t(bannerKey) : banner}
           </div>
+        ) : null}
+        {pillBadge ? (
+          <span className="absolute left-3 top-3 z-10 inline-flex items-center rounded-full bg-[#b91c1c] px-2.5 py-1 text-[10px] font-bold uppercase leading-none tracking-[0.08em] text-white shadow-sm">
+            {pillBadge}
+          </span>
         ) : null}
         {showLabel ? (
           <div

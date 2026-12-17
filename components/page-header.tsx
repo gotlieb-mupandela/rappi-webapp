@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Breadcrumbs, type Crumb } from "@/components/breadcrumbs";
+import { useChristmasLive } from "@/components/christmas-decor";
 import { useT } from "@/components/locale-provider";
 import { audienceBlurb, audienceName, groupName, hubBlurb, hubName, subName } from "@/lib/i18n/labels";
 import type { MessageVars } from "@/lib/i18n/translate";
@@ -57,6 +58,7 @@ export function PageHeader({
   wide?: boolean;
 }) {
   const t = useT();
+  const christmasLive = useChristmasLive();
   const resolvedEyebrow =
     eyebrowPlural && typeof eyebrowCount === "number" && titleCount == null
       ? t.plural(eyebrowPlural, eyebrowCount)
@@ -93,7 +95,13 @@ export function PageHeader({
         : description;
 
   return (
-    <header className={cn(!compact && "border-b border-[var(--border)]")}>
+    <header
+      className={cn(
+        "relative",
+        !compact && "border-b border-[var(--border)]",
+        christmasLive && !compact && "bg-gradient-to-b from-[#f6fbf5]/75 to-white",
+      )}
+    >
       <div
         className={cn(
           "page-shell",
@@ -140,6 +148,9 @@ export function PageHeader({
         </div>
         {media ? <div className="min-w-0">{media}</div> : null}
       </div>
+      {christmasLive && !compact ? (
+        <div className="xmas-hairline opacity-80" aria-hidden />
+      ) : null}
     </header>
   );
 }
