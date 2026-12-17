@@ -51,7 +51,7 @@ export async function POST(req: Request) {
       id: order.id,
       status,
       createdAt: order.created_at,
-      dueAt: order.due_at,
+      dueAt: order.due_at && new Date(order.due_at).getTime() > Date.now() ? order.due_at : null,
       pickup: /pickup/i.test(order.shipping_method ?? ""),
       courier: order.courier ?? (order.tracking_number && isDhl(null, order.tracking_number) ? "DHL" : null),
       trackingNumber: order.tracking_number,

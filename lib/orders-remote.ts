@@ -52,7 +52,8 @@ function mapRow(row: OrderRow): Order {
     vatAmount: row.vat_amount == null ? undefined : Number(row.vat_amount),
     total: Number(row.total),
     status: row.status,
-    dueAt: row.due_at ?? undefined,
+    // Only a promise that is still ahead; an expired date would just look wrong.
+    dueAt: row.due_at && new Date(row.due_at).getTime() > Date.now() ? row.due_at : undefined,
     courier: row.courier ?? undefined,
     trackingNumber: row.tracking_number ?? undefined,
     remote: true,

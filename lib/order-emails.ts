@@ -81,6 +81,11 @@ export function emailMoney(value: number | string | null | undefined) {
   return `N$${n}`;
 }
 
+/** The promised date, or "" once it has passed (don't promise a date that's gone). */
+export function upcomingDue(iso: string | null | undefined, now = new Date()) {
+  return iso && new Date(iso).getTime() > now.getTime() ? emailDate(iso) : "";
+}
+
 /** "Thu 27 Nov 2026" in Windhoek time. */
 export function emailDate(iso: string | null | undefined) {
   if (!iso) return "";
@@ -204,7 +209,7 @@ function deliveryFacts(ctx: OrderEmailContext, extra: Array<[string, string]> = 
   const facts: Array<[string, string]> = [
     ["Order", order.id],
     ["Delivery", order.shipping_method],
-    [isPickup(order) ? "Ready by" : "Expected by", emailDate(order.due_at)],
+    [isPickup(order) ? "Ready by" : "Expected by", upcomingDue(order.due_at)],
     ...extra,
     [isPickup(order) ? "Pickup" : "Deliver to", where],
   ];
@@ -283,7 +288,7 @@ export function renderOrderEmail(kind: OrderEmailKind, ctx: OrderEmailContext): 
   const { order } = ctx;
   const name = escapeHtml(firstName(order.full_name));
   const ordersUrl = `${ctx.siteUrl}/account/orders`;
-  const due = emailDate(order.due_at);
+  const due = upcomingDue(order.due_at);
 
   switch (kind) {
     case "paid": {
