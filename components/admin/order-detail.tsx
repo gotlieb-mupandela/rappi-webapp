@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { formatDate, formatPrice } from "@/lib/format";
 import { ORDER_STATUSES, orderStatusClass } from "@/lib/order-status";
 import { createClient } from "@/lib/supabase/client";
+import { trackingUrl } from "@/lib/tracking";
 import type { Database } from "@/lib/database.types";
 import { staffSizeLabel } from "@/lib/shoe-sizes";
 
@@ -151,6 +152,27 @@ export function OrderDetail({ orderId }: { orderId: string }) {
     setSaving(false);
   }
 
+  /** Add or fix courier / tracking number at any time. No status change, no email. */
+  async function saveTracking() {
+    if (!order) return;
+    setSaving(true);
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from("orders")
+      .update({ courier: courier.trim() || null, tracking_number: tracking.replace(/\s+/g, "") || null })
+      .eq("id", order.id)
+      .select("*")
+      .single();
+    if (error || !data) toast.error(error?.message || "Could not save tracking.");
+    else {
+      setOrder(data);
+      setCourier(data.courier ?? "");
+      setTracking(data.tracking_number ?? "");
+      toast.success(data.tracking_number ? "Tracking saved. The customer sees it on /track and in My orders." : "Tracking removed.");
+    }
+    setSaving(false);
+  }
+
   async function emailInvoice() {
     if (!order) return;
     setEmailing(true);
@@ -249,7 +271,8 @@ export function OrderDetail({ orderId }: { orderId: string }) {
               value={courier}
               onChange={(e) => setCourier(e.target.value)}
               maxLength={80}
-              placeholder="e.g. Nampost Courier"
+              placeholder="e.g. DHL"
+              list="courier-options"
               className="mt-1 block w-full rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 text-sm normal-case tracking-normal text-[var(--text)]"
             />
           </label>
@@ -273,6 +296,10 @@ export function OrderDetail({ orderId }: { orderId: string }) {
         </form>
       ) : null}
 
+      <datalist id="courier-options">
+        <option value="DHL" />
+        <option value="Nampost Courier" />
+      </datalist>
       <p className="mt-4 text-xs text-[var(--muted)]">
         Changing the status emails the customer once per status (Preparing, Shipped, Delivered, Cancelled).
       </p>
@@ -302,11 +329,57 @@ export function OrderDetail({ orderId }: { orderId: string }) {
               {due.text}
             </p>
           ) : null}
-          {order.courier || order.tracking_number ? (
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              {[order.courier, order.tracking_number].filter(Boolean).join(" · ")}
-            </p>
-          ) : null}
+          {/pickup/i.test(order.shipping_method) ? null : (
+            <form
+              className="mt-4 grid gap-2 border-t border-[var(--border)] pt-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void saveTracking();
+              }}
+            >
+              <h3 className="text-xs font-bold uppercase tracking-wider">Courier &amp; tracking</h3>
+              <div className="grid gap-2 sm:grid-cols-[8rem_1fr_auto]">
+                <input
+                  aria-label="Courier"
+                  value={courier}
+                  onChange={(e) => setCourier(e.target.value)}
+                  maxLength={80}
+                  placeholder="DHL"
+                  list="courier-options"
+                  className="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 text-sm"
+                />
+                <input
+                  aria-label="Tracking number"
+                  value={tracking}
+                  onChange={(e) => setTracking(e.target.value)}
+                  maxLength={80}
+                  placeholder="Tracking number"
+                  className="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 font-mono text-sm"
+                />
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={
+                    saving ||
+                    (courier.trim() === (order.courier ?? "") &&
+                      tracking.replace(/\s+/g, "") === (order.tracking_number ?? ""))
+                  }
+                >
+                  Save
+                </Button>
+              </div>
+              {order.tracking_number && trackingUrl(order.courier, order.tracking_number) ? (
+                <a
+                  href={trackingUrl(order.courier, order.tracking_number)!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm font-semibold text-[var(--accent)] underline underline-offset-2"
+                >
+                  Open on {order.courier || "DHL"} ↗
+                </a>
+              ) : null}
+            </form>
+          )}
         </section>
         <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <h2 className="text-sm font-bold uppercase tracking-wider">Totals</h2>

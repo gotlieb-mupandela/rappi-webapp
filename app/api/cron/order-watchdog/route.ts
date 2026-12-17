@@ -3,11 +3,13 @@ import { NextResponse } from "next/server";
 import { sendLaybyReminders } from "@/lib/layby-server";
 import { sendOpeningReminders } from "@/lib/opening-emails";
 import { sendLateOrdersDigest } from "@/lib/order-notify";
+import { syncDhlParcels } from "@/lib/parcel-sync";
 
 /**
  * Daily (Vercel cron, 05:00 UTC = 07:00 Windhoek): emails staff the open orders
  * that are past, or due on, the delivery date promised to the customer.
- * Sends nothing when no order needs chasing.
+ * Sends nothing when no order needs chasing. Also marks shipped DHL parcels
+ * Delivered once DHL confirms delivery (needs DHL_API_KEY).
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,12 +44,20 @@ async function run(req: Request) {
     console.error("layby reminders", err);
     layby = { error: "Layby reminders failed." };
   }
+  // DHL parcels: mark shipped orders Delivered once DHL confirms (runs before the late-orders digest).
+  let parcels: Awaited<ReturnType<typeof syncDhlParcels>> | { error: string };
+  try {
+    parcels = await syncDhlParcels();
+  } catch (err) {
+    console.error("dhl parcel sync", err);
+    parcels = { error: "DHL parcel sync failed." };
+  }
   try {
     const result = await sendLateOrdersDigest();
-    return NextResponse.json({ ok: true, ...result, opening, layby });
+    return NextResponse.json({ ok: true, ...result, opening, layby, parcels });
   } catch (err) {
     console.error("order watchdog", err);
-    return NextResponse.json({ error: "Watchdog failed.", opening, layby }, { status: 500 });
+    return NextResponse.json({ error: "Watchdog failed.", opening, layby, parcels }, { status: 500 });
   }
 }
 

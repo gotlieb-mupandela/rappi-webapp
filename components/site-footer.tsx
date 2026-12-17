@@ -42,6 +42,7 @@ export function SiteFooter({
   const accountLinks = [
     { href: "/login", label: t("footer.login") },
     { href: "/account/orders", label: t("footer.orders") },
+    { href: "/track", label: t("footer.trackOrder") },
     { href: "/cart", label: t("footer.cart") },
     { href: "/teamwear", label: t("home.teamwearEyebrow") },
     { href: "/store", label: t("footer.findStore") },

@@ -1,4 +1,5 @@
 import { escapeHtml } from "@/lib/html-escape";
+import { orderTrackPath, trackingUrl } from "@/lib/tracking";
 import { sizeDisplayLabel } from "@/lib/product-stock";
 
 /** Messages the system sends about an order. One row per kind in `order_notifications`. */
@@ -78,6 +79,11 @@ export function emailMoney(value: number | string | null | undefined) {
     maximumFractionDigits: 2,
   }).format(Number(value) || 0);
   return `N$${n}`;
+}
+
+/** The promised date, or "" once it has passed (don't promise a date that's gone). */
+export function upcomingDue(iso: string | null | undefined, now = new Date()) {
+  return iso && new Date(iso).getTime() > now.getTime() ? emailDate(iso) : "";
 }
 
 /** "Thu 27 Nov 2026" in Windhoek time. */
@@ -203,7 +209,7 @@ function deliveryFacts(ctx: OrderEmailContext, extra: Array<[string, string]> = 
   const facts: Array<[string, string]> = [
     ["Order", order.id],
     ["Delivery", order.shipping_method],
-    [isPickup(order) ? "Ready by" : "Expected by", emailDate(order.due_at)],
+    [isPickup(order) ? "Ready by" : "Expected by", upcomingDue(order.due_at)],
     ...extra,
     [isPickup(order) ? "Pickup" : "Deliver to", where],
   ];
@@ -282,7 +288,7 @@ export function renderOrderEmail(kind: OrderEmailKind, ctx: OrderEmailContext): 
   const { order } = ctx;
   const name = escapeHtml(firstName(order.full_name));
   const ordersUrl = `${ctx.siteUrl}/account/orders`;
-  const due = emailDate(order.due_at);
+  const due = upcomingDue(order.due_at);
 
   switch (kind) {
     case "paid": {
@@ -333,6 +339,8 @@ export function renderOrderEmail(kind: OrderEmailKind, ctx: OrderEmailContext): 
     case "shipped": {
       const pickup = isPickup(order);
       const subject = pickup ? `Your order ${order.id} is ready for pickup` : `Your order ${order.id} is on its way`;
+      const courierUrl = pickup ? null : trackingUrl(order.courier, order.tracking_number);
+      const trackUrl = `${ctx.siteUrl}${orderTrackPath(order.id)}`;
       const extra: Array<[string, string]> = [
         ["Courier", order.courier ?? ""],
         ["Tracking number", order.tracking_number ?? ""],
@@ -348,7 +356,7 @@ export function renderOrderEmail(kind: OrderEmailKind, ctx: OrderEmailContext): 
         ),
         progress(2),
         deliveryFacts(ctx, extra),
-        button(ordersUrl, "Track your order"),
+        button(courierUrl ?? trackUrl, courierUrl ? `Track on ${order.courier || "DHL"}` : "Track your order"),
       ].join("");
       const trackText = [order.courier ? `Courier: ${order.courier}` : "", order.tracking_number ? `Tracking number: ${order.tracking_number}` : ""]
         .filter(Boolean)
@@ -358,7 +366,7 @@ export function renderOrderEmail(kind: OrderEmailKind, ctx: OrderEmailContext): 
         html: layout(ctx, body, pickup ? `Order ${order.id} is ready to collect.` : `Order ${order.id} has shipped.`),
         text: `Hi ${firstName(order.full_name)},\n\n${
           pickup ? `Order ${order.id} is ready to collect at our Hub in Walvis Bay.` : `Order ${order.id} is on its way${due ? ` and should reach you by ${due}` : ""}.`
-        }\n${trackText ? `\n${trackText}\n` : ""}\nTrack it: ${ordersUrl}\n\n${ctx.sellerName}`,
+        }\n${trackText ? `\n${trackText}\n` : ""}\nTrack it: ${courierUrl ?? trackUrl}\n\n${ctx.sellerName}`,
       };
     }
     case "delivered": {
