@@ -5,7 +5,7 @@
     "group": "shirts",
     "label": "Jerseys",
     "href": "/shop/sportswear?sub=jerseys&group=shirts",
-    "count": 128
+    "count": 131
   },
   {
     "hub": "sportswear",
@@ -13,7 +13,7 @@
     "group": "shirts",
     "label": "T-Shirts",
     "href": "/shop/sportswear?sub=tees&group=shirts",
-    "count": 2638
+    "count": 2654
   },
   {
     "hub": "sportswear",
@@ -37,7 +37,7 @@
     "group": "shirts",
     "label": "Tops",
     "href": "/shop/sportswear?sub=tops&group=shirts",
-    "count": 303
+    "count": 305
   },
   {
     "hub": "sportswear",
@@ -61,7 +61,7 @@
     "group": "pants",
     "label": "Tracksuits",
     "href": "/shop/sportswear?sub=tracksuits&group=pants",
-    "count": 287
+    "count": 288
   },
   {
     "hub": "sportswear",
@@ -69,7 +69,7 @@
     "group": "pants",
     "label": "Leggings",
     "href": "/shop/sportswear?sub=leggings&group=pants",
-    "count": 250
+    "count": 254
   },
   {
     "hub": "sportswear",
@@ -85,7 +85,7 @@
     "group": "pants",
     "label": "Skins",
     "href": "/shop/sportswear?sub=skins&group=pants",
-    "count": 51
+    "count": 54
   },
   {
     "hub": "sportswear",
@@ -101,7 +101,7 @@
     "group": "jackets",
     "label": "Hoodies",
     "href": "/shop/sportswear?sub=hoodies&group=jackets",
-    "count": 987
+    "count": 994
   },
   {
     "hub": "sportswear",
@@ -197,7 +197,7 @@
     "group": "accessories",
     "label": "Socks",
     "href": "/shop/sportswear?sub=socks&group=accessories",
-    "count": 186
+    "count": 187
   },
   {
     "hub": "sportswear",
@@ -277,7 +277,7 @@
     "group": "shoes",
     "label": "Terreno semiseco and duro",
     "href": "/shop/football?sub=football-fg&group=shoes",
-    "count": 218
+    "count": 219
   },
   {
     "hub": "football",
@@ -301,7 +301,7 @@
     "group": "shoes",
     "label": "Futsal",
     "href": "/shop/football?sub=futsal&group=shoes",
-    "count": 375
+    "count": 378
   },
   {
     "hub": "football",
@@ -309,7 +309,7 @@
     "group": "shoes",
     "label": "Turf",
     "href": "/shop/football?sub=turf&group=shoes",
-    "count": 297
+    "count": 299
   },
   {
     "hub": "football",
@@ -318,6 +318,14 @@
     "label": "Boots",
     "href": "/shop/football?sub=boots&group=shoes",
     "count": 168
+  },
+  {
+    "hub": "football",
+    "sub": "court-shoes",
+    "group": "shoes",
+    "label": "Court shoes",
+    "href": "/shop/football?sub=court-shoes&group=shoes",
+    "count": 1
   },
   {
     "hub": "football",
@@ -621,7 +629,7 @@
     "group": "shoes",
     "label": "Running",
     "href": "/shop/running-fitness?sub=running-shoes&group=shoes",
-    "count": 442
+    "count": 447
   },
   {
     "hub": "running-fitness",
@@ -629,7 +637,7 @@
     "group": "shoes",
     "label": "Trail Running",
     "href": "/shop/running-fitness?sub=trail-running&group=shoes",
-    "count": 180
+    "count": 182
   },
   {
     "hub": "running-fitness",
@@ -645,7 +653,7 @@
     "group": "shoes",
     "label": "Kids shoes",
     "href": "/shop/running-fitness?sub=kids-shoes&group=shoes",
-    "count": 59
+    "count": 60
   },
   {
     "hub": "running-fitness",
@@ -693,7 +701,7 @@
     "group": "pants",
     "label": "Skins",
     "href": "/shop/brama?sub=skins&group=pants",
-    "count": 51
+    "count": 54
   },
   {
     "hub": "padel",
@@ -741,7 +749,7 @@
     "group": "shoes",
     "label": "Pádel",
     "href": "/shop/padel?sub=padel-shoes&group=shoes",
-    "count": 254
+    "count": 256
   },
   {
     "hub": "padel",
@@ -749,7 +757,7 @@
     "group": "equipment",
     "label": "Bags",
     "href": "/shop/padel?sub=bags&group=equipment",
-    "count": 7
+    "count": 9
   },
   {
     "hub": "padel",
@@ -757,7 +765,7 @@
     "group": "equipment",
     "label": "Rackets",
     "href": "/shop/padel?sub=rackets&group=equipment",
-    "count": 7
+    "count": 8
   },
   {
     "hub": "padel",
@@ -885,7 +893,7 @@
     "group": "shoes",
     "label": "Sneakers",
     "href": "/shop/lifestyle?sub=sneakers&group=shoes",
-    "count": 38
+    "count": 39
   },
   {
     "hub": "teampro-2026",
@@ -933,7 +941,7 @@
     "group": "shoes",
     "label": "Terreno semiseco and duro",
     "href": "/shop/shoes?sub=football-fg&group=shoes",
-    "count": 215
+    "count": 216
   },
   {
     "hub": "shoes",
@@ -957,7 +965,7 @@
     "group": "shoes",
     "label": "Futsal",
     "href": "/shop/shoes?sub=futsal&group=shoes",
-    "count": 383
+    "count": 386
   },
   {
     "hub": "shoes",
@@ -965,7 +973,7 @@
     "group": "shoes",
     "label": "Turf",
     "href": "/shop/shoes?sub=turf&group=shoes",
-    "count": 297
+    "count": 299
   },
   {
     "hub": "shoes",
@@ -981,7 +989,7 @@
     "group": "shoes",
     "label": "Running",
     "href": "/shop/shoes?sub=running-shoes&group=shoes",
-    "count": 442
+    "count": 447
   },
   {
     "hub": "shoes",
@@ -989,7 +997,7 @@
     "group": "shoes",
     "label": "Trail Running",
     "href": "/shop/shoes?sub=trail-running&group=shoes",
-    "count": 205
+    "count": 207
   },
   {
     "hub": "shoes",
@@ -1021,7 +1029,7 @@
     "group": "shoes",
     "label": "Tennis",
     "href": "/shop/shoes?sub=tennis-shoes&group=shoes",
-    "count": 304
+    "count": 307
   },
   {
     "hub": "shoes",
@@ -1029,7 +1037,7 @@
     "group": "shoes",
     "label": "Pádel",
     "href": "/shop/shoes?sub=padel-shoes&group=shoes",
-    "count": 254
+    "count": 256
   },
   {
     "hub": "shoes",
@@ -1077,7 +1085,7 @@
     "group": "shoes",
     "label": "Sneakers",
     "href": "/shop/shoes?sub=sneakers&group=shoes",
-    "count": 415
+    "count": 418
   },
   {
     "hub": "shoes",
@@ -1101,7 +1109,7 @@
     "group": "shoes",
     "label": "Confort",
     "href": "/shop/shoes?sub=comfort-shoes&group=shoes",
-    "count": 833
+    "count": 835
   },
   {
     "hub": "shoes",
@@ -1117,7 +1125,7 @@
     "group": "shoes",
     "label": "Kids shoes",
     "href": "/shop/shoes?sub=kids-shoes&group=shoes",
-    "count": 730
+    "count": 731
   },
   {
     "hub": "shoes",
@@ -1126,6 +1134,14 @@
     "label": "Shoes",
     "href": "/shop/shoes?sub=shoes",
     "count": 8
+  },
+  {
+    "hub": "shoes",
+    "sub": "rackets",
+    "group": "equipment",
+    "label": "Rackets",
+    "href": "/shop/shoes?sub=rackets&group=equipment",
+    "count": 1
   },
   {
     "hub": "balls-bags",
@@ -1141,7 +1157,7 @@
     "group": "equipment",
     "label": "Bags",
     "href": "/shop/balls-bags?sub=bags&group=equipment",
-    "count": 197
+    "count": 199
   },
   {
     "hub": "balls-bags",
@@ -1149,7 +1165,7 @@
     "group": "equipment",
     "label": "Rackets",
     "href": "/shop/balls-bags?sub=rackets&group=equipment",
-    "count": 13
+    "count": 14
   },
   {
     "hub": "balls-bags",
