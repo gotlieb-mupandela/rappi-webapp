@@ -555,7 +555,7 @@
       "name": "EVENTOS SHORT SLEEVE T-SHIRT FLUOR CORAL · 105463.040",
       "pack_nad": 2447,
       "pack_size": 25,
-      "sell_as": null,
+      "sell_as": "assortment",
       "expect": "pack-of-25",
       "price_stable": true,
       "source": "pack retail policy 2026-09-28"
@@ -565,7 +565,7 @@
       "name": "EVENTOS SHORT SLEEVE T-SHIRT BLACK · 105463.100",
       "pack_nad": 2447,
       "pack_size": 25,
-      "sell_as": null,
+      "sell_as": "assortment",
       "expect": "pack-of-25",
       "price_stable": true,
       "source": "pack retail policy 2026-09-28"
@@ -575,7 +575,7 @@
       "name": "EVENTOS SHORT SLEEVE T-SHIRT WHITE · 105463.200",
       "pack_nad": 2447,
       "pack_size": 25,
-      "sell_as": null,
+      "sell_as": "assortment",
       "expect": "pack-of-25",
       "price_stable": true,
       "source": "pack retail policy 2026-09-28"
@@ -585,7 +585,7 @@
       "name": "EVENTOS SHORT SLEEVE T-SHIRT GRAY · 105463.250",
       "pack_nad": 2447,
       "pack_size": 25,
-      "sell_as": null,
+      "sell_as": "assortment",
       "expect": "pack-of-25",
       "price_stable": true,
       "source": "pack retail policy 2026-09-28"
@@ -595,7 +595,7 @@
       "name": "EVENTOS SHORT SLEEVE T-SHIRT LIME · 105463.400",
       "pack_nad": 2447,
       "pack_size": 25,
-      "sell_as": null,
+      "sell_as": "assortment",
       "expect": "pack-of-25",
       "price_stable": true,
       "source": "pack retail policy 2026-09-28"
@@ -605,7 +605,7 @@
       "name": "EVENTOS SHORT SLEEVE T-SHIRT GREEN · 105463.450",
       "pack_nad": 2447,
       "pack_size": 25,
-      "sell_as": null,
+      "sell_as": "assortment",
       "expect": "pack-of-25",
       "price_stable": true,
       "source": "pack retail policy 2026-09-28"
@@ -615,7 +615,7 @@
       "name": "EVENTOS SHORT SLEEVE T-SHIRT RED · 105463.600",
       "pack_nad": 2447,
       "pack_size": 25,
-      "sell_as": null,
+      "sell_as": "assortment",
       "expect": "pack-of-25",
       "price_stable": true,
       "source": "pack retail policy 2026-09-28"
@@ -625,7 +625,7 @@
       "name": "EVENTOS SHORT SLEEVE T-SHIRT ROYAL BLUE · 105463.700",
       "pack_nad": 2447,
       "pack_size": 25,
-      "sell_as": null,
+      "sell_as": "assortment",
       "expect": "pack-of-25",
       "price_stable": true,
       "source": "pack retail policy 2026-09-28"
@@ -635,7 +635,7 @@
       "name": "EVENTOS SHORT SLEEVE T-SHIRT YELLOW · 105463.900",
       "pack_nad": 2447,
       "pack_size": 25,
-      "sell_as": null,
+      "sell_as": "assortment",
       "expect": "pack-of-25",
       "price_stable": true,
       "source": "pack retail policy 2026-09-28"
@@ -693,7 +693,7 @@
       "name": "REVERSIBLE TRAINING BIB F.ORANGE-F.GREEN · 101689.050",
       "pack_nad": 1279,
       "pack_size": 10,
-      "sell_as": null,
+      "sell_as": "assortment",
       "expect": "pack-of-10",
       "price_stable": true,
       "source": "pack retail policy 2026-09-28"
@@ -884,7 +884,7 @@
       "code": "BF144JW2512V",
       "name": "1448 JUNIOR BAREFOOT 2512 LIGHT GRAY · BF144JW2512V",
       "pack_nad": 3268,
-      "pack_size": 12,
+      "pack_size": 8,
       "sell_as": "assortment",
       "source": "B2B Surtido re-probe 2026-09-28 (footwear assortment)"
     },
