@@ -403,16 +403,6 @@
       "pack_size": 2,
       "curves": [
         {
-          "size": "S04",
-          "pieces": 2,
-          "split": [
-            {
-              "size": "XL",
-              "qty": 2
-            }
-          ]
-        },
-        {
           "size": "S05",
           "pieces": 2,
           "split": [
@@ -3809,16 +3799,6 @@
           ]
         },
         {
-          "size": "S18",
-          "pieces": 4,
-          "split": [
-            {
-              "size": "M",
-              "qty": 4
-            }
-          ]
-        },
-        {
           "size": "S19",
           "pieces": 4,
           "split": [
@@ -5375,7 +5355,7 @@
           "pieces": 50,
           "split": [
             {
-              "size": "One size",
+              "size": "ONE SIZE",
               "qty": 50
             }
           ]
@@ -15301,6 +15281,386 @@
       ]
     },
     {
+      "code": "AGJS2709TF",
+      "pack_size": 12,
+      "curves": [
+        {
+          "size": "S16",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "27",
+              "qty": 1
+            },
+            {
+              "size": "28",
+              "qty": 1
+            },
+            {
+              "size": "29",
+              "qty": 1
+            },
+            {
+              "size": "30",
+              "qty": 2
+            },
+            {
+              "size": "31",
+              "qty": 2
+            },
+            {
+              "size": "32",
+              "qty": 2
+            },
+            {
+              "size": "33",
+              "qty": 1
+            },
+            {
+              "size": "34",
+              "qty": 1
+            },
+            {
+              "size": "35",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "size": "S23",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "31",
+              "qty": 1
+            },
+            {
+              "size": "32",
+              "qty": 1
+            },
+            {
+              "size": "33",
+              "qty": 1
+            },
+            {
+              "size": "34",
+              "qty": 1
+            },
+            {
+              "size": "35",
+              "qty": 2
+            },
+            {
+              "size": "36",
+              "qty": 2
+            },
+            {
+              "size": "37",
+              "qty": 2
+            },
+            {
+              "size": "38",
+              "qty": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "AGJW2702AG",
+      "pack_size": 12,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "32",
+              "qty": 1
+            },
+            {
+              "size": "33",
+              "qty": 1
+            },
+            {
+              "size": "34",
+              "qty": 1
+            },
+            {
+              "size": "35",
+              "qty": 1
+            },
+            {
+              "size": "36",
+              "qty": 2
+            },
+            {
+              "size": "37",
+              "qty": 2
+            },
+            {
+              "size": "38",
+              "qty": 2
+            },
+            {
+              "size": "39",
+              "qty": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "AGJW2702FG",
+      "pack_size": 12,
+      "curves": [
+        {
+          "size": "S09",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "35",
+              "qty": 2
+            },
+            {
+              "size": "35.5",
+              "qty": 2
+            },
+            {
+              "size": "36",
+              "qty": 2
+            },
+            {
+              "size": "36.5",
+              "qty": 2
+            },
+            {
+              "size": "37",
+              "qty": 2
+            },
+            {
+              "size": "37.5",
+              "qty": 2
+            }
+          ]
+        },
+        {
+          "size": "S10",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "32",
+              "qty": 1
+            },
+            {
+              "size": "33",
+              "qty": 1
+            },
+            {
+              "size": "34",
+              "qty": 1
+            },
+            {
+              "size": "35",
+              "qty": 1
+            },
+            {
+              "size": "36",
+              "qty": 2
+            },
+            {
+              "size": "37",
+              "qty": 2
+            },
+            {
+              "size": "38",
+              "qty": 2
+            },
+            {
+              "size": "39",
+              "qty": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "AGJW2703AG",
+      "pack_size": 12,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "32",
+              "qty": 1
+            },
+            {
+              "size": "33",
+              "qty": 1
+            },
+            {
+              "size": "34",
+              "qty": 1
+            },
+            {
+              "size": "35",
+              "qty": 1
+            },
+            {
+              "size": "36",
+              "qty": 2
+            },
+            {
+              "size": "37",
+              "qty": 2
+            },
+            {
+              "size": "38",
+              "qty": 2
+            },
+            {
+              "size": "39",
+              "qty": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "AGJW2703FG",
+      "pack_size": 12,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "32",
+              "qty": 1
+            },
+            {
+              "size": "33",
+              "qty": 1
+            },
+            {
+              "size": "34",
+              "qty": 1
+            },
+            {
+              "size": "35",
+              "qty": 1
+            },
+            {
+              "size": "36",
+              "qty": 2
+            },
+            {
+              "size": "37",
+              "qty": 2
+            },
+            {
+              "size": "38",
+              "qty": 2
+            },
+            {
+              "size": "39",
+              "qty": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "AGJW2708AG",
+      "pack_size": 12,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "32",
+              "qty": 1
+            },
+            {
+              "size": "33",
+              "qty": 1
+            },
+            {
+              "size": "34",
+              "qty": 1
+            },
+            {
+              "size": "35",
+              "qty": 1
+            },
+            {
+              "size": "36",
+              "qty": 2
+            },
+            {
+              "size": "37",
+              "qty": 2
+            },
+            {
+              "size": "38",
+              "qty": 2
+            },
+            {
+              "size": "39",
+              "qty": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "AGJW2708FG",
+      "pack_size": 12,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "32",
+              "qty": 1
+            },
+            {
+              "size": "33",
+              "qty": 1
+            },
+            {
+              "size": "34",
+              "qty": 1
+            },
+            {
+              "size": "35",
+              "qty": 1
+            },
+            {
+              "size": "36",
+              "qty": 2
+            },
+            {
+              "size": "37",
+              "qty": 2
+            },
+            {
+              "size": "38",
+              "qty": 2
+            },
+            {
+              "size": "39",
+              "qty": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "AGUS2601AG",
       "pack_size": 8,
       "curves": [
@@ -15686,48 +16046,6 @@
       "code": "AGUW2505FG",
       "pack_size": 12,
       "curves": [
-        {
-          "size": "S02",
-          "pieces": 12,
-          "split": [
-            {
-              "size": "40.5",
-              "qty": 1
-            },
-            {
-              "size": "41",
-              "qty": 1
-            },
-            {
-              "size": "42",
-              "qty": 2
-            },
-            {
-              "size": "42.5",
-              "qty": 2
-            },
-            {
-              "size": "43",
-              "qty": 2
-            },
-            {
-              "size": "43.5",
-              "qty": 1
-            },
-            {
-              "size": "44",
-              "qty": 1
-            },
-            {
-              "size": "44.5",
-              "qty": 1
-            },
-            {
-              "size": "45",
-              "qty": 1
-            }
-          ]
-        },
         {
           "size": "S28",
           "pieces": 12,
@@ -18283,6 +18601,38 @@
       ]
     },
     {
+      "code": "BFRASJS2701",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S17",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "35",
+              "qty": 1
+            },
+            {
+              "size": "36",
+              "qty": 2
+            },
+            {
+              "size": "37",
+              "qty": 2
+            },
+            {
+              "size": "38",
+              "qty": 2
+            },
+            {
+              "size": "39",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "BFSCROW2602",
       "pack_size": 8,
       "curves": [
@@ -19205,6 +19555,42 @@
       ]
     },
     {
+      "code": "BFVIPES2602",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S25",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "40",
+              "qty": 1
+            },
+            {
+              "size": "41",
+              "qty": 1
+            },
+            {
+              "size": "42",
+              "qty": 2
+            },
+            {
+              "size": "43",
+              "qty": 2
+            },
+            {
+              "size": "44",
+              "qty": 1
+            },
+            {
+              "size": "45",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "BFVIPEW2507",
       "pack_size": 8,
       "curves": [
@@ -19974,6 +20360,38 @@
             },
             {
               "size": "46",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "C448S2712",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S35",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "41",
+              "qty": 1
+            },
+            {
+              "size": "42",
+              "qty": 2
+            },
+            {
+              "size": "43",
+              "qty": 2
+            },
+            {
+              "size": "44",
+              "qty": 2
+            },
+            {
+              "size": "45",
               "qty": 1
             }
           ]
@@ -23469,6 +23887,72 @@
       ]
     },
     {
+      "code": "CFUJLW2601",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S11",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "36",
+              "qty": 1
+            },
+            {
+              "size": "37",
+              "qty": 2
+            },
+            {
+              "size": "38",
+              "qty": 3
+            },
+            {
+              "size": "39",
+              "qty": 3
+            },
+            {
+              "size": "40",
+              "qty": 2
+            },
+            {
+              "size": "41",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "size": "S12",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "36",
+              "qty": 1
+            },
+            {
+              "size": "37",
+              "qty": 1
+            },
+            {
+              "size": "38",
+              "qty": 2
+            },
+            {
+              "size": "39",
+              "qty": 2
+            },
+            {
+              "size": "40",
+              "qty": 1
+            },
+            {
+              "size": "41",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "CFUJLW2625",
       "pack_size": 8,
       "curves": [
@@ -23640,6 +24124,74 @@
     },
     {
       "code": "CJ80LW2516",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S12",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "36",
+              "qty": 1
+            },
+            {
+              "size": "37",
+              "qty": 1
+            },
+            {
+              "size": "38",
+              "qty": 2
+            },
+            {
+              "size": "39",
+              "qty": 2
+            },
+            {
+              "size": "40",
+              "qty": 1
+            },
+            {
+              "size": "41",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "CJFKRAS2725",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S35",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "41",
+              "qty": 1
+            },
+            {
+              "size": "42",
+              "qty": 2
+            },
+            {
+              "size": "43",
+              "qty": 2
+            },
+            {
+              "size": "44",
+              "qty": 2
+            },
+            {
+              "size": "45",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "CKANLS2719",
       "pack_size": 8,
       "curves": [
         {
@@ -25633,6 +26185,38 @@
       ]
     },
     {
+      "code": "CRT50S27V02",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S35",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "41",
+              "qty": 1
+            },
+            {
+              "size": "42",
+              "qty": 2
+            },
+            {
+              "size": "43",
+              "qty": 2
+            },
+            {
+              "size": "44",
+              "qty": 2
+            },
+            {
+              "size": "45",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "CRT50W27V36",
       "pack_size": 8,
       "curves": [
@@ -25883,40 +26467,8 @@
       ]
     },
     {
-      "code": "CSTADW2603",
+      "code": "CSELEW2623",
       "pack_size": 8,
-      "curves": [
-        {
-          "size": "S35",
-          "pieces": 8,
-          "split": [
-            {
-              "size": "41",
-              "qty": 1
-            },
-            {
-              "size": "42",
-              "qty": 2
-            },
-            {
-              "size": "43",
-              "qty": 2
-            },
-            {
-              "size": "44",
-              "qty": 2
-            },
-            {
-              "size": "45",
-              "qty": 1
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "code": "CSTADW2621",
-      "pack_size": 12,
       "curves": [
         {
           "size": "S28",
@@ -25952,6 +26504,70 @@
             }
           ]
         },
+        {
+          "size": "S35",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "41",
+              "qty": 1
+            },
+            {
+              "size": "42",
+              "qty": 2
+            },
+            {
+              "size": "43",
+              "qty": 2
+            },
+            {
+              "size": "44",
+              "qty": 2
+            },
+            {
+              "size": "45",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "CSTADW2603",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S35",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "41",
+              "qty": 1
+            },
+            {
+              "size": "42",
+              "qty": 2
+            },
+            {
+              "size": "43",
+              "qty": 2
+            },
+            {
+              "size": "44",
+              "qty": 2
+            },
+            {
+              "size": "45",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "CSTADW2621",
+      "pack_size": 12,
+      "curves": [
         {
           "size": "S49",
           "pieces": 12,
@@ -29209,6 +29825,46 @@
       ]
     },
     {
+      "code": "GAMS2704TF",
+      "pack_size": 12,
+      "curves": [
+        {
+          "size": "S28",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "40",
+              "qty": 1
+            },
+            {
+              "size": "41",
+              "qty": 2
+            },
+            {
+              "size": "42",
+              "qty": 2
+            },
+            {
+              "size": "43",
+              "qty": 3
+            },
+            {
+              "size": "44",
+              "qty": 2
+            },
+            {
+              "size": "45",
+              "qty": 1
+            },
+            {
+              "size": "46",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "GAMW2601IN",
       "pack_size": 12,
       "curves": [
@@ -31363,6 +32019,46 @@
       ]
     },
     {
+      "code": "JCROSW2709",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S15",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "33",
+              "qty": 1
+            },
+            {
+              "size": "34",
+              "qty": 1
+            },
+            {
+              "size": "35",
+              "qty": 1
+            },
+            {
+              "size": "36",
+              "qty": 2
+            },
+            {
+              "size": "37",
+              "qty": 2
+            },
+            {
+              "size": "38",
+              "qty": 2
+            },
+            {
+              "size": "39",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "JFERRS2613V",
       "pack_size": 12,
       "curves": [
@@ -32937,6 +33633,42 @@
       ]
     },
     {
+      "code": "JMATW2603C",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S29",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "34",
+              "qty": 1
+            },
+            {
+              "size": "35",
+              "qty": 1
+            },
+            {
+              "size": "36",
+              "qty": 2
+            },
+            {
+              "size": "37",
+              "qty": 2
+            },
+            {
+              "size": "38",
+              "qty": 2
+            },
+            {
+              "size": "39",
+              "qty": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "JMATW2604C",
       "pack_size": 10,
       "curves": [
@@ -33050,6 +33782,42 @@
       "curves": [
         {
           "size": "S29",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "34",
+              "qty": 1
+            },
+            {
+              "size": "35",
+              "qty": 1
+            },
+            {
+              "size": "36",
+              "qty": 2
+            },
+            {
+              "size": "37",
+              "qty": 2
+            },
+            {
+              "size": "38",
+              "qty": 2
+            },
+            {
+              "size": "39",
+              "qty": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "JMATW2733C",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S11",
           "pieces": 10,
           "split": [
             {
@@ -34959,6 +35727,42 @@
       ]
     },
     {
+      "code": "JSLAMW2601OM",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S29",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "34",
+              "qty": 1
+            },
+            {
+              "size": "35",
+              "qty": 1
+            },
+            {
+              "size": "36",
+              "qty": 2
+            },
+            {
+              "size": "37",
+              "qty": 2
+            },
+            {
+              "size": "38",
+              "qty": 2
+            },
+            {
+              "size": "39",
+              "qty": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "JSLAMW2602OM",
       "pack_size": 10,
       "curves": [
@@ -36705,40 +37509,6 @@
           ]
         },
         {
-          "size": "S28",
-          "pieces": 12,
-          "split": [
-            {
-              "size": "40",
-              "qty": 1
-            },
-            {
-              "size": "41",
-              "qty": 2
-            },
-            {
-              "size": "42",
-              "qty": 2
-            },
-            {
-              "size": "43",
-              "qty": 3
-            },
-            {
-              "size": "44",
-              "qty": 2
-            },
-            {
-              "size": "45",
-              "qty": 1
-            },
-            {
-              "size": "46",
-              "qty": 1
-            }
-          ]
-        },
-        {
           "size": "S50",
           "pieces": 12,
           "split": [
@@ -36848,7 +37618,7 @@
     },
     {
       "code": "MAXW2602IN",
-      "pack_size": 10,
+      "pack_size": 12,
       "curves": [
         {
           "size": "S01",
@@ -36881,36 +37651,6 @@
             {
               "size": "44",
               "qty": 2
-            }
-          ]
-        },
-        {
-          "size": "S20",
-          "pieces": 10,
-          "split": [
-            {
-              "size": "40",
-              "qty": 1
-            },
-            {
-              "size": "41",
-              "qty": 2
-            },
-            {
-              "size": "42",
-              "qty": 2
-            },
-            {
-              "size": "43",
-              "qty": 2
-            },
-            {
-              "size": "44",
-              "qty": 2
-            },
-            {
-              "size": "45",
-              "qty": 1
             }
           ]
         }
@@ -36994,7 +37734,7 @@
     },
     {
       "code": "MAXW2623TF",
-      "pack_size": 8,
+      "pack_size": 12,
       "curves": [
         {
           "size": "S28",
@@ -37027,28 +37767,6 @@
             {
               "size": "46",
               "qty": 1
-            }
-          ]
-        },
-        {
-          "size": "S48",
-          "pieces": 8,
-          "split": [
-            {
-              "size": "40",
-              "qty": 2
-            },
-            {
-              "size": "41",
-              "qty": 2
-            },
-            {
-              "size": "42",
-              "qty": 2
-            },
-            {
-              "size": "43",
-              "qty": 2
             }
           ]
         }
@@ -37128,6 +37846,42 @@
     },
     {
       "code": "MUNS2628IN",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S25",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "40",
+              "qty": 1
+            },
+            {
+              "size": "41",
+              "qty": 1
+            },
+            {
+              "size": "42",
+              "qty": 2
+            },
+            {
+              "size": "43",
+              "qty": 2
+            },
+            {
+              "size": "44",
+              "qty": 1
+            },
+            {
+              "size": "45",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "MUNS2701IN",
       "pack_size": 8,
       "curves": [
         {
@@ -38384,36 +39138,6 @@
       "code": "RMETLS2713",
       "pack_size": 8,
       "curves": [
-        {
-          "size": "S11",
-          "pieces": 12,
-          "split": [
-            {
-              "size": "36",
-              "qty": 1
-            },
-            {
-              "size": "37",
-              "qty": 2
-            },
-            {
-              "size": "38",
-              "qty": 3
-            },
-            {
-              "size": "39",
-              "qty": 3
-            },
-            {
-              "size": "40",
-              "qty": 2
-            },
-            {
-              "size": "41",
-              "qty": 1
-            }
-          ]
-        },
         {
           "size": "S12",
           "pieces": 8,
@@ -40782,6 +41506,50 @@
             },
             {
               "size": "38",
+              "qty": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "SMJW2703IN",
+      "pack_size": 12,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "32",
+              "qty": 1
+            },
+            {
+              "size": "33",
+              "qty": 1
+            },
+            {
+              "size": "34",
+              "qty": 1
+            },
+            {
+              "size": "35",
+              "qty": 1
+            },
+            {
+              "size": "36",
+              "qty": 2
+            },
+            {
+              "size": "37",
+              "qty": 2
+            },
+            {
+              "size": "38",
+              "qty": 2
+            },
+            {
+              "size": "39",
               "qty": 2
             }
           ]
@@ -43943,6 +44711,46 @@
       ]
     },
     {
+      "code": "TKTRES2701",
+      "pack_size": 12,
+      "curves": [
+        {
+          "size": "S28",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "40",
+              "qty": 1
+            },
+            {
+              "size": "41",
+              "qty": 2
+            },
+            {
+              "size": "42",
+              "qty": 2
+            },
+            {
+              "size": "43",
+              "qty": 3
+            },
+            {
+              "size": "44",
+              "qty": 2
+            },
+            {
+              "size": "45",
+              "qty": 1
+            },
+            {
+              "size": "46",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "TKTRLW2623",
       "pack_size": 8,
       "curves": [
@@ -44000,6 +44808,46 @@
             },
             {
               "size": "41",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "TKTUNS2730",
+      "pack_size": 12,
+      "curves": [
+        {
+          "size": "S28",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "40",
+              "qty": 1
+            },
+            {
+              "size": "41",
+              "qty": 2
+            },
+            {
+              "size": "42",
+              "qty": 2
+            },
+            {
+              "size": "43",
+              "qty": 3
+            },
+            {
+              "size": "44",
+              "qty": 2
+            },
+            {
+              "size": "45",
+              "qty": 1
+            },
+            {
+              "size": "46",
               "qty": 1
             }
           ]
@@ -44639,6 +45487,54 @@
       ]
     },
     {
+      "code": "TOJS2706TF",
+      "pack_size": 12,
+      "curves": [
+        {
+          "size": "S16",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "27",
+              "qty": 1
+            },
+            {
+              "size": "28",
+              "qty": 1
+            },
+            {
+              "size": "29",
+              "qty": 1
+            },
+            {
+              "size": "30",
+              "qty": 2
+            },
+            {
+              "size": "31",
+              "qty": 2
+            },
+            {
+              "size": "32",
+              "qty": 2
+            },
+            {
+              "size": "33",
+              "qty": 1
+            },
+            {
+              "size": "34",
+              "qty": 1
+            },
+            {
+              "size": "35",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "TOJW2603TF",
       "pack_size": 12,
       "curves": [
@@ -45154,44 +46050,6 @@
             },
             {
               "size": "34",
-              "qty": 2
-            }
-          ]
-        },
-        {
-          "size": "S23",
-          "pieces": 12,
-          "split": [
-            {
-              "size": "31",
-              "qty": 1
-            },
-            {
-              "size": "32",
-              "qty": 1
-            },
-            {
-              "size": "33",
-              "qty": 1
-            },
-            {
-              "size": "34",
-              "qty": 1
-            },
-            {
-              "size": "35",
-              "qty": 2
-            },
-            {
-              "size": "36",
-              "qty": 2
-            },
-            {
-              "size": "37",
-              "qty": 2
-            },
-            {
-              "size": "38",
               "qty": 2
             }
           ]
@@ -45741,6 +46599,186 @@
       ]
     },
     {
+      "code": "TOPUW2702AC",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S13",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "41",
+              "qty": 1
+            },
+            {
+              "size": "42",
+              "qty": 1
+            },
+            {
+              "size": "43",
+              "qty": 2
+            },
+            {
+              "size": "44",
+              "qty": 2
+            },
+            {
+              "size": "45",
+              "qty": 1
+            },
+            {
+              "size": "46",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "TOPUW2702P",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S13",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "41",
+              "qty": 1
+            },
+            {
+              "size": "42",
+              "qty": 1
+            },
+            {
+              "size": "43",
+              "qty": 2
+            },
+            {
+              "size": "44",
+              "qty": 2
+            },
+            {
+              "size": "45",
+              "qty": 1
+            },
+            {
+              "size": "46",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "TOPUW2725AC",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S13",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "41",
+              "qty": 1
+            },
+            {
+              "size": "42",
+              "qty": 1
+            },
+            {
+              "size": "43",
+              "qty": 2
+            },
+            {
+              "size": "44",
+              "qty": 2
+            },
+            {
+              "size": "45",
+              "qty": 1
+            },
+            {
+              "size": "46",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "TOPUW2725C",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S13",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "41",
+              "qty": 1
+            },
+            {
+              "size": "42",
+              "qty": 1
+            },
+            {
+              "size": "43",
+              "qty": 2
+            },
+            {
+              "size": "44",
+              "qty": 2
+            },
+            {
+              "size": "45",
+              "qty": 1
+            },
+            {
+              "size": "46",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "TOPUW2725P",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S13",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "41",
+              "qty": 1
+            },
+            {
+              "size": "42",
+              "qty": 1
+            },
+            {
+              "size": "43",
+              "qty": 2
+            },
+            {
+              "size": "44",
+              "qty": 2
+            },
+            {
+              "size": "45",
+              "qty": 1
+            },
+            {
+              "size": "46",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "TOPW2602TF",
       "pack_size": 12,
       "curves": [
@@ -45774,6 +46812,98 @@
             },
             {
               "size": "46",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "TOPW2608IN",
+      "pack_size": 8,
+      "curves": [
+        {
+          "size": "S01",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "40",
+              "qty": 1
+            },
+            {
+              "size": "40.5",
+              "qty": 1
+            },
+            {
+              "size": "41",
+              "qty": 2
+            },
+            {
+              "size": "42",
+              "qty": 2
+            },
+            {
+              "size": "42.5",
+              "qty": 2
+            },
+            {
+              "size": "43",
+              "qty": 2
+            },
+            {
+              "size": "44",
+              "qty": 2
+            }
+          ]
+        },
+        {
+          "size": "S48",
+          "pieces": 8,
+          "split": [
+            {
+              "size": "40",
+              "qty": 2
+            },
+            {
+              "size": "41",
+              "qty": 2
+            },
+            {
+              "size": "42",
+              "qty": 2
+            },
+            {
+              "size": "43",
+              "qty": 2
+            }
+          ]
+        },
+        {
+          "size": "S49",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "39",
+              "qty": 2
+            },
+            {
+              "size": "40",
+              "qty": 2
+            },
+            {
+              "size": "41",
+              "qty": 3
+            },
+            {
+              "size": "42",
+              "qty": 3
+            },
+            {
+              "size": "43",
+              "qty": 1
+            },
+            {
+              "size": "44",
               "qty": 1
             }
           ]
@@ -46902,27 +48032,23 @@
     },
     {
       "code": "TSPINS2732OM",
-      "pack_size": 12,
+      "pack_size": 8,
       "curves": [
         {
-          "size": "S28",
-          "pieces": 12,
+          "size": "S22",
+          "pieces": 8,
           "split": [
             {
-              "size": "40",
+              "size": "41",
               "qty": 1
             },
             {
-              "size": "41",
-              "qty": 2
-            },
-            {
               "size": "42",
-              "qty": 2
+              "qty": 1
             },
             {
               "size": "43",
-              "qty": 3
+              "qty": 2
             },
             {
               "size": "44",
