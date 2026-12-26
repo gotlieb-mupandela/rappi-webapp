@@ -13,6 +13,8 @@
     "odoo:verify": "npx tsx --require ./scripts/server-only-register.cjs scripts/verify-odoo-sync.ts",
     "odoo:orders": "npx tsx --require ./scripts/server-only-register.cjs scripts/sync-orders-to-odoo.ts",
     "odoo:setup": "npx tsx --require ./scripts/server-only-register.cjs scripts/odoo-setup.ts",
+    "mcp:stdio": "npx tsx --require ./scripts/server-only-register.cjs scripts/mcp-stdio.ts",
+    "test:mcp": "npx tsx --require ./scripts/server-only-register.cjs --test scripts/mcp-server.test.ts",
     "test:payment-access": "npx tsx --test scripts/dpo-payment-access.test.ts",
     "catalog": "python3 scripts/write-source.py",
     "check:catalog": "node scripts/check-catalog.mjs",

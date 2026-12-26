@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  Blocks,
   LayoutDashboard,
   LogOut,
   Megaphone,
@@ -37,6 +38,7 @@ const NAV = [
   { href: "/admin/creators", label: "Creators", icon: Megaphone },
   { href: "/admin/opening", label: "Opening leads", icon: Store },
   { href: "/admin/odoo", label: "Odoo sync", icon: RefreshCw },
+  { href: "/admin/mcp", label: "MCP server", icon: Blocks },
 ];
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
