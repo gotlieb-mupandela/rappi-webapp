@@ -35,21 +35,20 @@ export default async function OAuthAuthorizePage({
   const {
     data: { user },
   } = await session.auth.getUser();
-  let role: "customer" | "admin" = "customer";
-  if (user) {
+  let canPreview = false;
+  if (user && preview) {
     const { data: isAdmin } = await session.rpc("is_admin");
-    if (isAdmin === true) role = "admin";
+    canPreview = isAdmin === true;
   }
 
   // Admin preview mode: /oauth/authorize?preview=claude|chatgpt|gemini|grok
-  if (preview && role === "admin") {
+  if (preview && canPreview) {
     const brand = resolveAiClientBrand({ hint: preview });
-    const scopes = normalizeScopes(rawScope, "admin");
+    const scopes = normalizeScopes(rawScope);
     return (
       <AuthorizeCard
         brand={brand}
-        userEmail={user?.email ?? "admin@rappisportshub.com"}
-        role="admin"
+        userEmail={user?.email ?? "shopper@rappisportshub.com"}
         scopes={scopes}
         previewMode
         oauthParams={{
@@ -86,13 +85,12 @@ export default async function OAuthAuthorizePage({
     clientName: resolved.clientName,
     redirectUri,
   });
-  const scopes = normalizeScopes(rawScope, role);
+  const scopes = normalizeScopes(rawScope);
 
   return (
     <AuthorizeCard
       brand={brand}
       userEmail={user?.email ?? null}
-      role={role}
       scopes={scopes}
       oauthParams={{
         client_id: clientId,

@@ -32,7 +32,7 @@ export type AdminMcpToolItem = {
   description: string;
   scope: McpScope;
   risk: McpRisk;
-  category: "storefront" | "orders" | "admin" | "odoo";
+  category: "storefront" | "account" | "orders" | "admin" | "odoo";
   enabled: boolean;
   defaultEnabled: boolean;
   hasUi: boolean;
@@ -146,7 +146,7 @@ function generateLocalSecret() {
 export function McpDashboard({ initial }: { initial: AdminMcpSnapshot }) {
   const [data, setData] = useState<AdminMcpSnapshot>(initial);
   const [tab, setTab] = useState<TabId>("tools");
-  const [tierFilter, setTierFilter] = useState<"all" | "public" | "admin">("all");
+  const [tierFilter, setTierFilter] = useState<"all" | "public" | "user" | "admin">("all");
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -354,6 +354,7 @@ export function McpDashboard({ initial }: { initial: AdminMcpSnapshot }) {
 
   const enabledCount = data.tools.filter((t) => t.enabled).length;
   const publicEnabledCount = data.tools.filter((t) => t.scope === "public" && t.enabled).length;
+  const userEnabledCount = data.tools.filter((t) => t.scope === "user" && t.enabled).length;
   const adminEnabledCount = data.tools.filter((t) => t.scope === "admin" && t.enabled).length;
 
   const tokenPlaceholder = generatedToken ?? "<YOUR_MCP_ADMIN_TOKEN>";
@@ -483,7 +484,7 @@ export function McpDashboard({ initial }: { initial: AdminMcpSnapshot }) {
           <p className="text-xs font-medium text-[#727772]">Active tools</p>
           <p className="mt-1 text-3xl font-semibold tabular-nums text-black">{enabledCount}</p>
           <p className="mt-1 text-xs text-[#727772]">
-            {publicEnabledCount} storefront · {adminEnabledCount} admin/Odoo
+            {publicEnabledCount} shop · {userEnabledCount} account · {adminEnabledCount} admin
           </p>
         </div>
         <div className={`${CARD} p-5`}>
@@ -621,7 +622,7 @@ export function McpDashboard({ initial }: { initial: AdminMcpSnapshot }) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold text-black">Exposed tools ({visibleTools.length})</h2>
               <div className="flex gap-1.5 rounded-full bg-[#f1f2ef] p-1">
-                {(["all", "public", "admin"] as const).map((f) => (
+                {(["all", "public", "user", "admin"] as const).map((f) => (
                   <button
                     key={f}
                     type="button"
@@ -630,7 +631,7 @@ export function McpDashboard({ initial }: { initial: AdminMcpSnapshot }) {
                       tierFilter === f ? "bg-white text-black shadow-xs" : "text-[#5c615b] hover:text-black"
                     }`}
                   >
-                    {f === "all" ? "All" : f === "public" ? "Storefront" : "Admin & Odoo"}
+                    {f === "all" ? "All" : f === "public" ? "Storefront" : f === "user" ? "Account (OAuth)" : "Admin (Token)"}
                   </button>
                 ))}
               </div>
@@ -649,10 +650,12 @@ export function McpDashboard({ initial }: { initial: AdminMcpSnapshot }) {
                         className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                           tool.scope === "public"
                             ? "bg-[#e8f6df] text-[#1f5a0b]"
-                            : "bg-[#e6efff] text-[#1d4fb4]"
+                            : tool.scope === "user"
+                              ? "bg-[#e7f4ff] text-[#0c568c]"
+                              : "bg-[#e6efff] text-[#1d4fb4]"
                         }`}
                       >
-                        {tool.scope === "public" ? "Storefront" : "Admin"}
+                        {tool.scope === "public" ? "Storefront" : tool.scope === "user" ? "Account (OAuth)" : "Admin (Token)"}
                       </span>
                       {tool.risk === "write" ? (
                         <span className="rounded-full bg-[#fff1d6] px-2 py-0.5 text-[11px] font-semibold text-[#8a5a00]">
@@ -860,7 +863,7 @@ export function McpDashboard({ initial }: { initial: AdminMcpSnapshot }) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-semibold text-black">Live JSON-RPC runner</h2>
               <div className="flex gap-1 rounded-full bg-[#f1f2ef] p-1">
-                {(["public", "admin"] as const).map((s) => (
+                {(["public", "user", "admin"] as const).map((s) => (
                   <button
                     key={s}
                     type="button"
@@ -869,7 +872,7 @@ export function McpDashboard({ initial }: { initial: AdminMcpSnapshot }) {
                       playScope === s ? "bg-white text-black shadow-xs" : "text-[#5c615b]"
                     }`}
                   >
-                    {s}
+                    {s === "user" ? "account" : s}
                   </button>
                 ))}
               </div>
@@ -1067,9 +1070,9 @@ export function McpDashboard({ initial }: { initial: AdminMcpSnapshot }) {
             <div className="mt-4 rounded-2xl border border-[#1b8a42]/20 bg-[#f4fbf0] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="text-sm font-semibold text-[#145c2c]">OAuth 2.1 + PKCE (Connect AI)</span>
+                  <span className="text-sm font-semibold text-[#145c2c]">OAuth 2.1 + PKCE (Shopper &amp; Account tier only)</span>
                   <p className="mt-0.5 text-xs text-[#3f5e44]">
-                    Use <code className="font-mono text-black">{endpointBase.replace(/\/$/, "")}/mcp/oauth</code> in Claude or ChatGPT to open the branded RAPPI consent screen automatically.
+                    Use <code className="font-mono text-black">{endpointBase.replace(/\/$/, "")}/mcp/oauth</code> in Claude or ChatGPT. Signed-in accounts can browse the shop and manage only their own cart, wishlist, and orders — admin tools are never granted over OAuth.
                   </p>
                 </div>
                 <CopyButton value={`${endpointBase.replace(/\/$/, "")}/mcp/oauth`} label="Copy OAuth URL" />
@@ -1213,7 +1216,11 @@ export function McpDashboard({ initial }: { initial: AdminMcpSnapshot }) {
                       <td className="px-3 py-2.5">
                         <span
                           className={`rounded-full px-2 py-0.5 font-sans text-[10px] font-semibold ${
-                            entry.scope === "admin" ? "bg-[#e6efff] text-[#1d4fb4]" : "bg-[#e8f6df] text-[#1f5a0b]"
+                            entry.scope === "admin"
+                              ? "bg-[#e6efff] text-[#1d4fb4]"
+                              : entry.scope === "user"
+                                ? "bg-[#e7f4ff] text-[#0c568c]"
+                                : "bg-[#e8f6df] text-[#1f5a0b]"
                           }`}
                         >
                           {entry.scope}

@@ -68,15 +68,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Please sign in to RAPPI first." }, { status: 401 });
   }
 
-  const { data: isAdmin } = await session.rpc("is_admin");
-  const role: "customer" | "admin" = isAdmin === true ? "admin" : "customer";
-  const scopes = normalizeScopes(String(body.scope ?? ""), role);
+  // OAuth accounts NEVER receive admin MCP scope — strictly personal shopper & account tools only.
+  const scopes = normalizeScopes(String(body.scope ?? ""));
   const resource = String(body.resource ?? "").trim() || `${oauthIssuer(reqOrigin)}/mcp`;
 
   const code = issueAuthorizationCode({
     uid: user.id,
     email: (user.email ?? "").trim(),
-    role,
+    role: "customer",
     client_id: clientId,
     client_name: resolved.clientName,
     redirect_uri: redirectUri,

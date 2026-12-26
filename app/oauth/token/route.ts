@@ -95,13 +95,12 @@ export async function POST(req: Request) {
       );
     }
 
-    // Re-check current role in Supabase so demoted admins lose admin scope on refresh.
-    let role: "customer" | "admin" = rt.role;
+    // Verify the user account still exists before rotating the refresh token.
     if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
       try {
         const { data: profile } = await createAdminClient()
           .from("profiles")
-          .select("role")
+          .select("id")
           .eq("id", rt.uid)
           .maybeSingle();
         if (!profile) {
@@ -110,16 +109,15 @@ export async function POST(req: Request) {
             { status: 400, headers: HEADERS },
           );
         }
-        role = profile.role === "admin" ? "admin" : "customer";
       } catch {
-        // Keep token role if profile lookup momentarily fails.
+        // Keep refresh working if Supabase has a brief blip.
       }
     }
 
     const minted = mintTokenPair({
       uid: rt.uid,
       email: rt.email,
-      role,
+      role: "customer",
       client_id: rt.client_id,
       client_name: rt.client_name,
       scopes: rt.scopes,

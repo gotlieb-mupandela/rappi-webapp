@@ -13,8 +13,13 @@ export const MCP_SERVER_INFO = {
   version: "1.0.0",
 } as const;
 
-export type McpScope = "public" | "admin";
+export type McpScope = "public" | "user" | "admin";
 export type McpRisk = "read" | "write" | "destructive";
+
+export type McpAuthenticatedUser = {
+  id: string;
+  email: string;
+};
 
 export type JsonRpcId = string | number | null;
 
@@ -82,6 +87,7 @@ export type McpToolResult = {
 
 export type McpToolContext = {
   scope: McpScope;
+  user?: McpAuthenticatedUser;
   clientName: string;
   origin: string;
   requestIp: string;
@@ -92,7 +98,7 @@ export type McpToolContext = {
 export type McpToolDefinition = McpToolDescriptor & {
   scope: McpScope;
   risk: McpRisk;
-  category: "storefront" | "orders" | "admin" | "odoo";
+  category: "storefront" | "account" | "orders" | "admin" | "odoo";
   defaultEnabled?: boolean;
   sampleArgs?: Record<string, unknown>;
   handler: (args: Record<string, unknown>, ctx: McpToolContext) => Promise<McpToolResult>;

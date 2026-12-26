@@ -15,10 +15,10 @@ async function requireAdmin() {
   const {
     data: { user },
   } = await session.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  if (!user) return { error: NextResponse.json({ error: "Sign in required." }, { status: 401 }), user: null };
   const { data: isAdmin } = await session.rpc("is_admin");
-  if (!isAdmin) return NextResponse.json({ error: "Not authorized." }, { status: 403 });
-  return null;
+  if (!isAdmin) return { error: NextResponse.json({ error: "Not authorized." }, { status: 403 }), user: null };
+  return { error: null, user };
 }
 
 function snapshotPayload(req: Request) {
@@ -33,14 +33,14 @@ function snapshotPayload(req: Request) {
 }
 
 export async function GET(req: Request) {
-  const denied = await requireAdmin();
-  if (denied) return denied;
+  const { error } = await requireAdmin();
+  if (error) return error;
   return NextResponse.json(snapshotPayload(req), { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PATCH(req: Request) {
-  const denied = await requireAdmin();
-  if (denied) return denied;
+  const { error } = await requireAdmin();
+  if (error) return error;
 
   let body: (McpPolicyPatch & { clearLogs?: boolean }) | null = null;
   try {
@@ -67,8 +67,8 @@ export async function PATCH(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const denied = await requireAdmin();
-  if (denied) return denied;
+  const { error, user } = await requireAdmin();
+  if (error || !user) return error ?? NextResponse.json({ error: "Sign in required." }, { status: 401 });
 
   let body: {
     scope?: unknown;
@@ -82,7 +82,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }
 
-  const scope = body.scope === "admin" ? "admin" : "public";
+  const scope = body.scope === "admin" ? "admin" : body.scope === "user" ? "user" : "public";
   const method = typeof body.method === "string" && body.method.trim() ? body.method.trim() : "tools/list";
   const params =
     body.params && typeof body.params === "object" && !Array.isArray(body.params)
@@ -99,6 +99,7 @@ export async function POST(req: Request) {
   const started = Date.now();
   const outcome = await dispatchMcpMessage(rpcRequest, {
     scope,
+    user: scope === "user" ? { id: user.id, email: user.email ?? "" } : undefined,
     clientName: "Admin Playground",
     origin: new URL(req.url).origin,
     requestIp: requestIp(req),

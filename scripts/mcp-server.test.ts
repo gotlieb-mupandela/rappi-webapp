@@ -190,6 +190,11 @@ test("Public storefront tools list & execute against real catalogue with zero su
     false,
     "Unauthenticated clients must never see admin tools",
   );
+  assert.equal(
+    names.includes("get_my_cart") || names.includes("clear_my_cart"),
+    false,
+    "Unauthenticated clients must never see user account tools",
+  );
 
   const searchDescriptor = listJson.result.tools.find((t) => t.name === "search_products");
   assert.equal(searchDescriptor?._meta?.ui?.resourceUri, MCP_APP_URIS.productResults);
@@ -405,7 +410,7 @@ test("Admin auth, scope isolation, write & destructive guards, per-tool toggle, 
     result: { isError: boolean; content: Array<{ text: string }> };
   };
   assert.equal(unauthJson.result.isError, true);
-  assert.match(unauthJson.result.content[0].text, /requires admin authentication/i);
+  assert.match(unauthJson.result.content[0].text, /requires admin token authentication/i);
 
   // Valid admin token unlocks admin tools (except admin_website_delete which defaults OFF).
   const adminList = await postMcp(
@@ -644,7 +649,8 @@ test("OAuth 2.1 discovery, DCR, PKCE S256 token exchange, replay protection, /mc
   assert.equal(replay.ok, false);
 
   // 5. /mcp/oauth enforces 401 + RFC 9728 WWW-Authenticate header when unauthenticated,
-  //    and unlocks admin tools when presenting the OAuth admin Bearer token.
+  //    grants storefront + personal account tools when signed in via OAuth,
+  //    and NEVER grants admin_* tools to ANY OAuth account (even if role='admin' was passed!).
   const unauthOAuth = await handleMcpPost(
     new Request("http://127.0.0.1:43123/mcp/oauth", {
       method: "POST",
@@ -658,6 +664,11 @@ test("OAuth 2.1 discovery, DCR, PKCE S256 token exchange, replay protection, /mc
     unauthOAuth.headers.get("www-authenticate") ?? "",
     /resource_metadata="https?:\/\/[^"]+\/\.well-known\/oauth-protected-resource\/mcp\/oauth"/,
   );
+
+  // Verify minted OAuth access token strips rappi:admin and forces customer role.
+  const decodedAt = verifyAccessToken(tokens.access_token);
+  assert.equal(decodedAt?.role, "customer");
+  assert.equal(decodedAt?.scopes.includes("rappi:admin"), false);
 
   const authedOAuth = await handleMcpPost(
     new Request("http://127.0.0.1:43123/mcp/oauth", {
@@ -675,6 +686,60 @@ test("OAuth 2.1 discovery, DCR, PKCE S256 token exchange, replay protection, /mc
   const authedTools = (
     (await authedOAuth.json()) as { result: { tools: Array<{ name: string }> } }
   ).result.tools.map((t) => t.name);
-  assert.ok(authedTools.includes("admin_sales_summary"));
   assert.ok(authedTools.includes("search_products"));
+  assert.ok(authedTools.includes("get_my_cart"));
+  assert.ok(authedTools.includes("add_to_cart"));
+  assert.ok(authedTools.includes("update_cart_item"));
+  assert.ok(authedTools.includes("remove_from_cart"));
+  assert.ok(authedTools.includes("clear_my_cart"));
+  assert.ok(authedTools.includes("get_my_orders"));
+  assert.ok(authedTools.includes("get_my_wishlist"));
+  assert.ok(authedTools.includes("toggle_wishlist"));
+  assert.equal(
+    authedTools.some((n) => n.startsWith("admin_")),
+    false,
+    "OAuth accounts MUST NEVER see any admin_* tools",
+  );
+
+  // Direct call to an admin tool with a valid OAuth token MUST be blocked.
+  const blockedAdmin = await handleMcpPost(
+    new Request("http://127.0.0.1:43123/mcp/oauth", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json",
+        authorization: `Bearer ${tokens.access_token}`,
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 3,
+        method: "tools/call",
+        params: { name: "admin_website_select", arguments: { table: "cart_items" } },
+      }),
+    }),
+    { requireAuth: true, resourcePath: "/mcp/oauth" },
+  );
+  const blockedAdminJson = (await blockedAdmin.json()) as {
+    result: { isError: boolean; content: Array<{ text: string }> };
+  };
+  assert.equal(blockedAdminJson.result.isError, true);
+  assert.match(blockedAdminJson.result.content[0].text, /requires admin token authentication/i);
+
+  // Admin prompt MUST stay hidden from OAuth accounts.
+  const oauthPrompts = await handleMcpPost(
+    new Request("http://127.0.0.1:43123/mcp/oauth", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json",
+        authorization: `Bearer ${tokens.access_token}`,
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 4, method: "prompts/list" }),
+    }),
+    { requireAuth: true, resourcePath: "/mcp/oauth" },
+  );
+  const promptNames = (
+    (await oauthPrompts.json()) as { result: { prompts: Array<{ name: string }> } }
+  ).result.prompts.map((p) => p.name);
+  assert.equal(promptNames.includes("daily-ops-briefing"), false);
 });

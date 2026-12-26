@@ -13,7 +13,6 @@ import { AiClientIcon } from "./ai-client-icon";
 export type AuthorizeCardProps = {
   brand: AiClientBrand;
   userEmail: string | null;
-  role: "customer" | "admin";
   scopes: string[];
   previewMode?: boolean;
   oauthParams: {
@@ -31,11 +30,11 @@ export type AuthorizeCardProps = {
  * Native RAPPI Sports Hub OAuth 2.1 consent screen.
  * Uses the storefront's white surface, Oswald display headings, Inter body copy,
  * transparent RAPPI logos, RAPPI logo green (#58b82c) pill CTAs, and real AI brand SVGs.
+ * Strictly scoped to personal shopping, cart, wishlist, and own orders — never admin tools.
  */
 export function AuthorizeCard({
   brand,
   userEmail,
-  role,
   scopes,
   previewMode = false,
   oauthParams,
@@ -49,42 +48,23 @@ export function AuthorizeCard({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const isAdmin = role === "admin";
-  const permissions = isAdmin
-    ? [
-        {
-          icon: Eye,
-          title: "Catalogue, stock & store reports",
-          body: "Browse products, live per-size stock, paid sales summaries, orders, and low-stock alerts.",
-        },
-        {
-          icon: SquarePen,
-          title: "Approved store updates",
-          body: "Update products, orders, or sync workflows only when you confirm the action in chat.",
-        },
-        {
-          icon: ShieldCheck,
-          title: "Guardrails stay enforced",
-          body: "Permanent deletes remain blocked by server policy and sensitive fields stay redacted.",
-        },
-      ]
-    : [
-        {
-          icon: Eye,
-          title: "Browse RAPPI & your orders",
-          body: "Search products, live per-size stock, prices in NAD, checkout quotes, and order tracking.",
-        },
-        {
-          icon: SquarePen,
-          title: "Quotes you approve",
-          body: "Build checkout or layby quotes and submit teamwear requests only after you confirm.",
-        },
-        {
-          icon: ShieldCheck,
-          title: "Payments stay protected",
-          body: "AI cannot charge your card or edit your password. Disconnect anytime from your account.",
-        },
-      ];
+  const permissions = [
+    {
+      icon: Eye,
+      title: "Browse RAPPI & your orders",
+      body: "Search products, live per-size stock, prices in NAD, checkout quotes, and your own orders.",
+    },
+    {
+      icon: SquarePen,
+      title: "Manage your own cart & wishlist",
+      body: "Add, update, remove, or clear items in your shopping cart and save wishlist items.",
+    },
+    {
+      icon: ShieldCheck,
+      title: "Private & protected",
+      body: "Limited strictly to your own account — no admin access, no other customers' data, and no card charges.",
+    },
+  ];
 
   async function handleSignIn(e: React.FormEvent) {
     e.preventDefault();
@@ -190,7 +170,7 @@ export function AuthorizeCard({
           </div>
           {userEmail ? (
             <span className="rounded-full bg-[var(--accent-muted)] px-2.5 py-0.5 text-[11px] font-semibold text-[#2d6e10]">
-              {isAdmin ? "Admin" : "Shopper"}
+              Account
             </span>
           ) : null}
         </div>

@@ -2,7 +2,7 @@ import "server-only";
 
 import { timingSafeEqual } from "node:crypto";
 import { verifyAccessToken, type AccessTokenPayload } from "./oauth";
-import type { McpRisk, McpScope } from "./types";
+import type { McpAuthenticatedUser, McpRisk, McpScope } from "./types";
 
 export type McpPolicyState = {
   publicEnabled: boolean;
@@ -91,7 +91,7 @@ export function extractRequestToken(headers: Headers): string | null {
 }
 
 export type ResolvedAuth =
-  | { ok: true; scope: McpScope; oauth?: AccessTokenPayload }
+  | { ok: true; scope: McpScope; user?: McpAuthenticatedUser; oauth?: AccessTokenPayload }
   | { ok: false; status: 401 | 403; error: string };
 
 export function resolveRequestAuth(
@@ -106,8 +106,13 @@ export function resolveRequestAuth(
     }
     const oauth = verifyAccessToken(supplied, env);
     if (oauth) {
-      const isAdminScope = oauth.role === "admin" && oauth.scopes.includes("rappi:admin");
-      return { ok: true, scope: isAdminScope ? "admin" : "public", oauth };
+      // Hard isolation: OAuth accounts NEVER receive admin MCP scope, even for staff accounts.
+      return {
+        ok: true,
+        scope: "user",
+        user: { id: oauth.uid, email: oauth.email },
+        oauth,
+      };
     }
     return {
       ok: false,
@@ -154,10 +159,16 @@ export function isToolEnabled(name: string, defaultEnabled = true): boolean {
 export function canRunTool(
   tool: { name: string; scope: McpScope; risk: McpRisk; defaultEnabled?: boolean },
   scope: McpScope,
-  opts?: { allowAdminWrites?: boolean; allowDestructive?: boolean },
+  opts?: { hasUser?: boolean; allowAdminWrites?: boolean; allowDestructive?: boolean },
 ): { allowed: true } | { allowed: false; reason: string } {
   if (tool.scope === "admin" && scope !== "admin") {
-    return { allowed: false, reason: `Tool "${tool.name}" requires admin authentication.` };
+    return { allowed: false, reason: `Tool "${tool.name}" requires admin token authentication.` };
+  }
+  if (tool.scope === "user" && !opts?.hasUser) {
+    return {
+      allowed: false,
+      reason: `Tool "${tool.name}" requires a signed-in RAPPI user account (connect via /mcp/oauth).`,
+    };
   }
   if (!isToolEnabled(tool.name, tool.defaultEnabled ?? true)) {
     return { allowed: false, reason: `Tool "${tool.name}" is disabled by server policy.` };

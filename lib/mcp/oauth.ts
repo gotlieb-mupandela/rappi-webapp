@@ -8,7 +8,6 @@ export const OAUTH_SCOPES = [
   "email",
   "profile",
   "rappi:shop",
-  "rappi:admin",
   "offline_access",
 ] as const;
 
@@ -302,21 +301,19 @@ export function resolveOAuthClient(
   return { ok: false, error: "Unknown client_id or untrusted redirect_uri. Register via /oauth/register first." };
 }
 
-export function normalizeScopes(rawScope: string | null | undefined, role: "customer" | "admin"): string[] {
+/**
+ * OAuth accounts NEVER receive admin scopes regardless of website role.
+ * Admin MCP tools require the server-side MCP_ADMIN_TOKEN secret instead.
+ */
+export function normalizeScopes(rawScope: string | null | undefined): string[] {
   const requested = (rawScope ?? "")
     .split(/[\s,]+/)
     .map((s) => s.trim())
     .filter(Boolean);
-  const allowed = new Set<string>(
-    role === "admin"
-      ? OAUTH_SCOPES
-      : OAUTH_SCOPES.filter((s) => s !== "rappi:admin"),
-  );
+  const allowed = new Set<string>(OAUTH_SCOPES);
   const filtered = requested.filter((s) => allowed.has(s));
   if (filtered.length) return [...new Set(filtered)];
-  return role === "admin"
-    ? ["openid", "email", "profile", "rappi:shop", "rappi:admin", "offline_access"]
-    : ["openid", "email", "profile", "rappi:shop", "offline_access"];
+  return [...OAUTH_SCOPES];
 }
 
 export function issueAuthorizationCode(
@@ -395,7 +392,7 @@ export function mintTokenPair(
   input: {
     uid: string;
     email: string;
-    role: "customer" | "admin";
+    role?: "customer" | "admin";
     client_id: string;
     client_name: string;
     scopes: string[];
@@ -404,18 +401,20 @@ export function mintTokenPair(
   env?: Record<string, string | undefined>,
 ) {
   const now = Math.floor(Date.now() / 1000);
-  const effectiveScopes =
-    input.role === "admin" ? input.scopes : input.scopes.filter((s) => s !== "rappi:admin");
+  // Hard invariant: OAuth tokens NEVER carry admin role or rappi:admin scope.
+  const allowed = new Set<string>(OAUTH_SCOPES);
+  const effectiveScopes = input.scopes.filter((s) => allowed.has(s));
+  const finalScopes = effectiveScopes.length ? [...new Set(effectiveScopes)] : [...OAUTH_SCOPES];
 
   const accessPayload: AccessTokenPayload = {
     v: 1,
     typ: "at",
     uid: input.uid,
     email: input.email,
-    role: input.role,
+    role: "customer",
     client_id: input.client_id,
     client_name: input.client_name,
-    scopes: effectiveScopes,
+    scopes: finalScopes,
     aud: input.aud,
     iat: now,
     exp: now + ACCESS_TOKEN_TTL_SEC,
@@ -427,10 +426,10 @@ export function mintTokenPair(
     jti: randomBytes(12).toString("base64url"),
     uid: input.uid,
     email: input.email,
-    role: input.role,
+    role: "customer",
     client_id: input.client_id,
     client_name: input.client_name,
-    scopes: effectiveScopes,
+    scopes: finalScopes,
     aud: input.aud,
     iat: now,
     exp: now + REFRESH_TOKEN_TTL_SEC,
@@ -442,7 +441,7 @@ export function mintTokenPair(
     refresh_token: signToken("rappi_rt", refreshPayload, env),
     token_type: "Bearer" as const,
     expires_in: ACCESS_TOKEN_TTL_SEC,
-    scope: effectiveScopes.join(" "),
+    scope: finalScopes.join(" "),
   };
 }
 

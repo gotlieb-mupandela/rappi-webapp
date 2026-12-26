@@ -2,6 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 import { requestIp } from "@/lib/rate-limit";
+import { ACCOUNT_TOOLS } from "./account-tools";
 import { ADMIN_TOOLS } from "./admin-tools";
 import { MCP_APP_MIME_TYPE } from "./apps";
 import {
@@ -32,13 +33,14 @@ import {
   type JsonRpcRequest,
   type JsonRpcResponse,
   type JsonRpcSuccess,
+  type McpAuthenticatedUser,
   type McpScope,
   type McpToolContext,
   type McpToolDescriptor,
   type McpToolDefinition,
 } from "./types";
 
-export const ALL_MCP_TOOLS: McpToolDefinition[] = [...STOREFRONT_TOOLS, ...ADMIN_TOOLS];
+export const ALL_MCP_TOOLS: McpToolDefinition[] = [...STOREFRONT_TOOLS, ...ACCOUNT_TOOLS, ...ADMIN_TOOLS];
 
 const TOOL_BY_NAME = new Map<string, McpToolDefinition>(ALL_MCP_TOOLS.map((t) => [t.name, t]));
 
@@ -82,9 +84,10 @@ function toDescriptor(tool: McpToolDefinition): McpToolDescriptor {
   };
 }
 
-export function listVisibleTools(scope: McpScope): McpToolDescriptor[] {
+export function listVisibleTools(scope: McpScope, hasUser = false): McpToolDescriptor[] {
   return ALL_MCP_TOOLS.filter((tool) => {
     if (tool.scope === "admin" && scope !== "admin") return false;
+    if (tool.scope === "user" && !hasUser) return false;
     return isToolEnabled(tool.name, tool.defaultEnabled ?? true);
   }).map(toDescriptor);
 }
@@ -118,6 +121,7 @@ export function getAdminCatalogSnapshot() {
 
 export type DispatchMeta = {
   scope: McpScope;
+  user?: McpAuthenticatedUser;
   clientName: string;
   origin: string;
   requestIp: string;
@@ -218,7 +222,9 @@ export async function dispatchMcpMessage(
         const instructions =
           meta.scope === "admin"
             ? "RAPPI Sports Hub MCP Server (Admin + Storefront). Prices are in NAD (N$). Use storefront tools for customer lookups and admin_* tools for Supabase back-office and Odoo operations."
-            : "RAPPI Sports Hub MCP Server (Storefront). Prices are in NAD (N$). Use search_products, get_product, check_stock, list_categories, get_checkout_quote, track_order, get_store_info, and request_teamwear_quote.";
+            : meta.scope === "user"
+              ? "RAPPI Sports Hub MCP Server (Signed-in Shopper Account). Prices are in NAD (N$). Use storefront tools to browse products, check stock, and quote orders, and use get_my_cart, add_to_cart, update_cart_item, remove_from_cart, clear_my_cart, get_my_orders, get_my_wishlist, and toggle_wishlist to manage only the signed-in user's own account."
+              : "RAPPI Sports Hub MCP Server (Storefront). Prices are in NAD (N$). Use search_products, get_product, check_stock, list_categories, get_checkout_quote, track_order, get_store_info, and request_teamwear_quote.";
 
         return finish(
           okResponse(id, {
@@ -248,7 +254,7 @@ export async function dispatchMcpMessage(
       }
 
       case "tools/list": {
-        const tools = listVisibleTools(meta.scope);
+        const tools = listVisibleTools(meta.scope, Boolean(meta.user?.id));
         summary = `${tools.length} tools`;
         return finish(okResponse(id, { tools }), true);
       }
@@ -272,7 +278,11 @@ export async function dispatchMcpMessage(
 
         const allowAdminWrites = meta.allowAdminWrites ?? isAdminWritesAllowed();
         const allowDestructive = meta.allowDestructive ?? isDestructiveAllowed();
-        const gate = canRunTool(tool, meta.scope, { allowAdminWrites, allowDestructive });
+        const gate = canRunTool(tool, meta.scope, {
+          hasUser: Boolean(meta.user?.id),
+          allowAdminWrites,
+          allowDestructive,
+        });
         if (!gate.allowed) {
           return finish(
             okResponse(id, {
@@ -287,6 +297,7 @@ export async function dispatchMcpMessage(
 
         const ctx: McpToolContext = {
           scope: meta.scope,
+          user: meta.user,
           clientName: meta.clientName,
           origin: meta.origin,
           requestIp: meta.requestIp,
@@ -511,6 +522,7 @@ export async function handleMcpPost(
   const ip = requestIp(req);
   const dispatchMeta: DispatchMeta = {
     scope: auth.scope,
+    user: auth.user,
     clientName,
     origin,
     requestIp: ip,
