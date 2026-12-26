@@ -2,18 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ArrowRight,
-  CheckCircle2,
-  Eye,
-  Lock,
-  Moon,
-  ShieldCheck,
-  Sparkles,
-  SquarePen,
-  Sun,
-  X,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, Eye, Lock, ShieldCheck, SquarePen, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import type { AiClientBrand } from "@/lib/mcp/oauth-clients";
 import { createClient } from "@/lib/supabase/client";
 import { AiClientIcon } from "./ai-client-icon";
@@ -35,6 +27,11 @@ export type AuthorizeCardProps = {
   };
 };
 
+/**
+ * Native RAPPI Sports Hub OAuth 2.1 consent screen.
+ * Uses the storefront's white surface, Oswald display headings, Inter body copy,
+ * transparent RAPPI logos, RAPPI logo green (#58b82c) pill CTAs, and real AI brand SVGs.
+ */
 export function AuthorizeCard({
   brand,
   userEmail,
@@ -44,12 +41,11 @@ export function AuthorizeCard({
   oauthParams,
 }: AuthorizeCardProps) {
   const router = useRouter();
-  const [dark, setDark] = useState(false);
   const [busy, setBusy] = useState<"allow" | "deny" | "login" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [previewNote, setPreviewNote] = useState<string | null>(null);
 
-  // Inline sign-in state when user arrives logged out
+  // Inline sign-in when the user arrives signed out (preserves all OAuth query params)
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -58,35 +54,35 @@ export function AuthorizeCard({
     ? [
         {
           icon: Eye,
-          title: "See your RAPPI store & reports",
-          body: "Catalogue, live stock, paid sales summaries, customer orders, and low-stock alerts.",
+          title: "Catalogue, stock & store reports",
+          body: "Browse products, live per-size stock, paid sales summaries, orders, and low-stock alerts.",
         },
         {
           icon: SquarePen,
-          title: "Make changes you approve",
-          body: "Update products, orders, or sync workflows. Every write asks for your approval first.",
+          title: "Approved store updates",
+          body: "Update products, orders, or sync workflows only when you confirm the action in chat.",
         },
         {
           icon: ShieldCheck,
-          title: "Guardrails stay on",
+          title: "Guardrails stay enforced",
           body: "Permanent deletes remain blocked by server policy and sensitive fields stay redacted.",
         },
       ]
     : [
         {
           icon: Eye,
-          title: "Browse RAPPI & your account",
+          title: "Browse RAPPI & your orders",
           body: "Search products, live per-size stock, prices in NAD, checkout quotes, and order tracking.",
         },
         {
           icon: SquarePen,
-          title: "Make requests you approve",
-          body: "Prepare shopping quotes and submit teamwear quote requests only when you confirm.",
+          title: "Quotes you approve",
+          body: "Build checkout or layby quotes and submit teamwear requests only after you confirm.",
         },
         {
           icon: ShieldCheck,
-          title: "Checkout stays protected",
-          body: "AI cannot charge your card or change your account password. You stay in control.",
+          title: "Payments stay protected",
+          body: "AI cannot charge your card or edit your password. Disconnect anytime from your account.",
         },
       ];
 
@@ -106,7 +102,7 @@ export function AuthorizeCard({
         router.refresh();
       }
     } catch {
-      setError("Could not sign in right now. Try again.");
+      setError("Could not sign in right now. Please try again.");
     } finally {
       setBusy(null);
     }
@@ -143,258 +139,169 @@ export function AuthorizeCard({
   }
 
   return (
-    <div
-      className={`relative min-h-dvh w-full overflow-hidden transition-colors ${
-        dark ? "bg-[#0c120e] text-[#f3f6f3]" : "bg-[#f4f8f4] text-[#0f1510]"
-      }`}
-    >
-      {/* Subtle ambient emerald top-right glow matching the Connect AI visual style */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0"
-        style={{
-          background: dark
-            ? "radial-gradient(620px 420px at 85% 12%, rgba(58, 168, 86, 0.22), transparent 70%), radial-gradient(500px 360px at 10% 80%, rgba(122, 224, 58, 0.08), transparent 70%)"
-            : "radial-gradient(560px 420px at 85% 12%, rgba(164, 229, 178, 0.45), transparent 70%), radial-gradient(480px 380px at 12% 85%, rgba(206, 241, 198, 0.35), transparent 72%)",
-        }}
-      />
-
-      <div className="relative mx-auto flex min-h-dvh w-full max-w-[460px] flex-col px-6 pb-10 pt-6">
-        {/* Top brand header */}
-        <header className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-[13px] bg-[#0e1911] p-2 shadow-sm ring-1 ring-black/10">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/brand/rappi-mark.png"
-                alt="RAPPI Sports Hub"
-                className="h-full w-full object-contain"
-              />
-            </span>
-            <span className="text-[19px] font-bold tracking-[-0.03em]">
-              RAPPI<span className="text-[#1b8a42]">.</span>
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setDark((d) => !d)}
-            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-            className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
-              dark
-                ? "border-white/15 bg-white/5 text-[#d7dfd8] hover:bg-white/10"
-                : "border-black/10 bg-white/80 text-[#3c443d] shadow-xs hover:bg-white"
-            }`}
-          >
-            {dark ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
-          </button>
-        </header>
-
-        {/* Main body */}
-        <main className="mt-10 flex flex-1 flex-col">
-          <div className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.14em] text-[#1b7f40]">
-            <Sparkles className="h-4 w-4 text-[#1b8a42]" />
+    <div className="flex flex-1 flex-col items-center justify-center bg-[var(--bg)] px-4 py-10 sm:px-6 sm:py-14">
+      <div className="w-full max-w-[440px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-soft)] sm:p-8">
+        {/* Transparent RAPPI Sports Hub store lockup */}
+        <div className="flex flex-col items-center text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/logo-dark.png"
+            alt="RAPPI SPORTS HUB"
+            className="h-14 w-auto object-contain"
+          />
+          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent)]">
             Connect AI
-          </div>
-
-          <h1 className="mt-3 text-[34px] font-bold leading-[1.08] tracking-[-0.035em]">
+          </p>
+          <h1 className="mt-2 font-[family-name:var(--font-oswald)] text-[2rem] font-bold uppercase leading-[1.04] tracking-tight text-[var(--text-secondary)] sm:text-[2.25rem]">
             Allow {brand.name} to use RAPPI?
           </h1>
+          <p className="mt-2.5 text-sm leading-relaxed text-[var(--muted)]">
+            {userEmail ? (
+              <>
+                Signed in as <strong className="font-semibold text-[var(--text)]">{userEmail}</strong>.{" "}
+                {brand.name} will act as you.
+              </>
+            ) : (
+              <>
+                Sign in to your RAPPI account to connect{" "}
+                <strong className="font-semibold text-[var(--text)]">{brand.name}</strong>.
+              </>
+            )}
+          </p>
+        </div>
 
-          {userEmail ? (
-            <p className={`mt-3.5 text-[15px] leading-relaxed ${dark ? "text-[#a4b0a6]" : "text-[#4e5750]"}`}>
-              Signed in as{" "}
-              <strong className={dark ? "font-semibold text-white" : "font-semibold text-[#0f1510]"}>
-                {userEmail}
-              </strong>
-              . {brand.name} will act as you.
-            </p>
-          ) : (
-            <p className={`mt-3.5 text-[15px] leading-relaxed ${dark ? "text-[#a4b0a6]" : "text-[#4e5750]"}`}>
-              Sign in to your RAPPI Sports Hub account to connect{" "}
-              <strong className={dark ? "font-semibold text-white" : "font-semibold text-[#0f1510]"}>
-                {brand.name}
-              </strong>
-              .
-            </p>
-          )}
-
-          {/* Signature green accent bar */}
-          <div className="mt-5 h-[3.5px] w-14 rounded-full bg-[#1b8a42]" />
-
-          {/* Hero Connection Pill Card: [RAPPI] × [AI Client] */}
-          <div
-            className={`mt-6 flex items-center gap-4 rounded-[20px] border p-4 shadow-[0_6px_22px_-12px_rgba(14,20,14,0.14)] ${
-              dark
-                ? "border-white/12 bg-white/[0.05]"
-                : "border-black/[0.08] bg-white"
-            }`}
-          >
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#0e1911] p-2.5 shadow-xs">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/brand/rappi-mark.png"
-                  alt="RAPPI"
-                  className="h-full w-full object-contain"
-                />
-              </span>
-              <X
-                className={`h-4 w-4 ${dark ? "text-[#6f7b71]" : "text-[#8b948c]"}`}
-                strokeWidth={2}
-                aria-hidden
-              />
-              <span
-                className={`flex h-12 w-12 items-center justify-center rounded-[14px] border ${
-                  dark ? "border-white/10 bg-white/[0.06] text-white" : "border-black/[0.06] bg-[#fafbfa] text-[#0f1510]"
-                }`}
-              >
-                <AiClientIcon brand={brand.id} className="h-8 w-8" />
-              </span>
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[17px] font-semibold leading-tight tracking-[-0.015em]">
-                {brand.name}
-              </p>
-              <p className={`mt-0.5 truncate text-[13.5px] ${dark ? "text-[#95a297]" : "text-[#606a62]"}`}>
-                Returns to {brand.returnHost}
-              </p>
-            </div>
+        {/* Transparent RAPPI R mark × Real AI client logo */}
+        <div className="mt-6 flex items-center gap-4 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-3.5">
+          <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/rappi-mark-dark.png"
+              alt="RAPPI Sports Hub"
+              className="h-9 w-9 object-contain"
+            />
+            <X className="h-4 w-4 text-[var(--muted-2)]" strokeWidth={2} aria-hidden />
+            <span className="flex h-9 w-9 items-center justify-center text-[var(--text)]">
+              <AiClientIcon brand={brand.id} className="h-8 w-8" />
+            </span>
           </div>
-
-          {error ? (
-            <div className="mt-4 rounded-2xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
-              {error}
-            </div>
-          ) : null}
-
-          {previewNote ? (
-            <div className="mt-4 rounded-2xl border border-[#1b8a42]/25 bg-[#1b8a42]/10 px-4 py-3 text-sm text-[#145c2c]">
-              {previewNote}
-            </div>
-          ) : null}
-
+          <div className="min-w-0 flex-1 border-l border-[var(--border)] pl-3.5">
+            <p className="truncate text-sm font-semibold text-[var(--text)]">{brand.name}</p>
+            <p className="truncate text-xs text-[var(--muted)]">Returns to {brand.returnHost}</p>
+          </div>
           {userEmail ? (
-            <>
-              {/* Permission items */}
-              <ul className="mt-7 flex flex-col gap-5">
-                {permissions.map((perm) => {
-                  const Icon = perm.icon;
-                  return (
-                    <li key={perm.title} className="flex items-start gap-3.5">
-                      <Icon
-                        className="mt-0.5 h-5 w-5 shrink-0 text-[#1b8a42]"
-                        strokeWidth={1.85}
-                        aria-hidden
-                      />
-                      <div>
-                        <p className="text-[15.5px] font-semibold leading-snug tracking-[-0.01em]">
-                          {perm.title}
-                        </p>
-                        <p className={`mt-0.5 text-[14px] leading-relaxed ${dark ? "text-[#9aa79c]" : "text-[#58625a]"}`}>
-                          {perm.body}
-                        </p>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+            <span className="rounded-full bg-[var(--accent-muted)] px-2.5 py-0.5 text-[11px] font-semibold text-[#2d6e10]">
+              {isAdmin ? "Admin" : "Shopper"}
+            </span>
+          ) : null}
+        </div>
 
-              {/* Action buttons */}
-              <div className="mt-8 flex flex-col gap-3">
-                <button
-                  type="button"
-                  disabled={busy !== null}
-                  onClick={() => void submitDecision("allow")}
-                  className="flex h-[54px] w-full items-center justify-center gap-2 rounded-[16px] bg-[#0f8a4b] text-[16px] font-semibold text-white shadow-[0_12px_28px_-10px_rgba(15,138,75,0.6)] transition-all hover:bg-[#0d7a42] active:scale-[0.99] disabled:opacity-55"
-                >
-                  {busy === "allow" ? (
-                    "Authorizing…"
-                  ) : (
-                    <>
-                      Allow {brand.name}
-                      <ArrowRight className="h-4.5 w-4.5" strokeWidth={2.2} />
-                    </>
-                  )}
-                </button>
+        {error ? (
+          <p className="mt-4 rounded-xl border border-[var(--danger)]/25 bg-[var(--danger)]/5 px-3.5 py-2.5 text-sm text-[var(--danger)]">
+            {error}
+          </p>
+        ) : null}
 
-                <button
-                  type="button"
-                  disabled={busy !== null}
-                  onClick={() => void submitDecision("deny")}
-                  className={`flex h-[52px] w-full items-center justify-center rounded-[16px] border text-[15.5px] font-semibold transition-colors disabled:opacity-55 ${
-                    dark
-                      ? "border-white/15 bg-white/[0.04] text-[#e8eee9] hover:bg-white/[0.08]"
-                      : "border-black/12 bg-white/70 text-[#1d241e] hover:bg-white"
-                  }`}
-                >
-                  {busy === "deny" ? "Cancelling…" : "Deny"}
-                </button>
-              </div>
-            </>
-          ) : (
-            /* Inline Sign-In form so redirect_uri & PKCE params stay intact */
-            <form onSubmit={(e) => void handleSignIn(e)} className="mt-7 flex flex-col gap-3.5">
-              <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#58625a]">
-                Email
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className={`h-12 rounded-2xl border px-4 text-[15px] font-normal normal-case tracking-normal outline-none focus:ring-2 focus:ring-[#0f8a4b]/40 ${
-                    dark
-                      ? "border-white/15 bg-white/[0.06] text-white"
-                      : "border-black/12 bg-white text-[#0f1510]"
-                  }`}
-                />
-              </label>
-              <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#58625a]">
-                Password
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Your RAPPI password"
-                  className={`h-12 rounded-2xl border px-4 text-[15px] font-normal normal-case tracking-normal outline-none focus:ring-2 focus:ring-[#0f8a4b]/40 ${
-                    dark
-                      ? "border-white/15 bg-white/[0.06] text-white"
-                      : "border-black/12 bg-white text-[#0f1510]"
-                  }`}
-                />
-              </label>
-              <button
-                type="submit"
+        {previewNote ? (
+          <p className="mt-4 rounded-xl border border-[var(--ok-border)] bg-[var(--ok-muted)] px-3.5 py-2.5 text-sm text-[#24590d]">
+            {previewNote}
+          </p>
+        ) : null}
+
+        {userEmail ? (
+          <>
+            <ul className="mt-6 space-y-4">
+              {permissions.map((perm) => {
+                const Icon = perm.icon;
+                return (
+                  <li key={perm.title} className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-muted)] text-[var(--accent-bright)]">
+                      <Icon className="h-4 w-4" strokeWidth={2} aria-hidden />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold leading-snug text-[var(--text)]">
+                        {perm.title}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-[var(--muted)]">
+                        {perm.body}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="mt-7 flex flex-col gap-2.5">
+              <Button
+                type="button"
+                size="lg"
+                className="w-full"
                 disabled={busy !== null}
-                className="mt-2 flex h-[54px] w-full items-center justify-center gap-2 rounded-[16px] bg-[#0f8a4b] text-[16px] font-semibold text-white shadow-[0_12px_28px_-10px_rgba(15,138,75,0.6)] transition-all hover:bg-[#0d7a42] disabled:opacity-55"
+                onClick={() => void submitDecision("allow")}
               >
-                {busy === "login" ? "Signing in…" : `Sign in to connect ${brand.name}`}
-                <ArrowRight className="h-4.5 w-4.5" strokeWidth={2.2} />
-              </button>
-            </form>
-          )}
+                {busy === "allow" ? (
+                  "Authorizing…"
+                ) : (
+                  <>
+                    Allow {brand.name}
+                    <ArrowRight className="h-4 w-4" strokeWidth={2.2} aria-hidden />
+                  </>
+                )}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                className="w-full"
+                disabled={busy !== null}
+                onClick={() => void submitDecision("deny")}
+              >
+                {busy === "deny" ? "Cancelling…" : "Deny"}
+              </Button>
+            </div>
+          </>
+        ) : (
+          <form onSubmit={(e) => void handleSignIn(e)} className="mt-6 space-y-3.5">
+            <div className="space-y-1.5">
+              <Label htmlFor="oauth-email">Email</Label>
+              <Input
+                id="oauth-email"
+                type="email"
+                autoComplete="username"
+                className="h-11"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="oauth-password">Password</Label>
+              <Input
+                id="oauth-password"
+                type="password"
+                autoComplete="current-password"
+                className="h-11"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={6}
+              />
+            </div>
+            <Button type="submit" size="lg" className="mt-1 w-full" disabled={busy !== null}>
+              {busy === "login" ? "Signing in…" : `Sign in & connect ${brand.name}`}
+            </Button>
+          </form>
+        )}
 
-          {/* Footer trust & scopes note */}
-          <footer className={`mt-7 flex flex-col gap-2 text-[12.5px] leading-relaxed ${dark ? "text-[#8a968c]" : "text-[#636d65]"}`}>
-            <div className="flex items-start gap-2">
-              <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-              <span>
-                Only allow apps you trust. Disconnect any time in{" "}
-                <strong className={dark ? "font-semibold text-[#c5d0c7]" : "font-semibold text-[#3d463f]"}>
-                  Account → Connect AI
-                </strong>
-                .
-              </span>
-            </div>
-            <div className="flex items-center justify-center gap-1.5 pt-1 text-[12px]">
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1b8a42]" aria-hidden />
-              <span>Requested: {scopes.join(", ")}</span>
-            </div>
-          </footer>
-        </main>
+        <footer className="mt-6 border-t border-[var(--border)] pt-4 text-center text-xs text-[var(--muted)]">
+          <p className="flex items-center justify-center gap-1.5">
+            <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span>Only allow apps you trust. Revoke access anytime from RAPPI.</span>
+          </p>
+          <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-[var(--muted-2)]">
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden />
+            <span>Scopes: {scopes.join(", ")}</span>
+          </p>
+        </footer>
       </div>
     </div>
   );
