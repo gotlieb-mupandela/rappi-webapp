@@ -1064,6 +1064,31 @@ export function McpDashboard({ initial }: { initial: AdminMcpSnapshot }) {
               <code className="font-mono text-black">MCP_ADMIN_TOKEN</code> on the server.
             </p>
 
+            <div className="mt-4 rounded-2xl border border-[#1b8a42]/20 bg-[#f4fbf0] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="text-sm font-semibold text-[#145c2c]">OAuth 2.1 + PKCE (Connect AI)</span>
+                  <p className="mt-0.5 text-xs text-[#3f5e44]">
+                    Use <code className="font-mono text-black">{endpointBase.replace(/\/$/, "")}/mcp/oauth</code> in Claude or ChatGPT to open the branded RAPPI consent screen automatically.
+                  </p>
+                </div>
+                <CopyButton value={`${endpointBase.replace(/\/$/, "")}/mcp/oauth`} label="Copy OAuth URL" />
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {(["claude", "chatgpt", "gemini", "grok"] as const).map((client) => (
+                  <a
+                    key={client}
+                    href={`/oauth/authorize?preview=${client}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-full border border-[#1b8a42]/25 bg-white px-3 py-1 text-xs font-semibold capitalize text-[#145c2c] hover:bg-[#e8f6df]"
+                  >
+                    Preview {client === "chatgpt" ? "ChatGPT" : client} screen
+                  </a>
+                ))}
+              </div>
+            </div>
+
             <div className="mt-4 rounded-2xl bg-[#f7f8f5] p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-black">Server status</span>

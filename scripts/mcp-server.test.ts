@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import test, { afterEach } from "node:test";
 import { MCP_APP_MIME_TYPE, MCP_APP_URIS } from "../lib/mcp/apps";
@@ -8,6 +9,17 @@ import {
   updatePolicyState,
   verifyAdminToken,
 } from "../lib/mcp/config";
+import {
+  authorizationServerMetadata,
+  exchangeAuthorizationCode,
+  issueAuthorizationCode,
+  protectedResourceMetadata,
+  registerOAuthClient,
+  resolveOAuthClient,
+  verifyAccessToken,
+  verifyRefreshToken,
+} from "../lib/mcp/oauth";
+import { resolveAiClientBrand } from "../lib/mcp/oauth-clients";
 import {
   handleMcpDelete,
   handleMcpGet,
@@ -552,4 +564,117 @@ test("Local stdio transport (scripts/mcp-stdio.ts) speaks clean newline-delimite
   assert.equal(first.result.serverInfo.name, "rappi-sports-hub");
   assert.equal(second.id, 2);
   assert.equal(second.result.structuredContent.store.name, "RAPPI Sports Hub");
+});
+
+test("OAuth 2.1 discovery, DCR, PKCE S256 token exchange, replay protection, /mcp/oauth enforcement, and AI client brand detection", async () => {
+  // 1. Brand detection for Claude, ChatGPT, Gemini, Grok.
+  assert.equal(resolveAiClientBrand({ redirectUri: "https://claude.ai/api/mcp/auth_callback" }).id, "claude");
+  assert.equal(resolveAiClientBrand({ redirectUri: "https://chatgpt.com/connector_platform_oauth_redirect" }).id, "chatgpt");
+  assert.equal(resolveAiClientBrand({ redirectUri: "https://gemini.google.com/oauth/callback" }).id, "gemini");
+  assert.equal(resolveAiClientBrand({ redirectUri: "https://grok.com/oauth/callback" }).id, "grok");
+  assert.equal(resolveAiClientBrand({ clientName: "ChatGPT Connector", redirectUri: "http://localhost:6274/cb" }).id, "chatgpt");
+
+  // 2. RFC 9728 & RFC 8414 metadata.
+  const prm = protectedResourceMetadata("/mcp/oauth", "https://www.rappisportshub.com");
+  assert.equal(prm.resource, "https://www.rappisportshub.com/mcp/oauth");
+  assert.deepEqual(prm.authorization_servers, ["https://www.rappisportshub.com"]);
+  const asm = authorizationServerMetadata("https://www.rappisportshub.com");
+  assert.equal(asm.authorization_endpoint, "https://www.rappisportshub.com/oauth/authorize");
+  assert.equal(asm.token_endpoint, "https://www.rappisportshub.com/oauth/token");
+  assert.equal(asm.registration_endpoint, "https://www.rappisportshub.com/oauth/register");
+  assert.deepEqual(asm.code_challenge_methods_supported, ["S256"]);
+
+  // 3. Dynamic Client Registration (RFC 7591).
+  const badDcr = registerOAuthClient({ client_name: "Evil", redirect_uris: ["javascript:alert(1)"] });
+  assert.equal(badDcr.ok, false);
+
+  const dcr = registerOAuthClient({
+    client_name: "Claude",
+    redirect_uris: ["https://claude.ai/api/mcp/auth_callback"],
+  });
+  assert.equal(dcr.ok, true);
+  if (!dcr.ok) return;
+
+  assert.equal(resolveOAuthClient(dcr.client_id, "https://claude.ai/api/mcp/auth_callback").ok, true);
+  assert.equal(resolveOAuthClient(dcr.client_id, "https://evil.example/cb").ok, false);
+
+  // 4. PKCE S256 code issue + exchange + replay protection.
+  const verifier = "rappi_pkce_verifier_0123456789abcdefghijklmnopqrstuvwxyz_ABCDEF";
+  const challenge = createHash("sha256").update(verifier, "ascii").digest("base64url");
+  const code = issueAuthorizationCode({
+    uid: "user-admin-1",
+    email: "gotliebinvestment@gmail.com",
+    role: "admin",
+    client_id: dcr.client_id,
+    client_name: "Claude",
+    redirect_uri: "https://claude.ai/api/mcp/auth_callback",
+    code_challenge: challenge,
+    scopes: ["openid", "email", "profile", "rappi:shop", "rappi:admin", "offline_access"],
+    resource: "https://www.rappisportshub.com/mcp/oauth",
+  });
+
+  // Wrong PKCE verifier fails.
+  const wrongPkce = exchangeAuthorizationCode({
+    code,
+    clientId: dcr.client_id,
+    redirectUri: "https://claude.ai/api/mcp/auth_callback",
+    codeVerifier: "wrong_verifier_0123456789abcdefghijklmnopqrstuvwxyz_WRONG",
+  });
+  assert.equal(wrongPkce.ok, false);
+
+  // Correct verifier succeeds.
+  const tokens = exchangeAuthorizationCode({
+    code,
+    clientId: dcr.client_id,
+    redirectUri: "https://claude.ai/api/mcp/auth_callback",
+    codeVerifier: verifier,
+  });
+  assert.equal(tokens.ok, true);
+  if (!tokens.ok) return;
+  assert.ok(verifyAccessToken(tokens.access_token));
+  assert.ok(verifyRefreshToken(tokens.refresh_token));
+
+  // Replaying the same authorization code fails.
+  const replay = exchangeAuthorizationCode({
+    code,
+    clientId: dcr.client_id,
+    redirectUri: "https://claude.ai/api/mcp/auth_callback",
+    codeVerifier: verifier,
+  });
+  assert.equal(replay.ok, false);
+
+  // 5. /mcp/oauth enforces 401 + RFC 9728 WWW-Authenticate header when unauthenticated,
+  //    and unlocks admin tools when presenting the OAuth admin Bearer token.
+  const unauthOAuth = await handleMcpPost(
+    new Request("http://127.0.0.1:43123/mcp/oauth", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+    }),
+    { requireAuth: true, resourcePath: "/mcp/oauth" },
+  );
+  assert.equal(unauthOAuth.status, 401);
+  assert.match(
+    unauthOAuth.headers.get("www-authenticate") ?? "",
+    /resource_metadata="https?:\/\/[^"]+\/\.well-known\/oauth-protected-resource\/mcp\/oauth"/,
+  );
+
+  const authedOAuth = await handleMcpPost(
+    new Request("http://127.0.0.1:43123/mcp/oauth", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json",
+        authorization: `Bearer ${tokens.access_token}`,
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" }),
+    }),
+    { requireAuth: true, resourcePath: "/mcp/oauth" },
+  );
+  assert.equal(authedOAuth.status, 200);
+  const authedTools = (
+    (await authedOAuth.json()) as { result: { tools: Array<{ name: string }> } }
+  ).result.tools.map((t) => t.name);
+  assert.ok(authedTools.includes("admin_sales_summary"));
+  assert.ok(authedTools.includes("search_products"));
 });

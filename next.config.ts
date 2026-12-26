@@ -71,7 +71,7 @@ const nextConfig: NextConfig = {
         headers: securityHeaders(),
       },
       // Keep URLs containing payment references, sign-in codes or coupons private.
-      ...["/checkout/:path*", "/auth/:path*", "/c/:path*", "/opening/unsubscribe"].map((source) => ({
+      ...["/checkout/:path*", "/auth/:path*", "/oauth/:path*", "/c/:path*", "/opening/unsubscribe"].map((source) => ({
         source,
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },

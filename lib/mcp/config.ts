@@ -1,6 +1,7 @@
 import "server-only";
 
 import { timingSafeEqual } from "node:crypto";
+import { verifyAccessToken, type AccessTokenPayload } from "./oauth";
 import type { McpRisk, McpScope } from "./types";
 
 export type McpPolicyState = {
@@ -89,26 +90,36 @@ export function extractRequestToken(headers: Headers): string | null {
   return apiKey || null;
 }
 
+export type ResolvedAuth =
+  | { ok: true; scope: McpScope; oauth?: AccessTokenPayload }
+  | { ok: false; status: 401 | 403; error: string };
+
 export function resolveRequestAuth(
   headers: Headers,
-  env?: Record<string, string | undefined>,
-): { ok: true; scope: McpScope } | { ok: false; status: 401 | 403; error: string } {
+  opts?: { requireAuth?: boolean; env?: Record<string, string | undefined> },
+): ResolvedAuth {
+  const env = opts?.env;
   const supplied = extractRequestToken(headers);
   if (supplied) {
     if (verifyAdminToken(supplied, env)) {
       return { ok: true, scope: "admin" };
     }
+    const oauth = verifyAccessToken(supplied, env);
+    if (oauth) {
+      const isAdminScope = oauth.role === "admin" && oauth.scopes.includes("rappi:admin");
+      return { ok: true, scope: isAdminScope ? "admin" : "public", oauth };
+    }
     return {
       ok: false,
       status: 401,
-      error: "Invalid MCP bearer token or API key.",
+      error: "Invalid or expired MCP bearer token.",
     };
   }
-  if (!isPublicMcpEnabled()) {
+  if (opts?.requireAuth || !isPublicMcpEnabled()) {
     return {
       ok: false,
       status: 401,
-      error: "Public MCP access is disabled. Supply an Authorization: Bearer token.",
+      error: "Sign in with RAPPI OAuth 2.1 or pass an Authorization: Bearer token.",
     };
   }
   return { ok: true, scope: "public" };

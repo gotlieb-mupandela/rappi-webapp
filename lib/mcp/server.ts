@@ -12,6 +12,7 @@ import {
   isToolEnabled,
   resolveRequestAuth,
 } from "./config";
+import { oauthIssuer } from "./oauth";
 import { findPrompt, listPromptsForScope } from "./prompts";
 import { listResources, listResourceTemplates, readResource } from "./resources";
 import { STOREFRONT_TOOLS } from "./storefront-tools";
@@ -445,7 +446,10 @@ export async function handleMcpDelete(req: Request): Promise<Response> {
   return new Response(null, { status: 204, headers: corsHeaders(req) });
 }
 
-export async function handleMcpPost(req: Request): Promise<Response> {
+export async function handleMcpPost(
+  req: Request,
+  opts?: { requireAuth?: boolean; resourcePath?: string },
+): Promise<Response> {
   if (!isAllowedOrigin(req)) {
     return new Response(
       JSON.stringify(errResponse(null, JSON_RPC_ERRORS.INVALID_REQUEST, "Origin not allowed.")),
@@ -454,11 +458,11 @@ export async function handleMcpPost(req: Request): Promise<Response> {
   }
 
   const sessionId = req.headers.get("mcp-session-id");
-  const clientName = detectClientName(req.headers, sessionId);
-  const auth = resolveRequestAuth(req.headers);
+  const baseClientName = detectClientName(req.headers, sessionId);
+  const auth = resolveRequestAuth(req.headers, { requireAuth: opts?.requireAuth });
   if (!auth.ok) {
     recordMcpCall({
-      client: clientName,
+      client: baseClientName,
       scope: "public",
       method: "auth",
       target: null,
@@ -468,17 +472,22 @@ export async function handleMcpPost(req: Request): Promise<Response> {
       statusCode: auth.status,
       error: auth.error,
     });
+    const reqUrl = new URL(req.url);
+    const issuer = oauthIssuer(reqUrl.origin);
+    const resPath = opts?.resourcePath ?? reqUrl.pathname;
+    const metaUrl = `${issuer}/.well-known/oauth-protected-resource${resPath === "/" ? "" : resPath}`;
     return new Response(
       JSON.stringify(errResponse(null, JSON_RPC_ERRORS.INVALID_REQUEST, auth.error)),
       {
         status: auth.status,
         headers: corsHeaders(req, {
           "Content-Type": "application/json; charset=utf-8",
-          "WWW-Authenticate": 'Bearer realm="rappi-mcp"',
+          "WWW-Authenticate": `Bearer realm="rappi-mcp", resource_metadata="${metaUrl}"`,
         }),
       },
     );
   }
+  const clientName = auth.oauth?.client_name || baseClientName;
 
   const rawText = await req.text();
   if (Buffer.byteLength(rawText, "utf8") > MAX_BODY_BYTES) {
