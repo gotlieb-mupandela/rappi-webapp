@@ -20,7 +20,7 @@ const config = {
   // `npm run build` uses webpack (see package.json): Turbopack inlines the
   // data/*.json catalogue into every route chunk, which takes the Worker far
   // past Cloudflare's script size limit.
-  buildCommand: "npm run build",
+  buildCommand: "CF_WORKER_BUILD=1 npm run build",
 };
 
 export default config;

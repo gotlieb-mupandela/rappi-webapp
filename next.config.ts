@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import { securityHeaders } from "./lib/security-headers";
 
@@ -21,6 +22,20 @@ const nextConfig: NextConfig = {
   },
   // Dev binds to 0.0.0.0; browsers hit 127.0.0.1 / localhost — allow HMR + assets.
   allowedDevOrigins: ["127.0.0.1", "localhost"],
+  // Cloudflare build only (Vercel is unchanged). The catalogue is imported from two server layers, and webpack would inline a
+  // full copy in each. Load it with require() instead so the Cloudflare Worker
+  // holds one copy and stays under the 64 MiB script limit.
+  webpack(config, { isServer, nextRuntime }) {
+    if (process.env.CF_WORKER_BUILD === "1" && isServer && nextRuntime === "nodejs") {
+      const catalog = path.join(process.cwd(), "data", "products.json");
+      config.externals = [
+        ...(Array.isArray(config.externals) ? config.externals : [config.externals]),
+        ({ request }: { request?: string }, callback: (err?: null, result?: string) => void) =>
+          request === "@/data/products.json" ? callback(null, `commonjs ${catalog}`) : callback(),
+      ];
+    }
+    return config;
+  },
   images: {
     // All images are resized by wsrv (lib/site-image-loader.ts), not Vercel Image
     // Optimization, which counts every transformation against the plan quota.
