@@ -46,7 +46,10 @@ function LoginForm() {
   const configured = isSupabaseConfigured();
   const useGoogleIdentity =
     configured && isGoogleIdentityConfigured() && !nativeApp && !user && !googleUnavailable;
-  const hasGoogle = useGoogleIdentity || (configured && nativeApp);
+  // Redirect sign-in (Supabase OAuth) for the app, and on the web whenever Google's
+  // one-tap button can't run: no client ID in this build, or this origin isn't allowed.
+  const redirectGoogle = configured && (nativeApp || (!user && !useGoogleIdentity));
+  const hasGoogle = useGoogleIdentity || redirectGoogle;
   const showEmailForm = emailOpen || !hasGoogle;
 
   useEffect(() => {
@@ -97,7 +100,6 @@ function LoginForm() {
   }
 
   async function onGoogle() {
-    if (!isNativeApp()) return;
     if (!configured) {
       toast.error(t("login.supabaseRequired"));
       return;
@@ -235,14 +237,10 @@ function LoginForm() {
               locale={market === "eu" ? "fr" : "en"}
               disabled={googleLoading || loading}
               onCredential={onGoogleCredential}
-              onUnavailable={() => {
-                setGoogleUnavailable(true);
-                setEmailOpen(true);
-                toast.error(t("login.authError"));
-              }}
+              onUnavailable={() => setGoogleUnavailable(true)}
             />
           ) : null}
-          {configured && nativeApp ? (
+          {redirectGoogle ? (
             <Button
               type="button"
               variant="outline"
