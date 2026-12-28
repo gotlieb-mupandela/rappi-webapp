@@ -1,19 +1,24 @@
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
-import staticAssetsIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/static-assets-incremental-cache";
+import kvIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/kv-incremental-cache";
+import { withRegionalCache } from "@opennextjs/cloudflare/overrides/incremental-cache/regional-cache";
+import doQueue from "@opennextjs/cloudflare/overrides/queue/do-queue";
+import queueCache from "@opennextjs/cloudflare/overrides/queue/queue-cache";
+import d1NextTagCache from "@opennextjs/cloudflare/overrides/tag-cache/d1-next-tag-cache";
 
 /**
  * Cloudflare Workers build (OpenNext). Vercel ignores this file.
- *
- * Temporary-site setup: prebuilt pages ship as static assets, so a deploy makes
- * no Workers KV writes (each one used ~400 of the free plan's daily allowance,
- * which made deploys fail). Pages refresh only on the next deploy.
- *
- * Before this serves the real store, go back to the KV incremental cache, D1 tag
- * cache and Durable Object queue (see git history; the bindings are still in
- * wrangler.jsonc) so prices and stock refresh by themselves.
+ * The account is on Workers Paid, which has no daily caps (usage past the
+ * monthly allowance is billed, never blocked).
+ * - Saved pages and unstable_cache data live in Workers KV, fronted by the
+ *   per-location Cache API so most page views make no KV read at all.
+ * - revalidateTag("catalog") is tracked in D1.
+ * - Background page refreshes go through a Durable Object queue; queueCache
+ *   drops duplicate refreshes of the same page.
  */
 const cloudflareConfig = defineCloudflareConfig({
-  incrementalCache: staticAssetsIncrementalCache,
+  incrementalCache: withRegionalCache(kvIncrementalCache, { mode: "long-lived" }),
+  tagCache: d1NextTagCache,
+  queue: queueCache(doQueue),
 });
 
 const config = {
