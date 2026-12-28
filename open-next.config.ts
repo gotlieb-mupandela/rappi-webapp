@@ -20,7 +20,9 @@ const config = {
   // `npm run build` uses webpack (see package.json): Turbopack inlines the
   // data/*.json catalogue into every route chunk, which takes the Worker far
   // past Cloudflare's script size limit.
-  buildCommand: "CF_WORKER_BUILD=1 npm run build",
+  // Images come from the Worker itself until rappisportshub.com points here.
+  buildCommand:
+    "CF_WORKER_BUILD=1 NEXT_PUBLIC_IMAGE_ORIGIN=https://rappi-store.gotliebinvestment-077.workers.dev npm run build",
 };
 
 export default config;

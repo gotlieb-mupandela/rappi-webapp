@@ -4,6 +4,9 @@ import { CANONICAL_SITE_ORIGIN } from "./meta/site"; // relative: next.config.ts
 const REMOTE = /^https?:\/\//i;
 const SITE_TILE = /^\/joma-tiles\//;
 
+/** Where wsrv fetches this site's own images. Cloudflare builds set it to the Worker's address. */
+export const IMAGE_ORIGIN = (process.env.NEXT_PUBLIC_IMAGE_ORIGIN || CANONICAL_SITE_ORIGIN).replace(/\/$/, "");
+
 /** Host the browser requests for resized remote product photos. */
 export const PRODUCT_IMAGE_PROXY_HOST = "wsrv.nl";
 
@@ -22,7 +25,7 @@ export function usesProductImageLoader(src: string) {
 export function productImageLoader({ src, width, quality }: ImageLoaderProps) {
   if (!usesProductImageLoader(src)) return src;
   const params = new URLSearchParams({
-    url: SITE_TILE.test(src) ? `${CANONICAL_SITE_ORIGIN}${src}` : src,
+    url: SITE_TILE.test(src) ? `${IMAGE_ORIGIN}${src}` : src,
     w: String(Math.min(Math.max(width || 640, 64), 1280)),
     output: "webp",
     q: String(quality ?? 75),

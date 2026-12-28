@@ -1,8 +1,7 @@
 "use client";
 
 import type { ImageLoaderProps } from "next/image";
-import { CANONICAL_SITE_ORIGIN } from "@/lib/meta/site";
-import { productImageLoader, usesProductImageLoader } from "@/lib/product-image-loader";
+import { IMAGE_ORIGIN, productImageLoader, usesProductImageLoader } from "@/lib/product-image-loader";
 
 /**
  * Site-wide next/image loader (next.config.ts images.loaderFile).
@@ -20,7 +19,7 @@ export default function siteImageLoader(props: ImageLoaderProps) {
   if (src.startsWith("/christmas/")) return src;
   if (src.startsWith("/") && !src.startsWith("//")) {
     if (process.env.NODE_ENV === "development") return src;
-    return productImageLoader({ ...props, src: `${CANONICAL_SITE_ORIGIN}${src}` });
+    return productImageLoader({ ...props, src: `${IMAGE_ORIGIN}${src}` });
   }
   return src;
 }
