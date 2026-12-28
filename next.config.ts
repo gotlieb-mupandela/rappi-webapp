@@ -22,9 +22,9 @@ const nextConfig: NextConfig = {
   },
   // Dev binds to 0.0.0.0; browsers hit 127.0.0.1 / localhost — allow HMR + assets.
   allowedDevOrigins: ["127.0.0.1", "localhost"],
-  // Cloudflare build only (Vercel is unchanged). The catalogue is imported from two server layers, and webpack would inline a
-  // full copy in each. Load it with require() instead so the Cloudflare Worker
-  // holds one copy and stays under the 64 MiB script limit.
+  // Cloudflare build only; Vercel is unchanged. Two server layers import the
+  // catalogue and webpack would inline a full copy in each. Loading it with
+  // require() keeps one copy, so the Worker stays under the 64 MiB limit.
   webpack(config, { isServer, nextRuntime }) {
     if (process.env.CF_WORKER_BUILD === "1" && isServer && nextRuntime === "nodejs") {
       const catalog = path.join(process.cwd(), "data", "products.json");
