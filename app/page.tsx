@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { HomeHero } from "@/components/home-hero";
 import { HomePicks } from "@/components/home-picks";
 import { HomeTeamwear } from "@/components/home-teamwear";
+import { NewYearHomeBanner } from "@/components/new-year";
 import { isChristmasSeason } from "@/lib/christmas";
 import { getChristmasHeroTiles, getHomepageChristmasPool } from "@/lib/christmas-catalog";
 import { homeSeason } from "@/lib/home-picks";
@@ -44,6 +45,7 @@ export default async function HomePage() {
         hybridCover="/brand/hub-hybrid-editorial.jpg"
         christmasTiles={heroChristmasTiles}
       />
+      <NewYearHomeBanner />
       <HomePicks season={season} products={picks} />
       <HomeTeamwear />
     </>

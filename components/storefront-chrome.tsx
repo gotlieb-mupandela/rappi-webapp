@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { BlackFridayStrip } from "@/components/black-friday";
+import { NewYearTopStrip } from "@/components/new-year";
 import { OpeningPopup } from "@/components/opening-popup";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -37,6 +38,7 @@ export function StorefrontChrome({
       <a href="#main" className="skip-link">
         {t("skip")}
       </a>
+      <NewYearTopStrip />
       <BlackFridayStrip />
       <Suspense fallback={null}>
         <SiteHeader taxonomy={taxonomy} />
