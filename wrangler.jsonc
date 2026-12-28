@@ -11,6 +11,8 @@
     "binding": "ASSETS"
   },
   "observability": { "enabled": true },
+  // Keep variables added in the Cloudflare dashboard; a deploy deletes them otherwise.
+  "keep_vars": true,
   // The maps for this bundle are over Cloudflare's 60 MiB limit, which fails the deploy.
   "upload_source_maps": false,
   "services": [
