@@ -415,3 +415,24 @@ a:hover .brand-logo {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* New Year confetti: small, decorative, off for reduced motion */
+.ny-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ny-confetti i {
+  position: absolute; top: -12px; display: block; border-radius: 1px; opacity: 0.9;
+  animation: ny-fall var(--d, 6s) linear var(--delay, 0s) infinite;
+}
+.ny-confetti-burst { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
+.ny-confetti-burst i {
+  position: absolute; top: -16px; display: block; border-radius: 1px;
+  animation: ny-fall var(--d, 3s) cubic-bezier(0.25, 0.6, 0.5, 1) var(--delay, 0s) 1 forwards;
+}
+@keyframes ny-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: 1; }
+  100% { transform: translate3d(var(--x, 20px), var(--fall, 220px), 0) rotate(var(--r, 540deg)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-confetti i { animation: none; top: var(--rest, 50%); }
+  .ny-confetti-burst { display: none; }
+}
