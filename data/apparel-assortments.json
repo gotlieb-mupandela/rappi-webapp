@@ -5347,22 +5347,6 @@
       ]
     },
     {
-      "code": "400379.100",
-      "pack_size": 50,
-      "curves": [
-        {
-          "size": "S01",
-          "pieces": 50,
-          "split": [
-            {
-              "size": "ONE SIZE",
-              "qty": 50
-            }
-          ]
-        }
-      ]
-    },
-    {
       "code": "400379.700",
       "pack_size": 50,
       "curves": [
@@ -41470,6 +41454,50 @@
     },
     {
       "code": "SMJS2704IN",
+      "pack_size": 12,
+      "curves": [
+        {
+          "size": "S23",
+          "pieces": 12,
+          "split": [
+            {
+              "size": "31",
+              "qty": 1
+            },
+            {
+              "size": "32",
+              "qty": 1
+            },
+            {
+              "size": "33",
+              "qty": 1
+            },
+            {
+              "size": "34",
+              "qty": 1
+            },
+            {
+              "size": "35",
+              "qty": 2
+            },
+            {
+              "size": "36",
+              "qty": 2
+            },
+            {
+              "size": "37",
+              "qty": 2
+            },
+            {
+              "size": "38",
+              "qty": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "SMJS2709IN",
       "pack_size": 12,
       "curves": [
         {
