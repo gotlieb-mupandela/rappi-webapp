@@ -1,48 +1,13 @@
 import "server-only";
 
 import { toClientProduct } from "@/lib/listing-core";
-import { metaSiteUrl } from "@/lib/meta/site";
 import { buyableSizes, isSoldOut } from "@/lib/product-stock";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getFreshCheckoutProducts } from "@/lib/supabase/catalog";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { trackingUrl } from "@/lib/tracking";
 import type { Product } from "@/lib/types";
-import type { McpToolContext, McpToolDefinition, McpToolResult } from "./types";
-
-function siteBase(origin?: string): string {
-  return (metaSiteUrl() || origin || "https://www.rappisportshub.com").replace(/\/$/, "");
-}
-
-function formatNad(n: number): string {
-  return `N$${n.toLocaleString("en-NA", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-
-function toolJson(text: string, structuredContent: Record<string, unknown>, isError = false): McpToolResult {
-  return {
-    content: [{ type: "text", text }],
-    structuredContent,
-    ...(isError ? { isError: true } : {}),
-  };
-}
-
-function requireUser(ctx: McpToolContext): { id: string; email: string } | McpToolResult {
-  if (!ctx.user?.id) {
-    return toolJson(
-      "Sign in with your RAPPI account via OAuth (/mcp/oauth) to use personal cart, wishlist, and order tools.",
-      { error: "Authentication required" },
-      true,
-    );
-  }
-  if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return toolJson("Account services are temporarily unavailable.", { error: "Database unavailable" }, true);
-  }
-  return ctx.user;
-}
+import { formatNad, requireUser, round2, siteBase, toolJson } from "./tool-helpers";
+import type { McpToolDefinition } from "./types";
 
 type CartDbRow = {
   id: string;
@@ -63,7 +28,7 @@ type CartDbRow = {
   } | null;
 };
 
-async function fetchUserCart(userId: string, base: string) {
+export async function fetchUserCart(userId: string, base: string) {
   const db = createAdminClient();
   const { data, error } = await db
     .from("cart_items")
@@ -106,7 +71,7 @@ async function fetchUserCart(userId: string, base: string) {
   };
 }
 
-async function resolveProductRowByCode(rawCode: string): Promise<{
+export async function resolveProductRowByCode(rawCode: string): Promise<{
   id: string;
   code: string;
   fresh: Product;
@@ -139,7 +104,7 @@ async function resolveProductRowByCode(rawCode: string): Promise<{
   return { id: row.id, code: row.code, fresh };
 }
 
-function matchBuyableSize(product: Product, requestedSize: string): { size: string; stock: number } | null {
+export function matchBuyableSize(product: Product, requestedSize: string): { size: string; stock: number } | null {
   const options = buyableSizes(product);
   const want = requestedSize.trim();
   if (!want) {
@@ -716,3 +681,44 @@ export const ACCOUNT_TOOLS: McpToolDefinition[] = [
     },
   },
 ];
+
+ACCOUNT_TOOLS.push({
+  name: "move_wishlist_to_cart",
+  title: "Move wishlist item to my cart",
+  description:
+    "Move a product from the signed-in user's wishlist into their cart (checks live stock and size), then remove it from the wishlist unless keep_in_wishlist is true.",
+  scope: "user",
+  risk: "write",
+  category: "account",
+  sampleArgs: { code: "UV42304D3101", size: "M", qty: 1 },
+  annotations: { title: "Wishlist to cart", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  inputSchema: {
+    type: "object",
+    required: ["code"],
+    additionalProperties: false,
+    properties: {
+      code: { type: "string", description: "SKU code from get_my_wishlist." },
+      size: { type: "string", description: "Size to buy (optional when only one size is in stock)." },
+      qty: { type: "integer", minimum: 1, maximum: 99 },
+      keep_in_wishlist: { type: "boolean", description: "Keep it saved in the wishlist too (default false)." },
+    },
+  },
+  async handler(args, ctx) {
+    const user = requireUser(ctx);
+    if ("content" in user) return user;
+    const add = ACCOUNT_TOOLS.find((t) => t.name === "add_to_cart")!;
+    const added = await add.handler({ code: args.code, size: args.size, qty: args.qty ?? 1 }, ctx);
+    if (added.isError) return added;
+    if (args.keep_in_wishlist !== true) {
+      const resolved = await resolveProductRowByCode(String(args.code ?? ""));
+      if (resolved) {
+        await createAdminClient().from("wishlist_items").delete().eq("user_id", user.id).eq("product_id", resolved.id);
+      }
+    }
+    const text = added.content[0]?.type === "text" ? added.content[0].text : "Added to your cart.";
+    return toolJson(`${text}${args.keep_in_wishlist === true ? "" : " Removed from your wishlist."}`, {
+      ...(added.structuredContent ?? {}),
+      removedFromWishlist: args.keep_in_wishlist !== true,
+    });
+  },
+});

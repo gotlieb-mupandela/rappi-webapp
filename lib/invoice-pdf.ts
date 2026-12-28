@@ -8,6 +8,7 @@ import type { Database } from "@/lib/database.types";
 import { PDF_PHOTO_COLUMN, PDF_PHOTO_SIZE, drawItemPhoto, embedItemPhotos } from "@/lib/pdf-item-photos";
 import { VERIFY_BOX_HEIGHT, drawVerifyBox } from "@/lib/pdf-verify-box";
 import { contactEmail } from "@/lib/site-contact";
+import { bankDetailLines, eftBankDetails } from "@/lib/bank-details";
 import { sizeDisplayLabel } from "@/lib/product-stock";
 
 type OrderRow = Database["public"]["Tables"]["orders"]["Row"];
@@ -328,7 +329,10 @@ export async function buildInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
   }
 
   const discountRows = invoiceDiscountRows(order, offer);
-  ensureSpace(130 + discountRows.length * 16 + VERIFY_BOX_HEIGHT + 20);
+  const bank = eftBankDetails();
+  const bankLines = bank ? bankDetailLines(bank, order.id) : [];
+  const bankHeight = bank ? 22 + Math.ceil(bankLines.length / 2) * 12 + 10 : 0;
+  ensureSpace(130 + discountRows.length * 16 + bankHeight + VERIFY_BOX_HEIGHT + 20);
   const totalsPage = page!;
   totalsPage.drawLine({
     start: { x: MARGIN, y },
@@ -360,6 +364,19 @@ export async function buildInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
   y -= 28;
   totalsPage.drawText("Paid in full. Thank you for your order.", { x: MARGIN, y, size: 9, font: regular, color: MUTED });
   y -= 16;
+  if (bank) {
+    // Banking details on every invoice (for EFT payments and refunds by reference).
+    totalsPage.drawText("Banking details (EFT)", { x: MARGIN, y, size: 9, font: bold, color: INK });
+    y -= 13;
+    const colWidth = (PAGE_WIDTH - MARGIN * 2) / 2;
+    const rows = Math.ceil(bankLines.length / 2);
+    bankLines.forEach((line, i) => {
+      const col = i < rows ? 0 : 1;
+      const row = i < rows ? i : i - rows;
+      totalsPage.drawText(pdfSafe(line), { x: MARGIN + col * colWidth, y: y - row * 12, size: 8.5, font: regular, color: MUTED });
+    });
+    y -= rows * 12 + 10;
+  }
   drawVerifyBox(totalsPage, { id: order.id, x: MARGIN, top: y, width: PAGE_WIDTH - MARGIN * 2, regular, bold });
   totalsPage.drawText(`Page ${pageNo}`, {
     x: MARGIN,

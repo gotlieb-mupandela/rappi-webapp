@@ -155,6 +155,20 @@ function verifyToken<T>(
   }
 }
 
+/** Short-lived signed links (e.g. invoice PDFs) that an AI app can hand to the shopper. */
+export type SignedDocPayload = { k: "invoice" | "layby"; id: string; u: string; exp: number };
+
+export function signDocumentLink(payload: SignedDocPayload): string {
+  return signToken("rdoc", payload);
+}
+
+export function verifyDocumentLink(raw: string | null | undefined): SignedDocPayload | null {
+  const p = verifyToken<SignedDocPayload>(raw, "rdoc");
+  if (!p || (p.k !== "invoice" && p.k !== "layby") || !p.id || !p.u) return null;
+  if (!Number.isFinite(p.exp) || p.exp * 1000 < Date.now()) return null;
+  return p;
+}
+
 const TRUSTED_REDIRECT_HOSTS = new Set([
   "claude.ai",
   "www.claude.ai",

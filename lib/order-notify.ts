@@ -51,7 +51,7 @@ export async function loadOrderEmailContext(orderId: string): Promise<OrderEmail
 
 export type NotifyResult =
   | { sent: true }
-  | { sent: false; skipped: "already_sent" | "in_progress" | "not_found" | "no_recipient" }
+  | { sent: false; skipped: "already_sent" | "in_progress" | "not_found" | "no_recipient" | "opted_out" }
   | { sent: false; error: string };
 
 /**
@@ -105,6 +105,15 @@ export async function notifyOrder(orderId: string, kind: Exclude<OrderEmailKind,
   if (!ctx) return { sent: false, skipped: "not_found" };
 
   const staff = kind === "staff_new_order";
+  // Progress updates respect the customer's email choice; cancellations and staff emails always go.
+  if ((kind === "preparing" || kind === "shipped" || kind === "delivered") && ctx.order.user_id) {
+    const { data: settings } = await createAdminClient()
+      .from("customer_settings")
+      .select("notify_email")
+      .eq("user_id", ctx.order.user_id)
+      .maybeSingle();
+    if (settings && settings.notify_email === false) return { sent: false, skipped: "opted_out" };
+  }
   const to = staff ? staffRecipients() : [ctx.order.email.trim()].filter((e) => EMAIL.test(e));
   if (!to.length) return { sent: false, skipped: "no_recipient" };
 

@@ -4,6 +4,9 @@ import { randomUUID } from "node:crypto";
 import { requestIp } from "@/lib/rate-limit";
 import { ACCOUNT_TOOLS } from "./account-tools";
 import { ADMIN_TOOLS } from "./admin-tools";
+import { CHECKOUT_TOOLS } from "./checkout-tools";
+import { DISCOVERY_TOOLS } from "./discovery-tools";
+import { SERVICE_TOOLS } from "./service-tools";
 import { MCP_APP_MIME_TYPE } from "./apps";
 import {
   canRunTool,
@@ -40,7 +43,14 @@ import {
   type McpToolDefinition,
 } from "./types";
 
-export const ALL_MCP_TOOLS: McpToolDefinition[] = [...STOREFRONT_TOOLS, ...ACCOUNT_TOOLS, ...ADMIN_TOOLS];
+export const ALL_MCP_TOOLS: McpToolDefinition[] = [
+  ...STOREFRONT_TOOLS,
+  ...DISCOVERY_TOOLS,
+  ...ACCOUNT_TOOLS,
+  ...CHECKOUT_TOOLS,
+  ...SERVICE_TOOLS,
+  ...ADMIN_TOOLS,
+];
 
 const TOOL_BY_NAME = new Map<string, McpToolDefinition>(ALL_MCP_TOOLS.map((t) => [t.name, t]));
 
@@ -223,8 +233,8 @@ export async function dispatchMcpMessage(
           meta.scope === "admin"
             ? "RAPPI Sports Hub MCP Server (Admin + Storefront). Prices are in NAD (N$). Use storefront tools for customer lookups and admin_* tools for Supabase back-office and Odoo operations."
             : meta.scope === "user"
-              ? "RAPPI Sports Hub MCP Server (Signed-in Shopper Account). Prices are in NAD (N$). Use storefront tools to browse products, check stock, and quote orders, and use get_my_cart, add_to_cart, update_cart_item, remove_from_cart, clear_my_cart, get_my_orders, get_my_wishlist, and toggle_wishlist to manage only the signed-in user's own account."
-              : "RAPPI Sports Hub MCP Server (Storefront). Prices are in NAD (N$). Use search_products, get_product, check_stock, list_categories, get_checkout_quote, track_order, get_store_info, and request_teamwear_quote.";
+              ? "RAPPI Sports Hub MCP Server (Signed-in Shopper Account). Prices are in NAD (N$). Browse with search_products, get_product, get_recommendations, browse_collections and get_size_guide. Manage the user's own cart, wishlist, addresses and profile. To buy: quote_my_cart, show the total and delivery details, get a clear yes, then checkout_my_cart with confirm=true (card returns a DPO Pay link; EFT returns FNB banking details and a reference). After the sale: get_my_orders, track_order, get_invoice, get_my_laybys, pay_layby, submit_payment_proof, cancel_order (before shipping), request_return. Never act on another person's account. Use contact_human whenever the user wants a person or a tool can't help."
+              : "RAPPI Sports Hub MCP Server (Storefront). Prices are in NAD (N$). Use search_products, get_product, check_stock, get_recommendations, browse_collections, get_size_guide, list_categories, get_checkout_quote, track_order, get_store_info, notify_back_in_stock, request_teamwear_quote and contact_human. To check out, manage a cart, or see orders, the user signs in with their RAPPI account.";
 
         return finish(
           okResponse(id, {

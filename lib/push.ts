@@ -78,6 +78,9 @@ export async function sendPushToUser(
   payload: { title: string; body: string; icon?: string; badge?: string; data?: Record<string, string> },
 ) {
   const admin = createAdminClient();
+  // Customers can switch push updates off (customer_settings, e.g. via the MCP).
+  const { data: settings } = await admin.from("customer_settings").select("notify_push").eq("user_id", userId).maybeSingle();
+  if (settings && settings.notify_push === false) return { sent: 0, removed: 0 };
   const { data, error } = await admin
     .from("push_subscriptions")
     .select("id, endpoint, expo_token, p256dh, auth, platform")
