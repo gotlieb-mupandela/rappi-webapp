@@ -1,18 +1,19 @@
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
-import kvIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/kv-incremental-cache";
-import doQueue from "@opennextjs/cloudflare/overrides/queue/do-queue";
-import d1NextTagCache from "@opennextjs/cloudflare/overrides/tag-cache/d1-next-tag-cache";
+import staticAssetsIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/static-assets-incremental-cache";
 
 /**
  * Cloudflare Workers build (OpenNext). Vercel ignores this file.
- * - Saved pages and unstable_cache data live in Workers KV (R2 is not enabled on the account).
- * - revalidateTag("catalog") is tracked in D1.
- * - Background page refreshes go through a Durable Object queue.
+ *
+ * Temporary-site setup: prebuilt pages ship as static assets, so a deploy makes
+ * no Workers KV writes (each one used ~400 of the free plan's daily allowance,
+ * which made deploys fail). Pages refresh only on the next deploy.
+ *
+ * Before this serves the real store, go back to the KV incremental cache, D1 tag
+ * cache and Durable Object queue (see git history; the bindings are still in
+ * wrangler.jsonc) so prices and stock refresh by themselves.
  */
 const cloudflareConfig = defineCloudflareConfig({
-  incrementalCache: kvIncrementalCache,
-  tagCache: d1NextTagCache,
-  queue: doQueue,
+  incrementalCache: staticAssetsIncrementalCache,
 });
 
 const config = {
