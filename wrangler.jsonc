@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Cloudflare Workers deployment of the storefront (OpenNext). Vercel ignores this file.
-  "name": "rappi-webapp",
+  "name": "rappi-store",
   "account_id": "07762275a988a9d072f1a484ed506749",
   "main": "cloudflare/worker.ts",
   "compatibility_date": "2026-11-24",
@@ -13,7 +13,7 @@
   "observability": { "enabled": true },
   "services": [
     // Self reference used by OpenNext for cache revalidation; must match "name".
-    { "binding": "WORKER_SELF_REFERENCE", "service": "rappi-webapp" }
+    { "binding": "WORKER_SELF_REFERENCE", "service": "rappi-store" }
   ],
   "kv_namespaces": [
     // Saved pages / data cache (OpenNext incremental cache).
