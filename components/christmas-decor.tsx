@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { Gift, Truck } from "lucide-react";
 import { ProductImage } from "@/components/product-image";
@@ -133,50 +132,6 @@ export function ChristmasHolidayDispatchPill() {
         </span>
       </span>
     </Link>
-  );
-}
-
-/**
- * Slim deep-evergreen holiday announcement strip above the Layby strip on every storefront page.
- * Yields automatically if Black Friday is active or on checkout / /christmas.
- */
-export function ChristmasTopStrip() {
-  const live = useChristmasLive();
-  const pathname = usePathname();
-  const { market } = useLocale();
-
-  if (!live || isBlackFridayLive()) return null;
-  if (pathname?.startsWith("/checkout") || pathname === CHRISTMAS_PATH) return null;
-
-  const isFr = market === "eu";
-
-  return (
-    <div className="bg-[#0b2216] text-white">
-      <div className="flex h-8 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap px-2.5 text-[10.5px] sm:h-9 sm:gap-3 sm:px-3 sm:text-[12px]">
-        <span className="font-bold uppercase tracking-[0.07em] text-[#e7be5b] sm:tracking-[0.1em]">
-          <span className="hidden sm:inline">{isFr ? "Noël chez RAPPI" : "Christmas at RAPPI"}</span>
-          <span className="sm:hidden">{isFr ? "Noël RAPPI" : "Christmas Gifts"}</span>
-        </span>
-        <span className="opacity-35" aria-hidden>
-          ·
-        </span>
-        <span className="hidden text-white/85 sm:inline">
-          {isFr
-            ? "Idées cadeaux sport, retrait gratuit & livraison rapide"
-            : "Curated gift picks · Free Walvis Bay pickup & delivery across Namibia"}
-        </span>
-        <span className="text-white/85 sm:hidden">
-          {isFr ? "Retrait gratuit" : "Free pickup"}
-        </span>
-        <Link
-          href={CHRISTMAS_PATH}
-          className="ml-0.5 inline-flex shrink-0 items-center rounded-full bg-[#b91c1c] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.05em] text-white transition-colors hover:bg-[#991b1b] sm:px-3 sm:py-1 sm:text-[10.5px] sm:tracking-[0.06em]"
-        >
-          <span className="hidden sm:inline">{isFr ? "Voir les cadeaux →" : "Shop gifts →"}</span>
-          <span className="sm:hidden">{isFr ? "Voir →" : "Shop →"}</span>
-        </Link>
-      </div>
-    </div>
   );
 }
 
