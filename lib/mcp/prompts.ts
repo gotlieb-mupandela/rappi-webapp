@@ -80,6 +80,56 @@ export const MCP_PROMPTS: McpPromptDefinition[] = [
     },
   },
   {
+    name: "checkout-my-cart",
+    title: "Check out my cart",
+    description: "Guided checkout for a signed-in shopper: price the cart, confirm delivery, then pay by card or EFT.",
+    scope: "public",
+    arguments: [
+      { name: "payment", description: "card or eft (default: ask)." },
+      { name: "shipping", description: "standard, express, or pickup (default: ask)." },
+      { name: "discount_code", description: "Optional promo code." },
+    ],
+    render(args) {
+      const pay = args.payment ? `They want to pay by ${args.payment}.` : "Ask whether they want to pay by card or EFT.";
+      const ship = args.shipping ? `Shipping: ${args.shipping}.` : "Ask for standard, express or pickup.";
+      const code = args.discount_code ? ` Apply discount code ${args.discount_code}.` : "";
+      return {
+        description: "Signed-in checkout via quote_my_cart and checkout_my_cart.",
+        messages: [
+          {
+            role: "user",
+            content: {
+              type: "text",
+              text: `Help me check out my RAPPI cart. Call get_my_cart, then quote_my_cart.${code} ${ship} ${pay} Use my saved address (list_my_addresses) or ask for one, and my phone number. Show me the items, delivery details and total, and wait for my yes. Then call checkout_my_cart with confirm=true and expected_total. For card, give me the payment link. For EFT, show the banking details and reference.`,
+            },
+          },
+        ],
+      };
+    },
+  },
+  {
+    name: "order-help",
+    title: "Help with my order",
+    description: "Find an order, track it, get the invoice, cancel before shipping, or start a return or exchange.",
+    scope: "public",
+    arguments: [{ name: "order_id", description: "Optional order number (RSH...)." }],
+    render(args) {
+      const which = args.order_id ? `order ${args.order_id}` : "my latest order (get_my_orders)";
+      return {
+        description: "After-sale help for a signed-in shopper.",
+        messages: [
+          {
+            role: "user",
+            content: {
+              type: "text",
+              text: `Help me with ${which}. Show its status and tracking. Offer: the invoice (get_invoice), cancelling if it hasn't shipped (cancel_order, confirm first), or a return/exchange if delivered (request_return, confirm first). If it's a layby, show get_my_laybys. If I need a person, use contact_human.`,
+            },
+          },
+        ],
+      };
+    },
+  },
+  {
     name: "daily-ops-briefing",
     title: "Daily RAPPI Ops Briefing (Admin)",
     description: "Executive daily snapshot of website sales, low-stock items, and Odoo activity (requires admin auth).",

@@ -152,3 +152,20 @@ export function bagPrices(lines: DpoCartLine[], currency = dpoCurrency()): BagPr
     currency: quote.currency,
   };
 }
+
+/**
+ * The order keeps one discount: the customer's code when they used one (so
+ * code usage counts stay right), otherwise BLACKFRIDAY. The amount covers both.
+ */
+export function storedDiscount(quote: CheckoutQuote) {
+  const deals = quote.blackFriday?.discountTotal ?? 0;
+  const amount = roundMoney(deals + (quote.discount?.amount ?? 0));
+  if (amount <= 0) return { discountCode: "", discountRate: 0, discountAmount: 0 };
+  if (quote.discount && quote.discount.amount > 0)
+    return { discountCode: quote.discount.code, discountRate: quote.discount.rate, discountAmount: amount };
+  return {
+    discountCode: "BLACKFRIDAY",
+    discountRate: Math.min(100, roundMoney((deals / quote.subtotal) * 100)),
+    discountAmount: amount,
+  };
+}

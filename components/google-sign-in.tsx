@@ -14,11 +14,8 @@ type GoogleIdApi = {
     callback: (response: GoogleCredentialResponse) => void;
     nonce: string;
     ux_mode: "popup";
-    use_fedcm_for_prompt: boolean;
-    auto_select: boolean;
     itp_support: boolean;
     context: "signin";
-    cancel_on_tap_outside: boolean;
   }) => void;
   renderButton: (
     parent: HTMLElement,
@@ -27,14 +24,12 @@ type GoogleIdApi = {
       theme: "outline";
       size: "large";
       text: "continue_with";
-      shape: "rectangular";
+      shape: "pill";
       logo_alignment: "left";
       width: number;
       locale: string;
     },
   ) => void;
-  prompt: () => void;
-  cancel: () => void;
 };
 
 declare global {
@@ -61,6 +56,7 @@ export function GoogleSignInButton({
   const onCredentialRef = useRef(onCredential);
   const onUnavailableRef = useRef(onUnavailable);
   const localeRef = useRef(locale);
+  const lastPaintRef = useRef<{ width: number; locale: string } | null>(null);
   const [scriptReady, setScriptReady] = useState(false);
   const failedRef = useRef(false);
 
@@ -74,21 +70,34 @@ export function GoogleSignInButton({
     localeRef.current = locale;
   }, [locale]);
 
-  const paint = useCallback(() => {
+  const paint = useCallback((force = false) => {
     const parent = containerRef.current;
     const googleId = window.google?.accounts.id;
     if (!parent || !googleId || !nonceRef.current) return;
-    const width = Math.min(400, Math.max(200, Math.floor(parent.getBoundingClientRect().width)));
+    const measured = Math.floor(parent.getBoundingClientRect().width);
+    if (measured <= 0) return;
+    const width = Math.min(400, Math.max(200, measured));
+    const currentLocale = localeRef.current;
+    if (
+      !force &&
+      lastPaintRef.current &&
+      lastPaintRef.current.width === width &&
+      lastPaintRef.current.locale === currentLocale &&
+      parent.childElementCount > 0
+    ) {
+      return;
+    }
+    lastPaintRef.current = { width, locale: currentLocale };
     parent.replaceChildren();
     googleId.renderButton(parent, {
       type: "standard",
       theme: "outline",
       size: "large",
       text: "continue_with",
-      shape: "rectangular",
+      shape: "pill",
       logo_alignment: "left",
       width,
-      locale: localeRef.current,
+      locale: currentLocale,
     });
   }, []);
 
@@ -128,14 +137,10 @@ export function GoogleSignInButton({
           },
           nonce: hashedNonce,
           ux_mode: "popup",
-          use_fedcm_for_prompt: true,
-          auto_select: false,
           itp_support: true,
           context: "signin",
-          cancel_on_tap_outside: true,
         });
         paint();
-        ready.prompt();
       } catch {
         if (!cancelled) giveUp();
       }
@@ -143,7 +148,6 @@ export function GoogleSignInButton({
 
     return () => {
       cancelled = true;
-      window.google?.accounts.id.cancel();
     };
   }, [paint, scriptReady]);
 
@@ -164,14 +168,14 @@ export function GoogleSignInButton({
   }, [paint, scriptReady]);
 
   return (
-    <div className={`mt-6 ${disabled ? "pointer-events-none opacity-60" : ""}`}>
+    <div className={`mt-7 ${disabled ? "pointer-events-none opacity-60" : ""}`}>
       <Script
         src={SCRIPT_SRC}
         strategy="afterInteractive"
         onReady={() => setScriptReady(true)}
         onError={() => giveUp()}
       />
-      <div ref={containerRef} className="flex min-h-10 w-full justify-center" />
+      <div ref={containerRef} className="flex min-h-11 w-full justify-center" />
     </div>
   );
 }

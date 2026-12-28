@@ -364,3 +364,11 @@ export async function cancelDpoPayment(input: {
     orderId: settled.payment.order_id,
   };
 }
+
+/**
+ * A payment confirmed outside DPO (staff marked an EFT as received). Runs the same
+ * steps as a paid card payment: order, stock, coupon, Odoo, invoice and staff email.
+ */
+export async function completeConfirmedPayment(payment: Payment, message = "EFT received"): Promise<DpoFulfillResult> {
+  return withOrder(payment, message, { ok: true, status: "paid" });
+}

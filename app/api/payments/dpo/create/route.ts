@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { blackFridayOrderNote } from "@/lib/black-friday";
-import { checkoutPaymentQuote, laybyDealItems, laybyPaymentQuote, resolveCheckoutCountry, type CheckoutQuote } from "@/lib/checkout-quote";
+import { checkoutPaymentQuote, laybyDealItems, laybyPaymentQuote, resolveCheckoutCountry, storedDiscount } from "@/lib/checkout-quote";
 import { laybyEligible, laybyPlan, LAYBY } from "@/lib/layby";
 import { parseLaybySignature } from "@/lib/layby-signature";
 import { discountRouteError } from "@/lib/discount";
@@ -21,7 +21,6 @@ import {
 } from "@/lib/dpo";
 import { checkoutCreator } from "@/lib/creators-server";
 import { consumeRateLimit, requestIp } from "@/lib/rate-limit";
-import { roundMoney } from "@/lib/vat";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createRequestClient } from "@/lib/supabase/request";
 
@@ -268,19 +267,3 @@ export async function POST(req: Request) {
   });
 }
 
-/**
- * The order keeps one discount: the customer's code when they used one (so
- * code usage counts stay right), otherwise BLACKFRIDAY. The amount covers both.
- */
-function storedDiscount(quote: CheckoutQuote) {
-  const deals = quote.blackFriday?.discountTotal ?? 0;
-  const amount = roundMoney(deals + (quote.discount?.amount ?? 0));
-  if (amount <= 0) return { discountCode: "", discountRate: 0, discountAmount: 0 };
-  if (quote.discount && quote.discount.amount > 0)
-    return { discountCode: quote.discount.code, discountRate: quote.discount.rate, discountAmount: amount };
-  return {
-    discountCode: "BLACKFRIDAY",
-    discountRate: Math.min(100, roundMoney((deals / quote.subtotal) * 100)),
-    discountAmount: amount,
-  };
-}

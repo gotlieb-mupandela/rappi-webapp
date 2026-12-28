@@ -52,17 +52,17 @@ export function AuthorizeCard({
     {
       icon: Eye,
       title: "Browse RAPPI & your orders",
-      body: "Search products, live per-size stock, prices in NAD, checkout quotes, and your own orders.",
+      body: "Search products, live per-size stock, prices in NAD, your orders, invoices, laybys and returns.",
     },
     {
       icon: SquarePen,
-      title: "Manage your own cart & wishlist",
-      body: "Add, update, remove, or clear items in your shopping cart and save wishlist items.",
+      title: "Shop & manage your account",
+      body: "Manage your cart, wishlist, addresses and preferences. Place orders, cancel unshipped orders and request returns, always after you confirm.",
     },
     {
       icon: ShieldCheck,
       title: "Private & protected",
-      body: "Limited strictly to your own account — no admin access, no other customers' data, and no card charges.",
+      body: "Limited strictly to your own account. No admin access, no other customers' data, and it never charges your card: you pay yourself on the secure DPO Pay page or by EFT.",
     },
   ];
 
