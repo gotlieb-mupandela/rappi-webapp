@@ -55,6 +55,129 @@ export type Database = {
           },
         ]
       }
+      customer_settings: {
+        Row: {
+          marketing_email: boolean
+          notify_email: boolean
+          notify_push: boolean
+          notify_whatsapp: boolean
+          phone: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          marketing_email?: boolean
+          notify_email?: boolean
+          notify_push?: boolean
+          notify_whatsapp?: boolean
+          phone?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          marketing_email?: boolean
+          notify_email?: boolean
+          notify_push?: boolean
+          notify_whatsapp?: boolean
+          phone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      payment_proofs: {
+        Row: {
+          amount: number | null
+          bank_reference: string
+          created_at: string
+          file_name: string | null
+          file_path: string | null
+          id: string
+          layby_id: string | null
+          order_id: string | null
+          payment_id: string | null
+          reference: string
+          staff_note: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number | null
+          bank_reference?: string
+          created_at?: string
+          file_name?: string | null
+          file_path?: string | null
+          id?: string
+          layby_id?: string | null
+          order_id?: string | null
+          payment_id?: string | null
+          reference: string
+          staff_note?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number | null
+          bank_reference?: string
+          created_at?: string
+          file_name?: string | null
+          file_path?: string | null
+          id?: string
+          layby_id?: string | null
+          order_id?: string | null
+          payment_id?: string | null
+          reference?: string
+          staff_note?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      return_requests: {
+        Row: {
+          created_at: string
+          id: string
+          items: Json
+          kind: string
+          order_id: string
+          reason: string
+          source: string
+          staff_note: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          items?: Json
+          kind: string
+          order_id: string
+          reason?: string
+          source?: string
+          staff_note?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          items?: Json
+          kind?: string
+          order_id?: string
+          reason?: string
+          source?: string
+          staff_note?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       cart_items: {
         Row: {
           created_at: string

@@ -20,6 +20,7 @@ import {
   Store,
   Wallet,
   X,
+  Inbox,
 } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { createClient } from "@/lib/supabase/client";
@@ -31,6 +32,7 @@ const NAV = [
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
   { href: "/admin/laybys", label: "Laybys", icon: Wallet },
   { href: "/admin/customers", label: "Customers", icon: Users },
+  { href: "/admin/requests", label: "Requests", icon: Inbox },
   { href: "/admin/quotes", label: "Quotes", icon: ClipboardList },
   { href: "/admin/content", label: "Content", icon: Settings2 },
   { href: "/admin/shipping", label: "Shipping", icon: Truck },

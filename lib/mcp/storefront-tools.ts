@@ -18,6 +18,7 @@ import { consumeRateLimit } from "@/lib/rate-limit";
 import { SHIPPING_METHODS } from "@/lib/shipping";
 import { contactEmail, whatsappNumber, whatsappUrl } from "@/lib/site-contact";
 import { canonicalQuerySlug, canonicalSlug } from "@/lib/slug-aliases";
+import { alertStaff } from "@/lib/customer-requests";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCatalog, getCatalogLive, getFreshCheckoutProducts, getLiveCatalog, withCheckoutPrice } from "@/lib/supabase/catalog";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -64,7 +65,18 @@ function productUrl(code: string, base: string): string {
   return `${base}/product/${encodeURIComponent(code)}`;
 }
 
-function summarizeClientProduct(product: Product, base: string) {
+/** Caps are listed online as packs, but the shop sells single caps at a fixed price. */
+export const SINGLE_CAP_PRICE_NAD = 260;
+
+export function singleUnitOffer(p: Pick<Product, "subcategory" | "sellAs">) {
+  if (p.subcategory !== "caps" || p.sellAs !== "pack") return null;
+  return {
+    priceNad: SINGLE_CAP_PRICE_NAD,
+    note: `Single caps are N$${SINGLE_CAP_PRICE_NAD} each. Online checkout sells the pack; buy singles in store or via WhatsApp (contact_human).`,
+  };
+}
+
+export function summarizeClientProduct(product: Product, base: string) {
   const clean = toClientProduct(product);
   const stock = totalStock(clean);
   const sizes = buyableSizes(clean).map((s) => s.size);
@@ -83,6 +95,7 @@ function summarizeClientProduct(product: Product, base: string) {
     availableSizes: sizes,
     image: absoluteMediaUrl(clean.cardImage ?? clean.imageUrl, base),
     url: productUrl(clean.code, base),
+    singleUnit: singleUnitOffer(clean),
   };
 }
 
@@ -346,6 +359,7 @@ export const STOREFRONT_TOOLS: McpToolDefinition[] = [
         images: (clean.images ?? []).slice(0, 6).map((u) => absoluteMediaUrl(u, base)).filter(Boolean),
         url: productUrl(clean.code, base),
         blackFridayDeal,
+        singleUnit: singleUnitOffer(clean),
       };
 
       const sizeText = sizes.map((s) => `${s.size}:${s.stock}`).join(", ") || "One size";
@@ -355,6 +369,7 @@ export const STOREFRONT_TOOLS: McpToolDefinition[] = [
         `Stock: ${detail.inStock ? `${detail.totalStock} total` : "Sold out"} (${sizeText})`,
         detail.description ? `Description: ${detail.description}` : null,
         blackFridayDeal ? `Deal: ${blackFridayDeal.title} — ${blackFridayDeal.detail}` : null,
+        detail.singleUnit ? detail.singleUnit.note : null,
         `URL: ${detail.url}`,
       ]
         .filter(Boolean)
@@ -736,6 +751,40 @@ export const STOREFRONT_TOOLS: McpToolDefinition[] = [
         sizes: { type: "string", description: "Size range or breakdown." },
         needed_by: { type: "string", description: "Target date (YYYY-MM-DD)." },
         notes: { type: "string", description: "Colours, crest/printing notes, or preferred SKUs." },
+        size_run: {
+          type: "array",
+          maxItems: 60,
+          description: "Bulk size breakdown, e.g. 15 players: [{code:'SKU', size:'M', qty:5}, ...]. Use check_stock first.",
+          items: {
+            type: "object",
+            required: ["size", "qty"],
+            additionalProperties: false,
+            properties: {
+              code: { type: "string", description: "SKU code (optional if the same item for everyone)." },
+              size: { type: "string" },
+              qty: { type: "integer", minimum: 1, maximum: 999 },
+            },
+          },
+        },
+        personalisation: {
+          type: "object",
+          additionalProperties: false,
+          description: "Custom printing. Staff price this in the quote.",
+          properties: {
+            names_numbers: {
+              type: "array",
+              maxItems: 100,
+              items: {
+                type: "object",
+                additionalProperties: false,
+                properties: { name: { type: "string" }, number: { type: "string" }, size: { type: "string" } },
+              },
+            },
+            logo: { type: "string", description: "Logo/crest description and placement (e.g. club crest, left chest)." },
+            logo_url: { type: "string", description: "Link to the logo file, if the user has one." },
+            print_colour: { type: "string" },
+          },
+        },
       },
     },
     async handler(args, ctx) {
@@ -745,12 +794,30 @@ export const STOREFRONT_TOOLS: McpToolDefinition[] = [
       const organisation = textStr(args.organisation, 160);
       const sport = textStr(args.sport, 80);
       const players = textStr(args.players, 40);
-      const sizes = textStr(args.sizes, 240);
+      const sizes = textStr(args.sizes, 240) ||
+        (Array.isArray(args.size_run)
+          ? (args.size_run as Array<Record<string, unknown>>).map((r) => `${textStr(r.size, 20)}×${Math.floor(Number(r.qty) || 0)}`).join(", ").slice(0, 240)
+          : "");
       const neededBy = textStr(args.needed_by, 20);
+      const sizeRun = (Array.isArray(args.size_run) ? args.size_run : []) as Array<Record<string, unknown>>;
+      const runLines = sizeRun
+        .map((r) => ({ code: textStr(r.code, 60), size: textStr(r.size, 20), qty: Math.floor(Number(r.qty) || 0) }))
+        .filter((r) => r.size && r.qty > 0);
+      const runTotal = runLines.reduce((n, r) => n + r.qty, 0);
+      const perso = (args.personalisation && typeof args.personalisation === "object" ? args.personalisation : {}) as Record<string, unknown>;
+      const namesNumbers = (Array.isArray(perso.names_numbers) ? perso.names_numbers : []) as Array<Record<string, unknown>>;
+      const persoLines = [
+        ...namesNumbers.map((n) => `${textStr(n.name, 40) || "—"} #${textStr(n.number, 4) || "—"}${n.size ? ` (${textStr(n.size, 10)})` : ""}`),
+        perso.logo ? `Logo: ${textStr(perso.logo, 300)}` : "",
+        perso.logo_url ? `Logo file: ${textStr(perso.logo_url, 400)}` : "",
+        perso.print_colour ? `Print colour: ${textStr(perso.print_colour, 60)}` : "",
+      ].filter(Boolean);
       const notes = [
         phone ? `Phone/WhatsApp: ${phone}` : "",
         neededBy ? `Needed by: ${neededBy}` : "",
         textStr(args.notes, 2000),
+        runLines.length ? `Size run (${runTotal} pcs):\n${runLines.map((r) => `${r.code ? `${r.code} ` : ""}${r.size} × ${r.qty}`).join("\n")}` : "",
+        persoLines.length ? `Personalisation (staff to price):\n${persoLines.join("\n")}` : "",
       ]
         .filter(Boolean)
         .join("\n");
@@ -785,6 +852,11 @@ export const STOREFRONT_TOOLS: McpToolDefinition[] = [
       if (error) {
         return toolJson("Could not save the teamwear quote request.", { error: "Insert failed" }, true);
       }
+      await alertStaff(`New teamwear quote request · ${organisation}`, [
+        `${name} (${email}, ${phone})`,
+        [sport, players ? `${players} players` : ""].filter(Boolean).join(" · "),
+        notes,
+      ].filter(Boolean));
 
       return toolJson(
         `Teamwear quote request submitted for ${organisation}. RAPPI Sports Hub staff will reply to ${email}.`,

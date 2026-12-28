@@ -62,3 +62,6 @@ next-env.d.ts
 .wrangler/
 .dev.vars
 cloudflare-env.d.ts
+
+# Local scratch files, crawls, screenshots and dev logs
+/tmp/

@@ -263,7 +263,8 @@ async function runUnlocked(supabase: Supabase, odoo: OdooClient, opts: RunOption
       : (cardPayments.get(order.id) ?? []).map((p) => ({
           id: p.id,
           amount: Number(p.amount),
-          method: "card",
+          // Website EFT checkouts (marked paid by staff) land in the FNB journal, card in DPO.
+          method: p.provider === "eft" ? "eft" : "card",
           at: p.paid_at ?? p.created_at,
         }));
     const paidSum = money(payments.reduce((s, p) => s + p.amount, 0));

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useEffect, useState, useSyncExternalStore } from "react";
+import { Mail } from "lucide-react";
 import { toast } from "sonner";
 import { BrandLogo } from "@/components/brand-logo";
 import { useChristmasLive } from "@/components/christmas-decor";
@@ -31,6 +31,8 @@ function LoginForm() {
   const [mode, setMode] = useState<"signin" | "signup">(
     searchParams.get("mode") === "signup" ? "signup" : "signin",
   );
+  const [emailOpen, setEmailOpen] = useState(searchParams.get("mode") === "signup");
+  const [googleUnavailable, setGoogleUnavailable] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -42,7 +44,10 @@ function LoginForm() {
     () => false,
   );
   const configured = isSupabaseConfigured();
-  const useGoogleIdentity = configured && isGoogleIdentityConfigured() && !nativeApp;
+  const useGoogleIdentity =
+    configured && isGoogleIdentityConfigured() && !nativeApp && !user && !googleUnavailable;
+  const hasGoogle = useGoogleIdentity || (configured && nativeApp);
+  const showEmailForm = emailOpen || !hasGoogle;
 
   useEffect(() => {
     if (searchParams.get("error") === "auth") {
@@ -184,61 +189,64 @@ function LoginForm() {
   }
 
   return (
-    <div className="grid min-h-[calc(100dvh-var(--header-h)-env(safe-area-inset-top))] lg:grid-cols-2">
-      <aside className="relative hidden overflow-hidden bg-[var(--accent-dim)] lg:block">
-        <div className="absolute inset-4 overflow-hidden rounded-2xl">
+    <div className="flex flex-1 flex-col bg-white lg:min-h-[30rem] lg:flex-row">
+      <aside className="hidden bg-white p-4 lg:flex lg:w-[46%] lg:shrink-0 lg:p-5 xl:p-6">
+        <div className="relative flex-1 overflow-hidden rounded-2xl bg-[#0d110d] ring-1 ring-black/5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={LOGIN_VISUAL}
             alt=""
-            className="h-full w-full max-w-none object-cover"
+            className="absolute inset-0 h-full w-full max-w-none object-cover object-top"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--accent-dim)]/90 via-[var(--accent-dim)]/35 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 p-6 text-white lg:p-7">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 p-6 text-white lg:p-8">
             {christmasLive ? (
-              <span className="mb-2 inline-flex items-center rounded-full border border-[#e7be5b]/50 bg-[#991b1b]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#fef3c7]">
+              <span className="mb-2.5 inline-flex items-center rounded-full border border-[#e7be5b]/50 bg-[#991b1b]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#fef3c7]">
                 {market === "eu" ? "Noël chez RAPPI" : "Christmas at RAPPI"}
               </span>
             ) : null}
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-white/70">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-white/75">
               {t("home.tagline")}
             </p>
-            <p className="mt-2 max-w-sm font-[family-name:var(--font-oswald)] text-3xl font-bold uppercase leading-tight">
+            <p className="mt-1.5 max-w-sm font-[family-name:var(--font-oswald)] text-3xl font-bold uppercase leading-[1.08] tracking-tight xl:text-[2.15rem]">
               {t("home.title")}
             </p>
           </div>
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-col bg-white pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-6 pb-[max(1.75rem,env(safe-area-inset-bottom))] [justify-content:safe_center] sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))] sm:pt-8 lg:pt-10 lg:pb-[max(2.5rem,env(safe-area-inset-bottom))] lg:pl-[max(3rem,env(safe-area-inset-left))] lg:pr-[max(3rem,env(safe-area-inset-right))] xl:pl-[max(4rem,env(safe-area-inset-left))] xl:pr-[max(4rem,env(safe-area-inset-right))]">
-        <div className="mx-auto w-full min-w-0 max-w-md">
-          <BrandLogo
-            className="mb-4 h-14 w-auto max-w-[min(100%,10.5rem)] sm:mb-5 sm:h-16"
-            priority
-          />
-          <p className="text-[10px] uppercase leading-relaxed tracking-[0.18em] text-[var(--muted)] sm:text-[11px] sm:tracking-[0.22em]">
-            {t("home.tagline")}
-          </p>
-          <h1 className="mt-2 font-[family-name:var(--font-oswald)] text-[2rem] font-bold uppercase leading-none tracking-tight text-[var(--text-secondary)] sm:text-4xl">
-            {mode === "signup" ? t("login.createTitle") : t("login.title")}
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
-            {next === "/checkout" ? t("login.checkoutHint") : t("login.hint")}
-          </p>
+      <div className="flex min-w-0 flex-1 flex-col bg-white px-6 pt-8 pb-16 [justify-content:safe_center] sm:px-8 sm:pt-10 lg:px-12 lg:py-10 xl:px-16">
+        <div className="mx-auto w-full min-w-0 max-w-sm">
+          <div className="text-center lg:text-left">
+            <BrandLogo
+              className="mb-6 hidden h-14 w-auto max-w-[min(100%,9.5rem)] lg:block"
+              priority
+            />
+            <h1 className="font-[family-name:var(--font-oswald)] text-[2rem] font-bold uppercase leading-none tracking-tight text-[var(--text-secondary)] sm:text-4xl">
+              {showEmailForm && mode === "signup" ? t("login.createTitle") : t("login.title")}
+            </h1>
+            <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-[var(--muted)] lg:mx-0 lg:max-w-none">
+              {next === "/checkout" ? t("login.checkoutHint") : t("login.hint")}
+            </p>
+          </div>
 
           {useGoogleIdentity ? (
             <GoogleSignInButton
               locale={market === "eu" ? "fr" : "en"}
               disabled={googleLoading || loading}
               onCredential={onGoogleCredential}
-              onUnavailable={() => toast.error(t("login.authError"))}
+              onUnavailable={() => {
+                setGoogleUnavailable(true);
+                setEmailOpen(true);
+                toast.error(t("login.authError"));
+              }}
             />
           ) : null}
           {configured && nativeApp ? (
             <Button
               type="button"
               variant="outline"
-              className="mt-6 h-12 w-full border-black/15 bg-white normal-case tracking-normal shadow-[var(--shadow-soft)] hover:bg-[var(--bg-elevated)] hover:text-ink"
+              className="mt-7 h-11 w-full border-black/15 bg-white normal-case tracking-normal shadow-[var(--shadow-soft)] hover:bg-[var(--bg-elevated)] hover:text-ink"
               size="lg"
               disabled={googleLoading || loading}
               onClick={() => void onGoogle()}
@@ -248,96 +256,107 @@ function LoginForm() {
             </Button>
           ) : null}
 
-          {configured ? (
-            <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-wider text-[var(--muted-2)]">
-              <span className="h-px flex-1 bg-[var(--border)]" />
-              {t("login.orEmail")}
-              <span className="h-px flex-1 bg-[var(--border)]" />
+          {hasGoogle && !showEmailForm ? (
+            <div className="mt-3 text-center">
+              <button
+                type="button"
+                onClick={() => setEmailOpen(true)}
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 px-4 text-xs font-medium text-[var(--muted)] transition-colors hover:text-ink"
+              >
+                <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                <span className="underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-current">
+                  {t("login.continueWithEmail")}
+                </span>
+              </button>
             </div>
-          ) : (
-            <div className="mt-6" />
-          )}
+          ) : null}
 
-          <form onSubmit={onSubmit} className="space-y-3.5">
-            {mode === "signup" ? (
-              <div className="space-y-1.5">
-                <Label htmlFor="name">{t("login.name")}</Label>
-                <Input
-                  id="name"
-                  className="h-12 text-base sm:h-11 sm:text-sm"
-                  autoComplete="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </div>
-            ) : null}
-            <div className="space-y-1.5">
-              <Label htmlFor="email">{t("login.email")}</Label>
-              <Input
-                id="email"
-                className="h-12 text-base sm:h-11 sm:text-sm"
-                type="email"
-                autoComplete="username"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
+          {showEmailForm ? (
+            <div className="text-left">
+              {hasGoogle ? (
+                <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-wider text-[var(--muted-2)]">
+                  <span className="h-px flex-1 bg-[var(--border)]" />
+                  {t("login.orEmail")}
+                  <span className="h-px flex-1 bg-[var(--border)]" />
+                </div>
+              ) : (
+                <div className="mt-6" />
+              )}
+
+              <form onSubmit={onSubmit} className="space-y-3.5">
+                {mode === "signup" ? (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="name">{t("login.name")}</Label>
+                    <Input
+                      id="name"
+                      className="h-12 text-base sm:h-11 sm:text-sm"
+                      autoComplete="name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </div>
+                ) : null}
+                <div className="space-y-1.5">
+                  <Label htmlFor="email">{t("login.email")}</Label>
+                  <Input
+                    id="email"
+                    className="h-12 text-base sm:h-11 sm:text-sm"
+                    type="email"
+                    autoComplete="username"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="password">{t("login.password")}</Label>
+                  <Input
+                    id="password"
+                    className="h-12 text-base sm:h-11 sm:text-sm"
+                    type="password"
+                    autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    minLength={6}
+                  />
+                </div>
+                <Button type="submit" className="mt-1 w-full" size="lg" disabled={loading || googleLoading}>
+                  {loading
+                    ? t("login.signingIn")
+                    : mode === "signup"
+                      ? t("login.createAccount")
+                      : t("login.submit")}
+                </Button>
+              </form>
+
+              <p className="mt-4 text-center text-sm leading-relaxed text-[var(--muted)]">
+                {mode === "signup" ? (
+                  <>
+                    {t("login.haveAccount")}{" "}
+                    <button
+                      type="button"
+                      className="font-semibold text-[var(--accent)]"
+                      onClick={() => setMode("signin")}
+                    >
+                      {t("login.submit")}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {t("login.noAccount")}{" "}
+                    <button
+                      type="button"
+                      className="font-semibold text-[var(--accent)]"
+                      onClick={() => setMode("signup")}
+                    >
+                      {t("login.createAccount")}
+                    </button>
+                  </>
+                )}
+              </p>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="password">{t("login.password")}</Label>
-              <Input
-                id="password"
-                className="h-12 text-base sm:h-11 sm:text-sm"
-                type="password"
-                autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={6}
-              />
-            </div>
-            <Button type="submit" className="mt-1 w-full" size="lg" disabled={loading || googleLoading}>
-              {loading
-                ? t("login.signingIn")
-                : mode === "signup"
-                  ? t("login.createAccount")
-                  : t("login.submit")}
-            </Button>
-          </form>
-
-          <p className="mt-4 text-center text-sm leading-relaxed text-[var(--muted)]">
-            {mode === "signup" ? (
-              <>
-                {t("login.haveAccount")}{" "}
-                <button
-                  type="button"
-                  className="font-semibold text-[var(--accent)]"
-                  onClick={() => setMode("signin")}
-                >
-                  {t("login.submit")}
-                </button>
-              </>
-            ) : (
-              <>
-                {t("login.noAccount")}{" "}
-                <button
-                  type="button"
-                  className="font-semibold text-[var(--accent)]"
-                  onClick={() => setMode("signup")}
-                >
-                  {t("login.createAccount")}
-                </button>
-              </>
-            )}
-          </p>
-
-          <Button
-            asChild
-            variant="ghost"
-            className="mt-3 h-11 w-full normal-case tracking-normal text-[var(--muted)] hover:text-ink"
-          >
-            <Link href="/">{t("login.continueShopping")}</Link>
-          </Button>
+          ) : null}
         </div>
       </div>
     </div>
@@ -371,7 +390,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[calc(100dvh-var(--header-h)-env(safe-area-inset-top))] items-center justify-center px-[max(1rem,env(safe-area-inset-left))] pt-16 pb-[max(4rem,env(safe-area-inset-bottom))] text-sm text-[var(--muted)]">
+        <div className="flex flex-1 items-center justify-center px-[max(1rem,env(safe-area-inset-left))] pt-16 pb-[max(4rem,env(safe-area-inset-bottom))] text-sm text-[var(--muted)]">
           …
         </div>
       }
