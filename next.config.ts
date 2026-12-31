@@ -86,13 +86,22 @@ const nextConfig: NextConfig = {
         headers: securityHeaders(),
       },
       // Keep URLs containing payment references, sign-in codes or coupons private.
-      ...["/checkout/:path*", "/auth/:path*", "/oauth/:path*", "/c/:path*", "/opening/unsubscribe"].map((source) => ({
+      ...["/checkout/:path*", "/auth/:path*", "/c/:path*", "/opening/unsubscribe"].map((source) => ({
         source,
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "Cache-Control", value: "private, no-store" },
         ],
       })),
+      // OAuth authorize embeds Google Identity Services, which checks the origin Referer.
+      // strict-origin-when-cross-origin sends only the origin (never path or query params).
+      {
+        source: "/oauth/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      },
       // These pages read ?group= / ?audience= / ?page= on the server, so Next renders
       // them on every visit (no ISR). Their HTML doesn't depend on the visitor
       // (no cookies), so let Vercel's CDN keep each URL for 10 minutes. The CDN

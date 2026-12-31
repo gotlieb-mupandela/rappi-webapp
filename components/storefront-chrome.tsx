@@ -22,6 +22,7 @@ export function StorefrontChrome({
   const pathname = usePathname();
   const t = useT();
   const isAdmin = pathname?.startsWith("/admin");
+  const isOAuth = pathname?.startsWith("/oauth");
   const isLogin = pathname === "/login";
   // Every shopper page gets the footer (contact, delivery, returns, store); only sign-in stays bare.
   const hideFooter = isLogin;
@@ -29,7 +30,7 @@ export function StorefrontChrome({
   // NOTE: no global listing-index prefetch — CatalogBrowser loads a slim
   // per-hub file only after the shopper uses filters or search.
 
-  if (isAdmin) {
+  if (isAdmin || isOAuth) {
     return <>{children}</>;
   }
 
