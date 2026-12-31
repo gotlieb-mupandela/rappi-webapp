@@ -7,12 +7,13 @@ import type { TFunction } from "@/lib/i18n/translate";
 import { audienceName, hubName, subName } from "@/lib/i18n/labels";
 import jomaDescriptions from "@/data/joma-descriptions.json";
 
-type JomaDesc = { en?: string; fr?: string };
+type JomaDesc = string | { en?: string; fr?: string };
 const JOMA_COPY = jomaDescriptions as Record<string, JomaDesc>;
 
 function jomaDescription(code: string, market: Market) {
   const row = JOMA_COPY[code];
   if (!row) return "";
+  if (typeof row === "string") return row.trim();
   if (market === "eu") return (row.fr || row.en || "").trim();
   return (row.en || row.fr || "").trim();
 }

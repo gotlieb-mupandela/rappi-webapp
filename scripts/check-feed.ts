@@ -337,6 +337,7 @@ for (const card of feed.products) {
     assert.equal(card.labelFr, null, card.code);
   }
   assert.ok(card.line === null || typeof card.line === "string", card.code);
+  assert.equal(typeof card.comingSoon, "boolean", card.code);
   assert.deepEqual(Object.keys(card), [...FEED_PRODUCT_KEYS]);
   for (const banned of ["item", "sheetCategory", "hay", "folders"]) {
     assert.equal(Object.hasOwn(card, banned), false, card.code);

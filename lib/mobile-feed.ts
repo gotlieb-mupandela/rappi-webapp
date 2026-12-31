@@ -128,6 +128,7 @@ export const FEED_PRODUCT_KEYS = [
   "category",
   "subcategory",
   "audience",
+  "comingSoon",
 ] as const;
 
 export type FeedProduct = {
@@ -153,6 +154,7 @@ export type FeedProduct = {
   category: string | null;
   subcategory: string | null;
   audience: string | null;
+  comingSoon: boolean;
 };
 
 export type FeedCheckout = {
@@ -525,6 +527,7 @@ export function feedProductCard(product: Product): FeedProduct | null {
     category: catalogSlug(fields.category),
     subcategory: catalogSlug(fields.subcategory),
     audience: productAudience(product),
+    comingSoon: Boolean(product.comingSoon),
   };
 }
 
