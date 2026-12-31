@@ -5,7 +5,6 @@ import { FormEvent, Suspense, useEffect, useState, useSyncExternalStore } from "
 import { Mail } from "lucide-react";
 import { toast } from "sonner";
 import { BrandLogo } from "@/components/brand-logo";
-import { useChristmasLive } from "@/components/christmas-decor";
 import { GoogleSignInButton } from "@/components/google-sign-in";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +26,6 @@ function LoginForm() {
   const setUser = useAuth((s) => s.setUser);
   const user = useAuth((s) => s.user);
   const { t, market } = useLocale();
-  const christmasLive = useChristmasLive();
   const [mode, setMode] = useState<"signin" | "signup">(
     searchParams.get("mode") === "signup" ? "signup" : "signin",
   );
@@ -202,11 +200,6 @@ function LoginForm() {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-6 text-white lg:p-8">
-            {christmasLive ? (
-              <span className="mb-2.5 inline-flex items-center rounded-full border border-[#e7be5b]/50 bg-[#991b1b]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#fef3c7]">
-                {market === "eu" ? "Noël chez RAPPI" : "Christmas at RAPPI"}
-              </span>
-            ) : null}
             <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-white/75">
               {t("home.tagline")}
             </p>

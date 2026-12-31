@@ -8,13 +8,7 @@ import { shareContent } from "@/lib/native";
 import type { Product } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { BlackFridayProductDeal } from "@/components/black-friday";
-import {
-  ChristmasCardBadge,
-  ChristmasProductNote,
-  useChristmasLive,
-} from "@/components/christmas-decor";
 import { MobileBuyBar } from "@/components/mobile-buy-bar";
-import { christmasProductBadge } from "@/lib/christmas";
 import { ProductGallery } from "@/components/product-gallery";
 import { QtyStepper } from "@/components/qty-stepper";
 import { AssortmentBadge, AssortmentCurves, AssortmentHint } from "@/components/assortment-label";
@@ -63,8 +57,6 @@ export function ProductDetail({ product }: { product: Product }) {
   const [qty, setQty] = useState(1);
   const add = useCart((s) => s.add);
   const { t, shelf, vatRate, market } = useLocale();
-  const christmasLive = useChristmasLive();
-  const giftBadge = christmasLive ? christmasProductBadge(product, market) : null;
   const selected = product.sizes.find((s) => s.size === size);
   const stock = picked ? sizeStock(product, size) : Math.max(...buyable.map((row) => row.stock), 0);
   const soldOut = isSoldOut(product);
@@ -142,7 +134,6 @@ export function ProductDetail({ product }: { product: Product }) {
             <span className="text-ink/25"> / </span>
             {subName(product.subcategory, t)}
           </p>
-          {giftBadge ? <ChristmasCardBadge badge={giftBadge} /> : null}
         </div>
         <div className="mt-4 flex items-start justify-between gap-3">
           <h1 className="min-w-0 break-words font-[family-name:var(--font-oswald)] text-3xl uppercase leading-tight tracking-normal text-ink sm:text-4xl">
@@ -181,7 +172,6 @@ export function ProductDetail({ product }: { product: Product }) {
           </div>
           <p className="mt-2 text-sm text-[var(--muted)]">{stockLabel(product, t)}</p>
           <BlackFridayProductDeal product={product} />
-          <ChristmasProductNote product={product} soldOut={soldOut || stock === 0} />
           {assortment?.isAssortment ? (
             <p className="mt-1 text-[12px] text-[var(--muted-2)]">
               {recordedPack && packView.pairCount && packView.pairCount > 1

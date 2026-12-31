@@ -6,9 +6,7 @@ import { toast } from "sonner";
 import { BagQuotationDialog } from "@/components/bag-quotation-dialog";
 import { BlackFridayDiscountRows, BlackFridayGiftRows, cartOffer } from "@/components/black-friday-cart";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { ChristmasCartNote, useChristmasLive } from "@/components/christmas-decor";
 import { AssortmentBadge } from "@/components/assortment-label";
-import { CHRISTMAS_PATH } from "@/lib/christmas";
 import { ProductImage } from "@/components/product-image";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/components/locale-provider";
@@ -29,7 +27,6 @@ export default function CartPage() {
   const clear = useCart((s) => s.clear);
   const count = cartCount(lines);
   const { t, format, shelf, market } = useLocale();
-  const christmasLive = useChristmasLive();
 
   const rows = useMemo(
     () =>
@@ -109,22 +106,10 @@ export default function CartPage() {
             <Button asChild className="h-11">
               <Link href="/">{t("common.continueShopping")}</Link>
             </Button>
-            {christmasLive ? (
-              <Button
-                asChild
-                variant="outline"
-                className="h-11 border-[#c41e3a] text-[#c41e3a] hover:bg-[#c41e3a] hover:text-white"
-              >
-                <Link href={CHRISTMAS_PATH}>
-                  {market === "eu" ? "Voir la boutique de Noël →" : "Shop Christmas Gifts →"}
-                </Link>
-              </Button>
-            ) : null}
           </div>
         </div>
       ) : (
         <div className="mt-8 space-y-4">
-          <ChristmasCartNote />
           {rows.map(({ line, product, lineTotal }) => (
             <div
               key={`${line.code}-${line.size}`}

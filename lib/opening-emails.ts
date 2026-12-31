@@ -15,12 +15,11 @@ import { COUPON_RATE, COUPON_VALID_LABEL, OPENING_DAY_LABEL, STORE_LINE, STORE_W
 import { sendEmail } from "@/lib/resend-pdf";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export const OPENING_EMAIL_KINDS = ["coupon", "xmas", "tomorrow", "open_today", "halfway", "last_days"] as const;
+export const OPENING_EMAIL_KINDS = ["coupon", "tomorrow", "open_today", "halfway", "last_days"] as const;
 export type OpeningEmailKind = (typeof OPENING_EMAIL_KINDS)[number];
 
 /** Reminder days (Windhoek date) and whether they only go to people who haven't used the coupon. */
 const SCHEDULE: { kind: Exclude<OpeningEmailKind, "coupon">; date: string; unusedOnly: boolean }[] = [
-  { kind: "xmas", date: "2026-12-20", unusedOnly: false },
   { kind: "tomorrow", date: "2027-01-04", unusedOnly: false },
   { kind: "open_today", date: "2027-01-05", unusedOnly: true },
   { kind: "halfway", date: "2027-01-15", unusedOnly: true },
@@ -58,18 +57,6 @@ function content(kind: OpeningEmailKind, first: string): Content {
           `Our Walvis Bay store opens on <strong>${OPENING_DAY_LABEL}</strong>. Show the QR code at the till, or type the code at checkout online. The PDF is attached, and you can keep it on your phone with the button below.`,
         ],
         attach: true,
-      };
-    case "xmas":
-      return {
-        subject: `Christmas is coming. Your ${COUPON_RATE}% is waiting for January`,
-        preheader: `Your opening coupon works from 5 January.`,
-        title: "See you in January",
-        lead: hi,
-        body: [
-          `Merry Christmas from the RAPPI Sports Hub team. Your <strong>${COUPON_RATE}% coupon</strong> is ready for our store opening on <strong>${OPENING_DAY_LABEL}</strong>.`,
-          "Planning back-to-school shoes or new boots for the season? Bring your coupon and get them for less.",
-        ],
-        attach: false,
       };
     case "tomorrow":
       return {

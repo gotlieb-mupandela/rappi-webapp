@@ -2,15 +2,9 @@
 
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
-import {
-  ChristmasFooterRibbon,
-  ChristmasHolidayDispatchPill,
-  useChristmasLive,
-} from "@/components/christmas-decor";
 import { SiteSocial } from "@/components/site-social";
 import { useLocale } from "@/components/locale-provider";
 import { AUDIENCES, CATEGORIES, TAGLINE } from "@/lib/catalog";
-import { CHRISTMAS_PATH } from "@/lib/christmas";
 import { audienceName, hubName } from "@/lib/i18n/labels";
 
 export function SiteFooter({
@@ -19,24 +13,18 @@ export function SiteFooter({
   categoryCounts?: Record<string, number>;
 }) {
   const { t, market } = useLocale();
-  const christmasLive = useChristmasLive();
   const tagline =
     t("home.tagline") === "home.tagline" ? TAGLINE : t("home.tagline");
   const shopLinks = [
-    ...(christmasLive
-      ? [{ href: CHRISTMAS_PATH, label: t("nav.christmasGifts"), festive: true as const }]
-      : []),
     ...AUDIENCES.map((a) => ({
       href: `/shop/${a.slug}`,
       label: audienceName(a.slug, t),
-      festive: false as const,
     })),
     ...CATEGORIES.filter((c) => !categoryCounts || (categoryCounts[c.slug] ?? 0) > 0)
       .slice(0, 4)
       .map((c) => ({
         href: `/category/${c.slug}`,
         label: hubName(c.slug, t),
-        festive: false as const,
       })),
   ];
   const accountLinks = [
@@ -56,11 +44,10 @@ export function SiteFooter({
 
   return (
     <footer className="relative mt-auto overflow-hidden border-t border-[var(--border)] bg-[var(--footer-bg)]">
-      <ChristmasFooterRibbon />
       <div className="page-shell relative z-10 pb-6 pt-7 sm:pb-7 sm:pt-8">
         <div className="grid gap-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-start md:gap-8">
           <div className="min-w-0">
-            <BrandLogo className={christmasLive ? "h-13 w-auto sm:h-14" : "h-11 w-auto sm:h-12"} />
+            <BrandLogo className="h-11 w-auto sm:h-12" />
             <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--muted)]">
               {tagline}
             </p>
@@ -68,7 +55,6 @@ export function SiteFooter({
               {market === "eu" ? t("footer.blurbEur") : t("footer.blurbNad")}
             </p>
             <SiteSocial variant="icons" className="mt-3" />
-            <ChristmasHolidayDispatchPill />
           </div>
 
           <div>
@@ -80,11 +66,7 @@ export function SiteFooter({
                 <li key={link.href} className="break-inside-avoid">
                   <Link
                     href={link.href}
-                    className={
-                      link.festive
-                        ? "font-semibold text-[#c41e3a] transition-colors hover:text-[#9f1239]"
-                        : "text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
-                    }
+                    className="text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
                   >
                     {link.label}
                   </Link>

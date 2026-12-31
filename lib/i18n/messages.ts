@@ -139,7 +139,6 @@ export const en = {
     teams: "Teams",
     accessories: "Accessories",
     outlet: "Outlet",
-    christmasGifts: "Christmas Gifts",
   },
   footer: {
     blurbNad: "Sportswear, equipment and teamwear for Namibia. Sold at retail in Namibian dollars.",
@@ -1664,7 +1663,6 @@ export const fr: Messages = {
     teams: "Équipes",
     accessories: "Accessoires",
     outlet: "Destockage",
-    christmasGifts: "Cadeaux de Noël",
   },
   footer: {
     blurbNad: "Sportswear, équipement et teamwear pour la Namibie. Vendu au détail en dollars namibiens.",

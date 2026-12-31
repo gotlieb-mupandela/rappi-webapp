@@ -14,14 +14,9 @@ import { toast } from "sonner";
 import type { Product } from "@/lib/types";
 import { ProductImage } from "@/components/product-image";
 import { AssortmentBadge } from "@/components/assortment-label";
-import {
-  ChristmasCardBadge,
-  useChristmasLive,
-} from "@/components/christmas-decor";
 import { packTitleSuffix, recordedPackContents, shoeTextForMarket } from "@/lib/assortment";
 import { StockMatrix } from "@/components/stock-matrix";
 import { useLocale } from "@/components/locale-provider";
-import { christmasProductBadge } from "@/lib/christmas";
 import { productHeading, productImageAlt } from "@/lib/copy";
 import { buyableSizes, isSoldOut } from "@/lib/product-stock";
 import { listingCardCandidates } from "@/lib/media";
@@ -44,8 +39,6 @@ export function ProductCard({
   const add = useCart((s) => s.add);
   const inCart = useCart((s) => s.lines.some((l) => l.code === product.code));
   const { t, shelf, market } = useLocale();
-  const christmasLive = useChristmasLive();
-  const giftBadge = christmasLive ? christmasProductBadge(product, market) : null;
   const first = buyableSizes(product)[0];
   const soldOut = isSoldOut(product);
   const title = productHeading(product) + (packTitleSuffix(product, t) ?? "");
@@ -156,7 +149,6 @@ export function ProductCard({
           ) : null}
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <AssortmentBadge product={product} />
-            {giftBadge ? <ChristmasCardBadge badge={giftBadge} /> : null}
           </div>
           <p className="price mt-1 text-[12px] font-semibold text-[var(--accent)]">
             {shelf(product.unitPrice)}
@@ -208,7 +200,6 @@ export function ProductCard({
               product={product}
               className="bg-[var(--text)] text-[var(--bg)]"
             />
-            {giftBadge ? <ChristmasCardBadge badge={giftBadge} /> : null}
           </div>
           {soldOut ? (
             <span className="absolute bottom-2 left-2 z-10 bg-[var(--accent)] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--on-accent)]">
