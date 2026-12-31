@@ -13,7 +13,7 @@
     "group": "shirts",
     "label": "T-Shirts",
     "href": "/shop/sportswear?sub=tees&group=shirts",
-    "count": 2654
+    "count": 2657
   },
   {
     "hub": "sportswear",
@@ -45,7 +45,7 @@
     "group": null,
     "label": "Shorts",
     "href": "/shop/sportswear?sub=shorts",
-    "count": 1060
+    "count": 1061
   },
   {
     "hub": "sportswear",
@@ -53,7 +53,7 @@
     "group": null,
     "label": "Pants",
     "href": "/shop/sportswear?sub=pants",
-    "count": 582
+    "count": 584
   },
   {
     "hub": "sportswear",
@@ -61,7 +61,7 @@
     "group": "pants",
     "label": "Tracksuits",
     "href": "/shop/sportswear?sub=tracksuits&group=pants",
-    "count": 288
+    "count": 293
   },
   {
     "hub": "sportswear",
@@ -101,7 +101,7 @@
     "group": "jackets",
     "label": "Hoodies",
     "href": "/shop/sportswear?sub=hoodies&group=jackets",
-    "count": 994
+    "count": 995
   },
   {
     "hub": "sportswear",
@@ -125,7 +125,7 @@
     "group": null,
     "label": "Sports Bras",
     "href": "/shop/sportswear?sub=bras",
-    "count": 85
+    "count": 86
   },
   {
     "hub": "sportswear",
@@ -277,7 +277,7 @@
     "group": "shoes",
     "label": "Terreno semiseco and duro",
     "href": "/shop/football?sub=football-fg&group=shoes",
-    "count": 219
+    "count": 220
   },
   {
     "hub": "football",
@@ -301,7 +301,7 @@
     "group": "shoes",
     "label": "Futsal",
     "href": "/shop/football?sub=futsal&group=shoes",
-    "count": 378
+    "count": 379
   },
   {
     "hub": "football",
@@ -557,7 +557,7 @@
     "group": null,
     "label": "Shorts",
     "href": "/shop/running-fitness?sub=shorts",
-    "count": 98
+    "count": 99
   },
   {
     "hub": "running-fitness",
@@ -565,7 +565,7 @@
     "group": null,
     "label": "Pants",
     "href": "/shop/running-fitness?sub=pants",
-    "count": 29
+    "count": 30
   },
   {
     "hub": "running-fitness",
@@ -821,7 +821,7 @@
     "group": "shoes",
     "label": "Outdoor",
     "href": "/shop/hiking?sub=outdoor-shoes&group=shoes",
-    "count": 64
+    "count": 65
   },
   {
     "hub": "resort",
@@ -941,7 +941,7 @@
     "group": "shoes",
     "label": "Terreno semiseco and duro",
     "href": "/shop/shoes?sub=football-fg&group=shoes",
-    "count": 216
+    "count": 217
   },
   {
     "hub": "shoes",
@@ -965,7 +965,7 @@
     "group": "shoes",
     "label": "Futsal",
     "href": "/shop/shoes?sub=futsal&group=shoes",
-    "count": 386
+    "count": 387
   },
   {
     "hub": "shoes",
@@ -1077,7 +1077,7 @@
     "group": "shoes",
     "label": "Outdoor",
     "href": "/shop/shoes?sub=outdoor-shoes&group=shoes",
-    "count": 71
+    "count": 72
   },
   {
     "hub": "shoes",
@@ -1109,7 +1109,7 @@
     "group": "shoes",
     "label": "Confort",
     "href": "/shop/shoes?sub=comfort-shoes&group=shoes",
-    "count": 836
+    "count": 838
   },
   {
     "hub": "shoes",
@@ -1125,7 +1125,7 @@
     "group": "shoes",
     "label": "Kids shoes",
     "href": "/shop/shoes?sub=kids-shoes&group=shoes",
-    "count": 732
+    "count": 733
   },
   {
     "hub": "shoes",
@@ -1157,7 +1157,7 @@
     "group": "equipment",
     "label": "Bags",
     "href": "/shop/balls-bags?sub=bags&group=equipment",
-    "count": 199
+    "count": 202
   },
   {
     "hub": "balls-bags",
