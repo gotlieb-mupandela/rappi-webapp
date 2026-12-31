@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { HomeHero } from "@/components/home-hero";
 import { HomePicks } from "@/components/home-picks";
-import { HomeTeamwear } from "@/components/home-teamwear";
 import { NewYearHomeBanner } from "@/components/new-year";
 import { homeSeason } from "@/lib/home-picks";
 import { HUB_COVERS } from "@/lib/hubs";
@@ -39,7 +38,6 @@ export default async function HomePage() {
       />
       <NewYearHomeBanner />
       <HomePicks season={season} products={picks} />
-      <HomeTeamwear />
     </>
   );
 }
