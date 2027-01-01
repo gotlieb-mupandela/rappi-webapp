@@ -7935,6 +7935,38 @@
       ]
     },
     {
+      "code": "401635.100",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "ONE SIZE",
+              "qty": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "401635.343",
+      "pack_size": 10,
+      "curves": [
+        {
+          "size": "S10",
+          "pieces": 10,
+          "split": [
+            {
+              "size": "ONE SIZE",
+              "qty": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "401717.102",
       "pack_size": 4,
       "curves": [
